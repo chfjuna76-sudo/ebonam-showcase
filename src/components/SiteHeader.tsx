@@ -1,31 +1,25 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AppHeader, { type HeaderNavItem } from './AppHeader';
+import { PUBLIC_NAV, accountNav } from '../lib/nav';
 
-const navItems: HeaderNavItem[] = [
-  { to: '/', label: 'Katalog', end: true },
-  { to: '/tentang', label: 'Tentang' },
-  { to: '/kredit', label: 'Kredit' },
-];
+const navItems: HeaderNavItem[] = PUBLIC_NAV;
 
 export default function SiteHeader() {
   const { user, signOut } = useAuth();
   const location = useLocation();
+  const account = accountNav(user);
 
   return (
     <AppHeader nav={navItems}>
       {user ? (
         <div className="flex items-center gap-2">
           <Link
-            to={user.role === 'admin' ? '/admin' : '/dashboard'}
+            to={account.to}
             className="inline-flex items-center gap-2 rounded-lg border border-border-archive bg-surface-card px-3 py-2 text-sm font-medium text-primary shadow-soft transition-colors hover:border-accent-border hover:bg-accent-soft"
           >
-            <span className="material-symbols-outlined text-[15px]">
-              {user.role === 'admin' ? 'admin_panel_settings' : 'dashboard'}
-            </span>
-            <span className="hidden sm:inline">
-              {user.role === 'admin' ? 'Panel Admin' : 'Dashboard'}
-            </span>
+            <span className="material-symbols-outlined text-[15px]">{account.icon}</span>
+            <span className="hidden sm:inline">{account.label}</span>
           </Link>
           <button
             type="button"
@@ -39,12 +33,11 @@ export default function SiteHeader() {
         </div>
       ) : (
         <Link
-          to="/login"
+          to={account.to}
           state={{ from: location.pathname }}
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white shadow-soft transition-all hover:bg-accent-strong"
         >
-          <span className="hidden sm:inline">Login Siswa / Penguji</span>
-          <span className="sm:hidden">Login</span>
+          <span>{account.label}</span>
           <span className="material-symbols-outlined text-[14px]">arrow_outward</span>
         </Link>
       )}

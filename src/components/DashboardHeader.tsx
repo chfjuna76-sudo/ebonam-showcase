@@ -1,20 +1,11 @@
 import { useAuth } from '../context/AuthContext';
 import AppHeader, { type HeaderNavItem } from './AppHeader';
+import { PUBLIC_NAV } from '../lib/nav';
 
 export default function DashboardHeader() {
   const { user, isAdmin, signOut } = useAuth();
 
-  const nav: HeaderNavItem[] = isAdmin
-    ? [
-        { to: '/', label: 'Katalog', end: true },
-        { to: '/admin', label: 'Monitoring' },
-        { to: '/tentang', label: 'Tentang' },
-      ]
-    : [
-        { to: '/', label: 'Katalog', end: true },
-        { to: '/dashboard', label: 'Portofolio Saya' },
-        { to: '/tentang', label: 'Tentang' },
-      ];
+  const nav: HeaderNavItem[] = PUBLIC_NAV;
 
   return (
     <AppHeader nav={nav} mobileNav>
