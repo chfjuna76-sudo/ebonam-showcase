@@ -19,7 +19,7 @@ export default function SiteHeader() {
         <Link
           to={account.to}
           state={{ from: location.pathname }}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white shadow-soft transition-all hover:bg-accent-strong"
+          className="hidden items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white shadow-soft transition-all hover:bg-accent-strong md:inline-flex"
         >
           <span>{account.label}</span>
           <span className="material-symbols-outlined text-[14px]">arrow_outward</span>

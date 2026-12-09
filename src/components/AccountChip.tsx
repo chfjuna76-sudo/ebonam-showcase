@@ -16,10 +16,12 @@ export default function AccountChip() {
 
   return (
     <div className="flex shrink-0 items-center gap-2">
+      {/* Di layar kecil, slot "Profil" sudah ada di tab bar bawah — chip ini
+          disembunyikan agar tidak ada dua tautan ke halaman yang sama. */}
       <Link
         to={account.to}
         aria-label={`Buka halaman profil ${user.full_name}`}
-        className="flex items-center gap-2.5 rounded-full border border-border-archive bg-surface-card py-1 pl-1 pr-1 shadow-soft transition-colors hover:border-accent-border hover:bg-accent-soft lg:pr-3"
+        className="hidden items-center gap-2.5 rounded-full border border-border-archive bg-surface-card py-1 pl-1 pr-1 shadow-soft transition-colors hover:border-accent-border hover:bg-accent-soft md:flex lg:pr-3"
       >
         <InitialAvatar
           name={user.full_name}
