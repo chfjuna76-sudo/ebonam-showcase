@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Account } from '../types';
 import { useAuth } from '../context/AuthContext';
-import DashboardHeader from '../components/DashboardHeader';
 import InitialAvatar from '../components/InitialAvatar';
 import DetailModal from '../components/DetailModal';
 import GamePlayer from '../components/GamePlayer';
@@ -97,7 +96,6 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <DashboardHeader />
       <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 lg:px-14">
           <header className="flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">

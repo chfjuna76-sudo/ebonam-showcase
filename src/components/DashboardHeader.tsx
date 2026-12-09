@@ -6,7 +6,7 @@ export default function DashboardHeader() {
   const nav: HeaderNavItem[] = PUBLIC_NAV;
 
   return (
-    <AppHeader nav={nav} mobileNav>
+    <AppHeader nav={nav}>
       <AccountChip />
     </AppHeader>
   );

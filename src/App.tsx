@@ -3,6 +3,7 @@ import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import MobileTabBar from './components/MobileTabBar';
+import DashboardHeader from './components/DashboardHeader';
 import ProtectedRoute from './components/ProtectedRoute';
 import CatalogPage from './pages/CatalogPage';
 import LoginPage from './pages/LoginPage';
@@ -42,10 +43,22 @@ function PublicLayout() {
   return (
     <>
       <SiteHeader />
-      <div className="pb-16 md:pb-0">
+      <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
         <Outlet />
       </div>
       <SiteFooter />
+      <MobileTabBar />
+    </>
+  );
+}
+
+function DashboardLayout() {
+  return (
+    <>
+      <DashboardHeader />
+      <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
+        <Outlet />
+      </div>
       <MobileTabBar />
     </>
   );
@@ -64,22 +77,24 @@ export default function App() {
           <Route path="/tentang" element={<AboutPage />} />
           <Route path="/kredit" element={<CreditsPage />} />
         </Route>
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute requireStudent>
-              <StudentDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute requireAdmin>
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
+        <Route element={<DashboardLayout />}>
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute requireStudent>
+                <StudentDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
         <Route element={<PublicLayout />}>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

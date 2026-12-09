@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import DashboardHeader from '../components/DashboardHeader';
 import GamePlayer from '../components/GamePlayer';
 import InitialAvatar from '../components/InitialAvatar';
 import { updateStudent, uploadImage, listPhaseComments } from '../lib/api';
@@ -147,7 +146,6 @@ export default function StudentDashboard() {
 
   return (
     <>
-      <DashboardHeader />
       <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
         <div className="mx-auto w-full max-w-7xl px-5 py-10 lg:px-14">
           <div className="mb-8 flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">
