@@ -291,7 +291,7 @@ export default function StudentDashboard() {
                     type="button"
                     onClick={() => avatarInput.current?.click()}
                     disabled={uploading === 'avatar'}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-archive bg-surface-container-low px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-archive bg-surface-container-low px-3 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-[15px]">upload</span>
                     {uploading === 'avatar' ? 'Mengunggah...' : 'Unggah Foto'}
@@ -491,7 +491,7 @@ export default function StudentDashboard() {
                     <button
                       type="button"
                       onClick={() => screenshotInput.current?.click()}
-                      className="label-micro text-[10.5px] uppercase tracking-wider text-primary underline hover:text-secondary"
+                      className="inline-flex items-center px-1 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary underline hover:text-secondary"
                     >
                       Unggah
                     </button>
@@ -578,6 +578,7 @@ function PhaseEditor({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Tuliskan dokumentasi fase ini..."
+        aria-label="Dokumentasi fase"
         className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2.5 text-[13px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
       />
       <PhaseNotes comments={comments} />
