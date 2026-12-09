@@ -66,7 +66,7 @@ Use design tokens, not ad-hoc hex values; the palette is warm archival:
    - Filters: status kelengkapan (Semua / Lengkap / Belum) plus search by name, materi, or absen; footer line "Menampilkan X dari 36 siswa terdaftar".
 
 7. **Mobile (390 px) variant of every view:**
-   - **Bottom tab bar** with three items: **Katalog**, **Progres** (student) / **Monitoring** (admin) / **Masuk** (guest), and **Tentang**; safe-area padding; touch targets ≥36 px; no horizontal overflow.
+   - **Bottom tab bar** with four items, same order and labels as the desktop header: **Katalog**, **Tentang**, **Kredit**, and the account slot last — **Masuk** for guests, **Profil** (avatar) for signed-in users; safe-area padding; touch targets ≥36 px; no horizontal overflow. The tab bar is present on every route, dashboard pages included.
    - Detail becomes a full-height sheet; phase stepper stacks vertically; filter chips scroll horizontally with a visible edge fade.
 
 ### Copy & Accessibility
