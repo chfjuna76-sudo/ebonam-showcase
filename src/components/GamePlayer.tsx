@@ -4,10 +4,13 @@ import ArtworkFrame from './ArtworkFrame';
 import InitialAvatar from './InitialAvatar';
 import { embedKind, hostLabel, normalizeUrl } from '../lib/embed';
 import { padAbsen } from '../lib/format';
+import { lockBodyScroll } from '../lib/scrollLock';
 
 interface Props {
   student: Account;
   onClose: () => void;
+  /** Dipanggil saat game dibuka di tab baru — biasanya ikut menutup modal induk. */
+  onLeave?: () => void;
 }
 
 /**
@@ -15,24 +18,27 @@ interface Props {
  * langsung lewat <iframe>; game yang memblokir iframe (WordWall, ChatGPT Site)
  * menampilkan panel penjelasan + tombol buka tab baru.
  */
-export default function GamePlayer({ student, onClose }: Props) {
+export default function GamePlayer({ student, onClose, onLeave }: Props) {
   const url = normalizeUrl(student.phase_4_game_url);
   const kind = embedKind(url);
   const [loaded, setLoaded] = useState(false);
   const host = hostLabel(url);
+  const handleExternal = () => {
+    onClose();
+    onLeave?.();
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
     };
   }, [onClose]);
+
+  useEffect(() => lockBodyScroll(), []);
 
   return (
     <div
@@ -85,6 +91,7 @@ export default function GamePlayer({ student, onClose }: Props) {
               href={url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={handleExternal}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
             >
               <span className="material-symbols-outlined text-[14px]">open_in_new</span>
@@ -150,6 +157,7 @@ export default function GamePlayer({ student, onClose }: Props) {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={handleExternal}
                   className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white shadow-card transition-all hover:bg-accent-strong"
                 >
                   <span className="material-symbols-outlined text-[17px]">sports_esports</span>

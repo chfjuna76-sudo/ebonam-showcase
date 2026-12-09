@@ -3,6 +3,7 @@ import type { Account, PhaseComment, PhaseKey } from '../types';
 import InitialAvatar from './InitialAvatar';
 import ArtworkFrame from './ArtworkFrame';
 import GamePlayer from './GamePlayer';
+import { lockBodyScroll } from '../lib/scrollLock';
 import { useAuth } from '../context/AuthContext';
 import {
   addPhaseComment,
@@ -84,13 +85,12 @@ export default function DetailModal({ student, onClose }: Props) {
       if (e.key === 'Escape' && !playing) onClose();
     };
     document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
     };
   }, [onClose, playing]);
+
+  useEffect(() => lockBodyScroll(), []);
 
   return (
     <div
@@ -345,7 +345,13 @@ export default function DetailModal({ student, onClose }: Props) {
         </div>
       </div>
 
-      {playing && <GamePlayer student={student} onClose={() => setPlaying(false)} />}
+      {playing && (
+        <GamePlayer
+          student={student}
+          onClose={() => setPlaying(false)}
+          onLeave={onClose}
+        />
+      )}
     </div>
   );
 }
