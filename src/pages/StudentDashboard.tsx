@@ -127,7 +127,7 @@ export default function StudentDashboard() {
         <div className="mx-auto w-full max-w-7xl px-5 py-10 lg:px-14">
           <div className="mb-8 flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl space-y-1">
-              <div className="flex items-center gap-2 font-mono-tabular text-[11px] uppercase tracking-widest text-secondary">
+              <div className="flex items-center gap-2 label-micro text-[11px] uppercase tracking-widest text-secondary">
                 <span>Portal Siswa • 11 RPL</span>
                 <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
                 <span className="text-on-surface-variant">2024/2025</span>
@@ -143,7 +143,7 @@ export default function StudentDashboard() {
             <div className="flex shrink-0 items-center gap-2">
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 rounded bg-surface-container-lowest px-4 py-2.5 font-mono-tabular text-[11px] uppercase tracking-wider text-primary shadow-sm transition-colors hover:bg-surface-container-low"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-lowest px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-primary shadow-sm transition-colors hover:bg-surface-container-low"
               >
                 <span>Lihat Tampilan Publik</span>
                 <span className="material-symbols-outlined text-[15px]">arrow_outward</span>
@@ -152,7 +152,7 @@ export default function StudentDashboard() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded bg-primary px-5 py-2.5 font-mono-tabular text-[11px] uppercase tracking-wider text-on-primary shadow-sm transition-all hover:opacity-95 disabled:opacity-70"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-on-primary shadow-sm transition-all hover:opacity-95 disabled:opacity-70"
               >
                 <span className="material-symbols-outlined text-[16px]">
                   {saving ? 'sync' : 'check_circle'}
@@ -163,7 +163,7 @@ export default function StudentDashboard() {
           </div>
 
           {error && (
-            <div className="mb-5 flex items-start gap-2 rounded border border-error/20 bg-error-container px-4 py-3 text-sm text-on-error-container">
+            <div className="mb-5 flex items-start gap-2 rounded-lg border border-error/20 bg-error-container px-4 py-3 text-sm text-on-error-container">
               <span className="material-symbols-outlined text-[18px]">error</span>
               <span>{error}</span>
             </div>
@@ -172,7 +172,7 @@ export default function StudentDashboard() {
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
             {/* Kolom profil */}
             <aside className="space-y-5 lg:col-span-4">
-              <div className="space-y-4 rounded bg-surface-container-lowest p-6 shadow-sm">
+              <div className="space-y-4 rounded-lg bg-surface-container-lowest p-6 shadow-sm">
                 <div className="flex items-start justify-between">
                   <InitialAvatar
                     name={form.full_name || user.full_name}
@@ -181,7 +181,7 @@ export default function StudentDashboard() {
                     size={56}
                   />
                   <div className="flex flex-col items-end">
-                    <span className="font-mono-tabular text-[11px] uppercase text-on-surface-variant">
+                    <span className="label-micro text-[11px] uppercase text-on-surface-variant">
                       Nomor Absen
                     </span>
                     <span className="font-mono-tabular text-sm font-bold text-primary">
@@ -197,26 +197,20 @@ export default function StudentDashboard() {
                   <p className="mt-0.5 font-mono-tabular text-[11px] text-secondary">
                     11 RPL (Rekayasa Perangkat Lunak)
                   </p>
-                  <p className="mt-1 font-mono-tabular text-[10px] uppercase tracking-wider text-on-surface-variant">
+                  <p className="mt-1 label-micro text-[10px] uppercase tracking-wider text-on-surface-variant">
                     @{user.username}
                   </p>
                 </div>
 
-                <div className="space-y-1 rounded bg-surface-container-low p-3">
+                <div className="space-y-1 rounded-lg bg-surface-container-low p-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-tabular text-[10.5px] uppercase text-on-surface-variant">
+                    <span className="label-micro text-[10.5px] uppercase text-on-surface-variant">
                       Pembimbing
                     </span>
                     <span className="text-[12.5px] text-primary">Bu Nana, S.Pd.</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-tabular text-[10.5px] uppercase text-on-surface-variant">
-                      Laboratorium
-                    </span>
-                    <span className="text-[12.5px] text-primary">Lab RPL Gedung B</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-tabular text-[10.5px] uppercase text-on-surface-variant">
+                    <span className="label-micro text-[10.5px] uppercase text-on-surface-variant">
                       Terakhir diubah
                     </span>
                     <span className="text-[12.5px] text-primary">
@@ -228,7 +222,7 @@ export default function StudentDashboard() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="fullName"
-                    className="block font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant"
+                    className="block label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant"
                   >
                     Nama Lengkap
                   </label>
@@ -236,14 +230,14 @@ export default function StudentDashboard() {
                     id="fullName"
                     value={form.full_name}
                     onChange={(e) => update('full_name', e.target.value)}
-                    className="w-full rounded bg-surface-container-low px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="bio"
-                    className="block font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant"
+                    className="block label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant"
                   >
                     Profil Singkat
                   </label>
@@ -253,7 +247,7 @@ export default function StudentDashboard() {
                     value={form.bio}
                     onChange={(e) => update('bio', e.target.value)}
                     placeholder="Tuliskan minat dan fokus karya Anda..."
-                    className="w-full resize-none rounded bg-surface-container-low px-3 py-2 text-[12.5px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[12.5px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
@@ -272,7 +266,7 @@ export default function StudentDashboard() {
                     type="button"
                     onClick={() => avatarInput.current?.click()}
                     disabled={uploading === 'avatar'}
-                    className="inline-flex items-center gap-1.5 rounded border border-border-archive bg-surface-container-low px-3 py-1.5 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-archive bg-surface-container-low px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-[15px]">upload</span>
                     {uploading === 'avatar' ? 'Mengunggah...' : 'Unggah Foto'}
@@ -281,21 +275,21 @@ export default function StudentDashboard() {
                     <button
                       type="button"
                       onClick={() => update('avatar_url', null)}
-                      className="inline-flex items-center gap-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-secondary hover:underline"
+                      className="inline-flex items-center gap-1 label-micro text-[10.5px] uppercase tracking-wider text-secondary hover:underline"
                     >
                       Hapus Foto
                     </button>
                   )}
                 </div>
 
-                <div className="flex items-center gap-3 rounded bg-surface-container-high p-3 text-primary">
+                <div className="flex items-center gap-3 rounded-lg bg-surface-container-high p-3 text-primary">
                   <span
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${
                       filled === 4 ? 'bg-primary-container' : 'bg-secondary'
                     }`}
                   />
                   <div className="min-w-0">
-                    <div className="font-mono-tabular text-[10.5px] font-bold uppercase tracking-wider text-primary">
+                    <div className="label-micro text-[10.5px] font-bold uppercase tracking-wider text-primary">
                       Status Berkas
                     </div>
                     <div className="truncate text-[12.5px] text-on-surface-variant">
@@ -307,10 +301,10 @@ export default function StudentDashboard() {
                 </div>
               </div>
 
-              <div className="space-y-2 rounded bg-surface-container-low p-6">
+              <div className="space-y-2 rounded-lg bg-surface-container-low p-6">
                 <div className="flex items-center gap-1.5 text-secondary">
                   <span className="material-symbols-outlined text-[18px]">verified</span>
-                  <span className="font-mono-tabular text-[10.5px] uppercase tracking-wider">
+                  <span className="label-micro text-[10.5px] uppercase tracking-wider">
                     Pedoman Pengesahan
                   </span>
                 </div>
@@ -351,7 +345,7 @@ export default function StudentDashboard() {
                 comments={commentsFor(3)}
               />
 
-              <article className="space-y-4 rounded bg-surface-container-lowest p-6 shadow-sm sm:p-8">
+              <article className="space-y-4 rounded-lg bg-surface-container-lowest p-6 shadow-sm sm:p-8">
                 <div className="flex items-center justify-between border-b border-surface-container pb-3">
                   <div className="flex items-center gap-2">
                     <span className="font-mono-tabular text-sm font-bold text-secondary">
@@ -362,7 +356,7 @@ export default function StudentDashboard() {
                       Deployment &amp; Tangkapan Layar
                     </h3>
                   </div>
-                  <span className="rounded bg-surface-container px-2 py-1 font-mono-tabular text-[10px] uppercase text-on-surface-variant">
+                  <span className="rounded-lg bg-surface-container px-2 py-1 label-micro text-[10px] uppercase text-on-surface-variant">
                     Fase 4
                   </span>
                 </div>
@@ -370,12 +364,12 @@ export default function StudentDashboard() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="gameUrl"
-                    className="block font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant"
+                    className="block label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant"
                   >
                     Tautan Game
                   </label>
                   <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
-                    <div className="flex flex-1 items-center rounded bg-surface-container-low px-3 py-2.5">
+                    <div className="flex flex-1 items-center rounded-lg bg-surface-container-low px-3 py-2.5">
                       <span className="material-symbols-outlined mr-2 text-[18px] text-on-surface-variant">
                         public
                       </span>
@@ -391,7 +385,7 @@ export default function StudentDashboard() {
                       <button
                         type="button"
                         onClick={() => setPlaying(true)}
-                        className="inline-flex items-center justify-center gap-1.5 rounded bg-surface-container px-4 py-2.5 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container-high"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-surface-container px-4 py-2.5 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container-high"
                       >
                         <span>Uji Tautan</span>
                         <span className="material-symbols-outlined text-[15px]">
@@ -407,14 +401,14 @@ export default function StudentDashboard() {
 
                 <div className="space-y-1.5 pt-1">
                   <div className="flex items-center justify-between">
-                    <label className="block font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant">
+                    <label className="block label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant">
                       Tangkapan Layar (16:9)
                     </label>
                     <span className="font-mono-tabular text-[10px] text-on-surface-variant">
                       Maks 2 MB — JPG/PNG/WebP
                     </span>
                   </div>
-                  <div className="group relative aspect-video w-full overflow-hidden rounded bg-surface-container-high">
+                  <div className="group relative aspect-video w-full overflow-hidden rounded-lg bg-surface-container-high">
                     {form.phase_4_screenshot_url ? (
                       <img
                         src={form.phase_4_screenshot_url}
@@ -436,7 +430,7 @@ export default function StudentDashboard() {
                         type="button"
                         onClick={() => screenshotInput.current?.click()}
                         disabled={uploading === 'screenshot'}
-                        className="inline-flex items-center gap-2 rounded bg-surface-container-lowest px-4 py-2 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary shadow-sm transition-colors hover:bg-surface-container-low disabled:opacity-70"
+                        className="inline-flex items-center gap-2 rounded-lg bg-surface-container-lowest px-4 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary shadow-sm transition-colors hover:bg-surface-container-low disabled:opacity-70"
                       >
                         <span className="material-symbols-outlined text-[16px]">
                           upload_file
@@ -446,8 +440,8 @@ export default function StudentDashboard() {
                         </span>
                       </button>
                     </div>
-                    <div className="absolute bottom-3 left-3 rounded bg-surface-container-lowest/90 px-2 py-1 backdrop-blur-sm">
-                      <span className="font-mono-tabular text-[10px] font-semibold uppercase text-primary">
+                    <div className="absolute bottom-3 left-3 rounded-lg bg-surface-container-lowest/90 px-2 py-1 backdrop-blur-sm">
+                      <span className="label-micro text-[10px] font-semibold uppercase text-primary">
                         Pratinjau
                       </span>
                     </div>
@@ -472,7 +466,7 @@ export default function StudentDashboard() {
                     <button
                       type="button"
                       onClick={() => screenshotInput.current?.click()}
-                      className="font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary underline hover:text-secondary"
+                      className="label-micro text-[10.5px] uppercase tracking-wider text-primary underline hover:text-secondary"
                     >
                       Unggah
                     </button>
@@ -482,7 +476,7 @@ export default function StudentDashboard() {
               </article>
 
               {toast && (
-                <div className="flex items-center justify-between rounded bg-primary p-4 text-on-primary shadow-md">
+                <div className="flex items-center justify-between rounded-lg bg-primary p-4 text-on-primary shadow-md">
                   <div className="flex items-center gap-2">
                     <span className="material-symbols-outlined text-[20px] text-primary-fixed">
                       verified
@@ -534,7 +528,7 @@ function PhaseEditor({
 }: PhaseEditorProps) {
   const filled = Boolean(value.trim());
   return (
-    <article className="space-y-3 rounded bg-surface-container-lowest p-6 shadow-sm sm:p-8">
+    <article className="space-y-3 rounded-lg bg-surface-container-lowest p-6 shadow-sm sm:p-8">
       <div className="flex items-center justify-between border-b border-surface-container pb-3">
         <div className="flex items-center gap-2">
           <span className="font-mono-tabular text-sm font-bold text-secondary">{index}</span>
@@ -544,7 +538,7 @@ function PhaseEditor({
           </h3>
         </div>
         <span
-          className={`rounded px-2 py-1 font-mono-tabular text-[10px] uppercase ${
+          className={`rounded-lg px-2 py-1 label-micro text-[10px] uppercase ${
             filled
               ? 'bg-primary-fixed/50 text-primary'
               : 'bg-surface-container text-on-surface-variant'
@@ -559,7 +553,7 @@ function PhaseEditor({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Tuliskan dokumentasi fase ini..."
-        className="w-full resize-none rounded bg-surface-container-low px-3 py-2.5 text-[13px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
+        className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2.5 text-[13px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
       />
       <PhaseNotes comments={comments} />
     </article>
@@ -570,18 +564,18 @@ function PhaseEditor({
 function PhaseNotes({ comments }: { comments: PhaseComment[] }) {
   if (comments.length === 0) return null;
   return (
-    <div className="rounded border border-secondary/25 bg-secondary-fixed/20 p-3">
+    <div className="rounded-lg border border-secondary/25 bg-secondary-fixed/20 p-3">
       <div className="mb-2 flex items-center gap-1.5">
         <span className="material-symbols-outlined text-[15px] text-secondary">
           forum
         </span>
-        <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-secondary">
+        <span className="label-micro text-[10px] font-bold uppercase tracking-wider text-secondary">
           Catatan Bu Nana
         </span>
       </div>
       <ul className="space-y-2">
         {comments.map((comment) => (
-          <li key={comment.id} className="rounded bg-surface-container-lowest/80 px-3 py-2">
+          <li key={comment.id} className="rounded-lg bg-surface-container-lowest/80 px-3 py-2">
             <div className="mb-0.5 flex items-center justify-between gap-2">
               <span className="font-mono-tabular text-[10px] font-medium text-primary">
                 {comment.author_name}

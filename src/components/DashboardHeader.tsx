@@ -17,7 +17,7 @@ export default function DashboardHeader() {
       ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-surface/90 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 w-full border-b border-border-archive bg-surface/85 shadow-soft backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 lg:px-14">
         <div className="flex min-w-0 items-center gap-4">
           <Link to="/" className="flex flex-col">
@@ -25,9 +25,6 @@ export default function DashboardHeader() {
               <img src="/assets/logo-ebonam-96.png" alt="" className="h-8 w-8 object-contain" />
               <span className="font-serif-editorial text-2xl tracking-tight text-primary">
                 ebonam
-              </span>
-              <span className="rounded bg-surface-container-high px-1.5 py-0.5 font-mono-tabular text-[10px] uppercase tracking-wider text-primary">
-                / {isAdmin ? 'EVALUASI' : 'PORTOFOLIO'}
               </span>
             </div>
             <span className="truncate font-mono-tabular text-[11px] text-on-surface-variant">
@@ -72,7 +69,7 @@ export default function DashboardHeader() {
           <button
             type="button"
             onClick={signOut}
-            className="rounded border border-outline-variant px-2.5 py-1 font-mono-tabular text-[11px] text-on-surface-variant transition-colors hover:border-error hover:text-error"
+            className="rounded-lg border border-outline-variant px-2.5 py-1 font-mono-tabular text-[11px] text-on-surface-variant transition-colors hover:border-error hover:text-error"
           >
             Keluar
           </button>

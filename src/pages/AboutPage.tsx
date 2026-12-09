@@ -9,7 +9,7 @@ const phases = [
   {
     no: '02',
     title: 'Pemilihan Teknologi Pengembangan',
-    body: 'Siswa menentukan engine dan arsitektur game: HTML5 Canvas, Phaser.js, Construct 3, hingga Unity WebGL, sesuai kebutuhan dan performa perangkat laboratorium.',
+    body: 'Siswa menentukan engine dan arsitektur game: HTML5 Canvas, Phaser.js, Construct 3, hingga Unity WebGL, sesuai kebutuhan dan performa perangkat siswa.',
   },
   {
     no: '03',
@@ -44,7 +44,7 @@ const roles = [
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-[1100px] px-6 py-14 lg:px-12">
-        <div className="mb-3 inline-flex items-center gap-2 font-mono-tabular text-[11px] uppercase tracking-widest text-secondary">
+        <div className="mb-3 inline-flex items-center gap-2 label-micro text-[11px] uppercase tracking-widest text-secondary">
           <span>Tentang Riset</span>
           <span>•</span>
           <span>Tesis S2 Pendidikan Teknologi &amp; Kejuruan</span>
@@ -68,7 +68,7 @@ export default function AboutPage() {
               <div className="font-serif-editorial text-3xl font-light text-primary">
                 {value}
               </div>
-              <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-charcoal-light">
+              <div className="label-micro text-[11px] uppercase tracking-wider text-charcoal-light">
                 {label}
               </div>
             </div>
@@ -83,10 +83,10 @@ export default function AboutPage() {
             {phases.map((phase) => (
               <div
                 key={phase.no}
-                className="rounded border border-border-archive bg-surface-container-lowest p-5"
+                className="rounded-lg border border-border-archive bg-surface-container-lowest p-5"
               >
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded border border-primary/20 bg-primary/5 font-mono-tabular text-[11px] font-bold text-primary">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/20 bg-primary/5 font-mono-tabular text-[11px] font-bold text-primary">
                     {phase.no}
                   </span>
                   <h3 className="font-serif-editorial text-lg text-text-espresso">
@@ -107,7 +107,7 @@ export default function AboutPage() {
             {roles.map((role) => (
               <div
                 key={role.title}
-                className="flex items-start gap-4 rounded border border-border-archive bg-surface-container-lowest p-5"
+                className="flex items-start gap-4 rounded-lg border border-border-archive bg-surface-container-lowest p-5"
               >
                 <span className="material-symbols-outlined text-[22px] text-primary">
                   {role.icon}
@@ -125,7 +125,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="mt-12 rounded border border-border-archive bg-surface-container-low p-6">
+        <section className="mt-12 rounded-lg border border-border-archive bg-surface-container-low p-6">
           <h2 className="font-serif-editorial text-xl text-primary">Arsitektur Teknis</h2>
           <p className="mt-2 text-[13px] leading-relaxed text-charcoal-muted">
             Single Page Application (React 18 + Vite + TypeScript), basis data PostgreSQL
@@ -138,7 +138,7 @@ export default function AboutPage() {
               (tech) => (
                 <span
                   key={tech}
-                  className="rounded border border-border-archive bg-white px-2.5 py-1 font-mono-tabular text-[11px] text-text-espresso"
+                  className="rounded-lg border border-border-archive bg-white px-2.5 py-1 font-mono-tabular text-[11px] text-text-espresso"
                 >
                   {tech}
                 </span>
@@ -147,7 +147,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 rounded border border-border-archive bg-surface-container-lowest p-6 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 rounded-lg border border-border-archive bg-surface-container-lowest p-6 sm:flex-row sm:items-center">
           <div>
             <h2 className="font-serif-editorial text-xl text-primary">
               Telusuri 36 karya siswa
@@ -158,7 +158,7 @@ export default function AboutPage() {
           </div>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 font-mono-tabular text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-primary-container"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-primary-container"
           >
             <span>Buka Katalog</span>
             <span className="material-symbols-outlined text-[15px]">arrow_forward</span>

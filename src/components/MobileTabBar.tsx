@@ -16,10 +16,10 @@ export default function MobileTabBar() {
     { to: '/', label: 'Katalog', icon: 'auto_stories', end: true },
     {
       to: user?.role === 'admin' ? '/admin' : '/login',
-      label: 'Monitoring',
+      label: user?.role === 'admin' ? 'Monitoring' : 'Progres',
       icon: 'analytics',
     },
-    { to: '/tentang', label: 'Riset', icon: 'menu_book' },
+    { to: '/tentang', label: 'Tentang', icon: 'menu_book' },
     {
       to: portfolioTarget,
       label: user ? 'Akun' : 'Masuk',
@@ -36,7 +36,7 @@ export default function MobileTabBar() {
             to={item.to}
             end={item.end}
             className={({ isActive }) =>
-              `flex h-12 w-16 flex-col items-center justify-center gap-0.5 font-mono-tabular text-[10px] uppercase tracking-tight transition-colors ${
+              `flex h-12 w-16 flex-col items-center justify-center gap-0.5 label-micro text-[10px] uppercase tracking-tight transition-colors ${
                 isActive ? 'text-primary' : 'text-charcoal-muted'
               }`
             }

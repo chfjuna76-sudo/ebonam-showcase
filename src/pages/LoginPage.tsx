@@ -56,7 +56,7 @@ export default function LoginPage() {
           </span>
           <span>Kembali ke Katalog Publik</span>
         </Link>
-        <span className="hidden font-mono-tabular text-[11px] uppercase tracking-widest text-charcoal-muted sm:inline">
+        <span className="hidden label-micro text-[11px] uppercase tracking-widest text-charcoal-muted sm:inline">
           11 RPL · SMKN 6 JAKARTA
         </span>
       </div>
@@ -73,13 +73,13 @@ export default function LoginPage() {
               evaluasi tesis.
             </p>
             <div className="flex items-center justify-between border-t border-border-archive py-2 font-mono-tabular text-[11px]">
-              <span className="uppercase tracking-wider text-outline">Kohort Tercatat</span>
-              <span className="font-semibold text-on-surface">36 KANDIDAT</span>
+              <span className="uppercase tracking-wider text-outline">Jumlah Karya</span>
+              <span className="font-semibold text-on-surface">36 SISWA</span>
             </div>
             <div className="flex items-center justify-between border-t border-border-archive py-2 font-mono-tabular text-[11px]">
               <span className="uppercase tracking-wider text-outline">Autentikasi</span>
               <span className="font-semibold text-on-surface">
-                {isDemoMode ? 'MODE DEMO' : 'SUPABASE RPC'}
+                {isDemoMode ? 'MODE DEMO LOKAL' : 'AKUN SEKOLAH'}
               </span>
             </div>
           </div>
@@ -87,7 +87,7 @@ export default function LoginPage() {
           {isDemoMode && (
             <div className="rounded-xl bg-surface-container-lowest p-4 shadow-sm">
               <div className="mb-2 flex items-center justify-between">
-                <span className="font-mono-tabular text-[11px] uppercase tracking-wider text-outline">
+                <span className="label-micro text-[11px] uppercase tracking-wider text-outline">
                   Akses Cepat Pengujian
                 </span>
                 <span className="material-symbols-outlined text-[16px] text-outline">
@@ -102,7 +102,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => fillCredential('01-ananda', 'siswa11rpl', 'siswa')}
-                  className="group flex w-full items-center justify-between rounded bg-surface-container-low p-2.5 text-left transition-colors hover:bg-surface-container"
+                  className="group flex w-full items-center justify-between rounded-lg bg-surface-container-low p-2.5 text-left transition-colors hover:bg-surface-container"
                 >
                   <div>
                     <div className="font-mono-tabular text-[11px] font-medium text-primary">
@@ -117,7 +117,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => fillCredential('bu-nana', 'dewanpenguji2025', 'penguji')}
-                  className="group flex w-full items-center justify-between rounded bg-surface-container-low p-2.5 text-left transition-colors hover:bg-surface-container"
+                  className="group flex w-full items-center justify-between rounded-lg bg-surface-container-low p-2.5 text-left transition-colors hover:bg-surface-container"
                 >
                   <div>
                     <div className="font-mono-tabular text-[11px] font-medium text-secondary">
@@ -142,7 +142,7 @@ export default function LoginPage() {
                 Akses Siswa &amp; Dewan Penguji
               </h1>
               <p className="mt-2 max-w-2xl text-base leading-relaxed text-on-surface-variant">
-                Masukkan username dan kata sandi yang telah dialokasikan oleh laboratorium
+                Masukkan username dan kata sandi yang telah dialokasikan oleh sekolah
                 untuk mengelola portofolio atau memantau evaluasi karya.
               </p>
             </div>
@@ -151,7 +151,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setRole('siswa')}
-                className={`flex items-center justify-center gap-1.5 rounded py-2 font-mono-tabular text-[10.5px] uppercase tracking-wide transition-all ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 label-micro text-[10.5px] uppercase tracking-wide transition-all ${
                   role === 'siswa'
                     ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-primary'
@@ -163,7 +163,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setRole('penguji')}
-                className={`flex items-center justify-center gap-1.5 rounded py-2 font-mono-tabular text-[10.5px] uppercase tracking-wide transition-all ${
+                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 label-micro text-[10.5px] uppercase tracking-wide transition-all ${
                   role === 'penguji'
                     ? 'bg-surface-container-lowest font-semibold text-primary shadow-sm'
                     : 'text-on-surface-variant hover:text-primary'
@@ -179,7 +179,7 @@ export default function LoginPage() {
                 <div className="flex items-baseline justify-between">
                   <label
                     htmlFor="username"
-                    className="font-mono-tabular text-[11px] font-medium uppercase tracking-wider text-primary"
+                    className="label-micro text-[11px] font-medium uppercase tracking-wider text-primary"
                   >
                     Username
                   </label>
@@ -211,7 +211,7 @@ export default function LoginPage() {
                 <div className="flex items-baseline justify-between">
                   <label
                     htmlFor="password"
-                    className="font-mono-tabular text-[11px] font-medium uppercase tracking-wider text-primary"
+                    className="label-micro text-[11px] font-medium uppercase tracking-wider text-primary"
                   >
                     Kata Sandi
                   </label>
@@ -249,7 +249,7 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={remember}
                     onChange={(e) => setRemember(e.target.checked)}
-                    className="h-4 w-4 rounded border-border-archive accent-primary"
+                    className="h-4 w-4 rounded-lg border-border-archive accent-primary"
                   />
                   <span className="text-[12.5px] text-on-surface-variant">
                     Simpan sesi pada perangkat sidang ini

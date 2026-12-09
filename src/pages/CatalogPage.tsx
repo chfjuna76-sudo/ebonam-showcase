@@ -90,8 +90,8 @@ export default function CatalogPage() {
       <section className="mx-auto max-w-[1360px] px-6 pb-14 pt-14 lg:px-12">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="flex flex-col justify-center lg:col-span-7">
-            <div className="mb-3 inline-flex flex-wrap items-center gap-2 font-mono-tabular text-xs uppercase tracking-widest text-secondary">
-              <span>Dossier Riset Pembelajaran S2</span>
+            <div className="mb-3 inline-flex flex-wrap items-center gap-2 label-micro text-xs uppercase tracking-widest text-secondary">
+              <span>E-Portfolio Kelas 11</span>
               <span>•</span>
               <span>SMKN 6 Jakarta</span>
             </div>
@@ -104,21 +104,21 @@ export default function CatalogPage() {
               Jakarta sebagai bagian dari penelitian tesis Bu Nana.
             </p>
 
-            <div className="flex items-center gap-8 border-t border-border-archive pt-6 sm:gap-12">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-5 border-t border-border-archive pt-6 sm:gap-x-12">
               <Stat value="36" label="Siswa Pengembang" />
               <Divider />
               <Stat value={String(totalGames)} label="Game Pembelajaran" accent />
               <Divider />
-              <Stat value="4 Fase" label="Siklus Dokumentasi" />
+              <Stat value="4 Fase" label="Fase Dokumentasi" />
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-sm border border-border-archive bg-surface-card p-2 shadow-sm">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xs bg-surface-low">
+            <div className="rounded-xl border border-border-archive bg-surface-card p-2 shadow-card">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-low">
                 <img
                   src={BUILDING_IMAGE}
-                  alt="Gedung SMKN 6 Jakarta — Laboratorium Rekayasa Perangkat Lunak"
+                  alt="Gedung SMKN 6 Jakarta Selatan"
                   className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02]"
                 />
               </div>
@@ -128,8 +128,8 @@ export default function CatalogPage() {
                   alt="Logo SMKN 6 Jakarta"
                   className="h-8 w-8 shrink-0 rounded-full object-contain ring-1 ring-border-archive"
                 />
-                <span className="block font-mono-tabular text-[11px] leading-snug text-charcoal-light">
-                  Laboratorium RPL — SMKN 6 Jakarta Selatan
+                <span className="block text-xs leading-snug text-charcoal-light">
+                  SMKN 6 Jakarta Selatan
                 </span>
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function CatalogPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full rounded border border-border-archive bg-surface-card py-2 pl-9 pr-4 font-mono-tabular text-xs text-charcoal transition-all placeholder:text-charcoal-light focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-lg border border-border-archive bg-surface-card py-2 pl-9 pr-4 text-sm text-charcoal transition-all placeholder:text-charcoal-light focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 placeholder="Cari nama siswa, materi Arab, nomor absen, atau engine..."
                 type="search"
               />
@@ -174,7 +174,7 @@ export default function CatalogPage() {
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as StatusFilter)}
-                  className="cursor-pointer appearance-none rounded border border-border-archive bg-surface-card py-1.5 pl-3 pr-7 font-mono-tabular text-xs text-charcoal focus:border-primary focus:outline-none"
+                  className="cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-7 text-sm font-medium text-charcoal focus:border-primary focus:outline-none"
                 >
                   <option value="all">Semua Status</option>
                   <option value="complete">Lengkap (4 Fase)</option>
@@ -188,7 +188,7 @@ export default function CatalogPage() {
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="cursor-pointer appearance-none rounded border border-border-archive bg-surface-card py-1.5 pl-3 pr-8 font-mono-tabular text-xs text-charcoal focus:border-primary focus:outline-none"
+                  className="cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-8 text-sm font-medium text-charcoal focus:border-primary focus:outline-none"
                 >
                   <option value="absen-asc">Absen [01 → 36]</option>
                   <option value="absen-desc">Absen [36 → 01]</option>
@@ -208,19 +208,19 @@ export default function CatalogPage() {
         <div className="mb-8 flex items-center justify-between border-b border-border-archive pb-6">
           <div>
             <h2 className="font-serif-editorial text-2xl font-medium text-primary sm:text-3xl">
-              Daftar Artefak Game Siswa
+              Karya Game Siswa
             </h2>
-            <p className="mt-1 font-mono-tabular text-xs text-charcoal-muted">
-              Presensi Resmi Kelas 11 Rekayasa Perangkat Lunak
+            <p className="mt-1 text-sm text-charcoal-muted">
+              Kelas 11 Rekayasa Perangkat Lunak · SMKN 6 Jakarta
             </p>
           </div>
-          <span className="font-mono-tabular text-xs text-charcoal-muted">
+          <span className="text-sm font-medium text-charcoal-muted">
             {filtered.length} Karya Tampil
           </span>
         </div>
 
         {error && (
-          <div className="mb-6 rounded border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
+          <div className="mb-6 rounded-lg border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container">
             {error}
           </div>
         )}
@@ -230,12 +230,12 @@ export default function CatalogPage() {
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
-                className="h-80 animate-pulse rounded border border-border-archive bg-surface-container-low"
+                className="h-80 animate-pulse rounded-xl border border-border-archive bg-surface-container-low"
               />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded border border-border-archive bg-surface-container-low px-4 py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-border-archive bg-surface-container-low px-4 py-16 text-center">
             <span className="material-symbols-outlined mb-3 text-[32px] text-charcoal-light">
               folder_off
             </span>
@@ -252,7 +252,7 @@ export default function CatalogPage() {
                 setTech('all');
                 setStatus('all');
               }}
-              className="mt-4 rounded bg-primary px-4 py-1.5 font-mono-tabular text-[11px] uppercase tracking-wider text-white"
+              className="mt-4 rounded-lg bg-primary px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-accent-strong"
             >
               Setel Ulang Filter
             </button>
@@ -269,13 +269,13 @@ export default function CatalogPage() {
           </div>
         )}
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 rounded border border-border-archive bg-surface-container-low px-5 py-4 sm:flex-row">
-          <p className="text-center font-mono-tabular text-xs text-charcoal-muted sm:text-left">
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 rounded-xl border border-border-archive bg-surface-container-low px-5 py-4 shadow-soft sm:flex-row">
+          <p className="text-center text-sm text-charcoal-muted sm:text-left">
             Arsip lengkap 36 karya individu, diurutkan berdasarkan nomor absen.
           </p>
           <Link
             to="/tentang"
-            className="inline-flex items-center gap-1.5 font-mono-tabular text-xs text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
             <span>Pelajari konteks penelitian</span>
             <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
@@ -298,13 +298,13 @@ function Stat({ value, label, accent }: { value: string; label: string; accent?:
       >
         {value}
       </div>
-      <div className="mt-0.5 font-mono-tabular text-xs text-charcoal-light">{label}</div>
+      <div className="mt-0.5 text-xs font-medium tracking-wide text-charcoal-light">{label}</div>
     </div>
   );
 }
 
 function Divider() {
-  return <div className="h-8 w-px bg-border-archive" />;
+  return <div className="hidden h-8 w-px bg-border-archive sm:block" />;
 }
 
 function TechButton({
@@ -320,7 +320,7 @@ function TechButton({
     <button
       type="button"
       onClick={onClick}
-      className={`whitespace-nowrap rounded border px-3 py-1.5 font-mono-tabular text-xs transition-colors ${
+      className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
         active
           ? 'border-primary bg-primary text-white'
           : 'border-border-archive bg-surface-card text-charcoal-muted hover:border-charcoal-muted'

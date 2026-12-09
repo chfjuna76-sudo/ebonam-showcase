@@ -101,7 +101,7 @@ export default function AdminDashboard() {
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 lg:px-14">
           <header className="flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl space-y-1">
-              <div className="flex items-center gap-1.5 font-mono-tabular text-[11px] uppercase tracking-wider text-primary">
+              <div className="flex items-center gap-1.5 label-micro text-[11px] uppercase tracking-wider text-primary">
                 <span className="inline-block h-2 w-2 rounded-full bg-primary" />
                 <span>11 RPL • SMKN 6 JAKARTA</span>
               </div>
@@ -138,7 +138,7 @@ export default function AdminDashboard() {
                   a.click();
                   URL.revokeObjectURL(url);
                 }}
-                className="flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-mono-tabular text-[11px] uppercase tracking-wider text-primary transition-colors hover:border-primary"
+                className="flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-primary transition-colors hover:border-primary"
               >
                 <span className="material-symbols-outlined text-[15px]">download</span>
                 <span>Ekspor CSV</span>
@@ -147,13 +147,13 @@ export default function AdminDashboard() {
           </header>
 
           {error && (
-            <div className="flex items-start gap-2 rounded border border-error/20 bg-error-container px-4 py-3 text-sm text-on-error-container">
+            <div className="flex items-start gap-2 rounded-lg border border-error/20 bg-error-container px-4 py-3 text-sm text-on-error-container">
               <span className="material-symbols-outlined text-[18px]">error</span>
               <span>{error}</span>
             </div>
           )}
           {notice && (
-            <div className="flex items-center gap-2 rounded bg-primary px-4 py-3 text-sm text-on-primary">
+            <div className="flex items-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm text-on-primary">
               <span className="material-symbols-outlined text-[18px] text-primary-fixed">
                 verified
               </span>
@@ -179,7 +179,7 @@ export default function AdminDashboard() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari nama siswa, materi, atau nomor absen..."
-                className="w-full rounded border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-4 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+                className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-4 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -195,7 +195,7 @@ export default function AdminDashboard() {
                     key={key}
                     type="button"
                     onClick={() => setStatus(key)}
-                    className={`px-3 py-1.5 font-mono-tabular text-[10.5px] uppercase tracking-wider transition-colors ${
+                    className={`px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider transition-colors ${
                       status === key
                         ? 'bg-primary text-on-primary'
                         : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
@@ -218,7 +218,7 @@ export default function AdminDashboard() {
                       (head) => (
                         <th
                           key={head}
-                          className={`px-4 py-3 font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant ${
+                          className={`px-4 py-3 label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant ${
                             head === 'No.' ? 'w-16' : ''
                           } ${head === 'Tindakan' ? 'text-right' : ''}`}
                         >
@@ -268,7 +268,7 @@ export default function AdminDashboard() {
                                 <div className="text-[14px] font-medium text-primary">
                                   {student.full_name}
                                 </div>
-                                <div className="font-mono-tabular text-[10px] uppercase text-on-surface-variant">
+                                <div className="label-micro text-[10px] uppercase text-on-surface-variant">
                                   @{student.username}
                                 </div>
                               </div>
@@ -283,7 +283,7 @@ export default function AdminDashboard() {
                             </div>
                           </td>
                           <td className="px-4 py-3.5">
-                            <span className="inline-flex items-center bg-surface-container px-2 py-0.5 font-mono-tabular text-[10px] uppercase text-primary">
+                            <span className="inline-flex items-center bg-surface-container px-2 py-0.5 label-micro text-[10px] uppercase text-primary">
                               {student.phase_2_tech || '—'}
                             </span>
                           </td>
@@ -316,21 +316,21 @@ export default function AdminDashboard() {
                               <button
                                 type="button"
                                 onClick={() => setDetail(student)}
-                                className="px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+                                className="px-2 py-1 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
                               >
                                 Detail
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditing(student)}
-                                className="px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+                                className="px-2 py-1 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
                               >
                                 Edit
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setResetting(student)}
-                                className="px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-secondary transition-colors hover:bg-surface-container"
+                                className="px-2 py-1 label-micro text-[10.5px] uppercase tracking-wider text-secondary transition-colors hover:bg-surface-container"
                               >
                                 Reset
                               </button>
@@ -338,7 +338,7 @@ export default function AdminDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => setPlaying(student)}
-                                  className="flex items-center gap-1 bg-surface-container-high px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary"
+                                  className="flex items-center gap-1 bg-surface-container-high px-2 py-1 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary"
                                 >
                                   <span>Mainkan</span>
                                   <span className="material-symbols-outlined text-[11px]">
@@ -359,7 +359,7 @@ export default function AdminDashboard() {
               <span className="font-mono-tabular text-[11px] text-on-surface-variant">
                 Menampilkan {filtered.length} dari {students.length} siswa terdaftar
               </span>
-              <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-on-surface-variant">
+              <span className="label-micro text-[10px] uppercase tracking-wider text-on-surface-variant">
                 Sinkron: Database Tesis
               </span>
             </div>
@@ -418,7 +418,7 @@ function Metric({
 }) {
   return (
     <div className="flex flex-col justify-between p-5">
-      <span className="font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant">
+      <span className="label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant">
         {label}
       </span>
       <div className="mt-3 flex items-baseline gap-2">
@@ -499,7 +499,7 @@ function EditStudentModal({
       >
         <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
           <div>
-            <span className="font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary">
+            <span className="label-micro text-[10.5px] uppercase tracking-wider text-primary">
               Mode Pemeriksa • Edit Darurat
             </span>
             <h2 className="font-serif-editorial text-xl text-text-espresso">
@@ -512,7 +512,7 @@ function EditStudentModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded border border-[#E5E2DC] bg-white text-text-taupe transition-colors hover:text-text-espresso"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E2DC] bg-white text-text-taupe transition-colors hover:text-text-espresso"
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
@@ -520,7 +520,7 @@ function EditStudentModal({
 
         <div className="max-h-[75vh] space-y-4 overflow-y-auto p-6">
           {error && (
-            <div className="rounded border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
+            <div className="rounded-lg border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
               {error}
             </div>
           )}
@@ -528,7 +528,7 @@ function EditStudentModal({
             <input
               value={form.full_name}
               onChange={(e) => set('full_name', e.target.value)}
-              className="w-full rounded bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
             />
           </Field>
           <Field label="Bio Singkat">
@@ -536,7 +536,7 @@ function EditStudentModal({
               rows={2}
               value={form.bio}
               onChange={(e) => set('bio', e.target.value)}
-              className="w-full resize-none rounded bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
             />
           </Field>
           <Field label="Fase 1 — Materi Bahasa Arab">
@@ -544,14 +544,14 @@ function EditStudentModal({
               rows={2}
               value={form.phase_1_material}
               onChange={(e) => set('phase_1_material', e.target.value)}
-              className="w-full resize-none rounded bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
             />
           </Field>
           <Field label="Fase 2 — Teknologi Game">
             <input
               value={form.phase_2_tech}
               onChange={(e) => set('phase_2_tech', e.target.value)}
-              className="w-full rounded bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
             />
           </Field>
           <Field label="Fase 3 — Catatan Bimbingan">
@@ -559,7 +559,7 @@ function EditStudentModal({
               rows={2}
               value={form.phase_3_feedback}
               onChange={(e) => set('phase_3_feedback', e.target.value)}
-              className="w-full resize-none rounded bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
             />
           </Field>
           <Field label="Fase 4 — Tautan Game">
@@ -567,7 +567,7 @@ function EditStudentModal({
               value={form.phase_4_game_url}
               onChange={(e) => set('phase_4_game_url', e.target.value)}
               placeholder="https://..."
-              className="w-full rounded bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-primary"
             />
           </Field>
           <Field label="Fase 4 — URL Screenshot">
@@ -575,7 +575,7 @@ function EditStudentModal({
               value={form.phase_4_screenshot_url}
               onChange={(e) => set('phase_4_screenshot_url', e.target.value)}
               placeholder="https://..."
-              className="w-full rounded bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-primary"
             />
           </Field>
         </div>
@@ -584,7 +584,7 @@ function EditStudentModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded border border-[#E5E2DC] bg-white px-4 py-2 font-mono-tabular text-[11px] uppercase text-text-espresso transition-colors hover:border-text-taupe"
+            className="rounded-lg border border-[#E5E2DC] bg-white px-4 py-2 label-micro text-[11px] uppercase text-text-espresso transition-colors hover:border-text-taupe"
           >
             Batal
           </button>
@@ -592,7 +592,7 @@ function EditStudentModal({
             type="button"
             onClick={save}
             disabled={saving}
-            className="rounded bg-primary px-5 py-2 font-mono-tabular text-[11px] uppercase text-on-primary transition-opacity hover:opacity-95 disabled:opacity-60"
+            className="rounded-lg bg-primary px-5 py-2 label-micro text-[11px] uppercase text-on-primary transition-opacity hover:opacity-95 disabled:opacity-60"
           >
             {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
           </button>
@@ -655,7 +655,7 @@ function ResetPasswordModal({
         className="animate-panel w-full max-w-md overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-xl"
       >
         <div className="border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
-          <span className="font-mono-tabular text-[10.5px] uppercase tracking-wider text-secondary">
+          <span className="label-micro text-[10.5px] uppercase tracking-wider text-secondary">
             Reset Kredensial Siswa
           </span>
           <h2 id="reset-password-title" className="font-serif-editorial text-xl text-text-espresso">
@@ -667,13 +667,13 @@ function ResetPasswordModal({
         </div>
         <div className="space-y-3 p-6">
           {error && (
-            <div className="rounded border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
+            <div className="rounded-lg border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
               {error}
             </div>
           )}
           <label
             htmlFor="newPassword"
-            className="block font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant"
+            className="block label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant"
           >
             Kata Sandi Baru (min. 6 karakter)
           </label>
@@ -685,7 +685,7 @@ function ResetPasswordModal({
             required
             minLength={6}
             placeholder="Masukkan kata sandi baru..."
-            className="w-full rounded bg-surface-container-low px-3 py-2.5 font-mono-tabular text-sm outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-lg bg-surface-container-low px-3 py-2.5 font-mono-tabular text-sm outline-none focus:ring-1 focus:ring-primary"
           />
           <p className="text-[11px] leading-relaxed text-on-surface-variant">
             Kata sandi disimpan sebagai hash <code>pgcrypto</code> di database. Sampaikan
@@ -696,14 +696,14 @@ function ResetPasswordModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded border border-[#E5E2DC] bg-white px-4 py-2 font-mono-tabular text-[11px] uppercase text-text-espresso transition-colors hover:border-text-taupe"
+            className="rounded-lg border border-[#E5E2DC] bg-white px-4 py-2 label-micro text-[11px] uppercase text-text-espresso transition-colors hover:border-text-taupe"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="rounded bg-secondary px-5 py-2 font-mono-tabular text-[11px] uppercase text-white transition-opacity hover:opacity-95 disabled:opacity-60"
+            className="rounded-lg bg-secondary px-5 py-2 label-micro text-[11px] uppercase text-white transition-opacity hover:opacity-95 disabled:opacity-60"
           >
             {saving ? 'Menyimpan...' : 'Reset Kata Sandi'}
           </button>
@@ -716,7 +716,7 @@ function ResetPasswordModal({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <span className="block font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant">
+      <span className="block label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant">
         {label}
       </span>
       {children}

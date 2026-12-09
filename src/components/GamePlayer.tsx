@@ -46,7 +46,7 @@ export default function GamePlayer({ student, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label={`Game ${student.full_name}`}
-        className="animate-panel m-auto flex h-full w-full max-w-6xl flex-col overflow-hidden bg-[#FFFDF9] sm:h-[92vh] sm:rounded-xl sm:border sm:border-[#E5E2DC] sm:shadow-[0_24px_64px_rgba(25,28,27,0.28)]"
+        className="animate-panel m-auto flex h-full w-full max-w-6xl flex-col overflow-hidden bg-[#FFFDF9] sm:h-[92vh] sm:rounded-2xl sm:border sm:border-[#E5E2DC] sm:shadow-float"
       >
         {/* Bilah atas ala jendela arsip */}
         <div className="flex flex-col gap-3 border-b border-[#E5E2DC] bg-[#FAF6F0] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -60,7 +60,7 @@ export default function GamePlayer({ student, onClose }: Props) {
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-secondary">
+                <span className="label-micro text-[10px] font-bold uppercase tracking-wider text-secondary">
                   [{padAbsen(student.absen)}]
                 </span>
                 <span className="truncate font-serif-editorial text-[15px] font-medium text-text-espresso">
@@ -72,7 +72,7 @@ export default function GamePlayer({ student, onClose }: Props) {
                   {host}
                 </span>
                 {student.phase_2_tech && (
-                  <span className="rounded border border-[#e2dacf] bg-white px-1.5 py-0.5 font-mono-tabular text-[9.5px] uppercase tracking-wide text-text-taupe">
+                  <span className="rounded-lg border border-[#e2dacf] bg-white px-1.5 py-0.5 label-micro text-[9.5px] uppercase tracking-wide text-text-taupe">
                     {student.phase_2_tech}
                   </span>
                 )}
@@ -85,7 +85,7 @@ export default function GamePlayer({ student, onClose }: Props) {
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded border border-[#E5E2DC] bg-white px-3 py-1.5 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
             >
               <span className="material-symbols-outlined text-[14px]">open_in_new</span>
               Tab Baru
@@ -93,9 +93,10 @@ export default function GamePlayer({ student, onClose }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="group inline-flex items-center gap-1.5 rounded border border-[#E5E2DC] bg-white/60 px-2.5 py-1.5 font-mono-tabular text-[10.5px] text-text-taupe transition-colors hover:border-text-taupe hover:text-text-espresso"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white/60 px-2.5 py-1.5 font-mono-tabular text-[10.5px] text-text-taupe transition-colors hover:border-text-taupe hover:text-text-espresso"
             >
-              <span>TUTUP [ESC]</span>
+              <span>Tutup</span>
+              <span className="label-micro text-[10px] uppercase tracking-wider opacity-70">Esc</span>
               <span className="text-xs transition-transform group-hover:rotate-90">✕</span>
             </button>
           </div>
@@ -107,7 +108,7 @@ export default function GamePlayer({ student, onClose }: Props) {
             {!loaded && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#FAF6F0]">
                 <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#dcd6c8] border-t-primary" />
-                <span className="font-mono-tabular text-[11px] uppercase tracking-wider text-text-taupe">
+                <span className="label-micro text-[11px] uppercase tracking-wider text-text-taupe">
                   Memuat game dari {host}...
                 </span>
               </div>
@@ -124,12 +125,12 @@ export default function GamePlayer({ student, onClose }: Props) {
           </div>
         ) : (
           <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto bg-[#FAF6F0] p-6 sm:p-10">
-            <div className="w-full max-w-xl overflow-hidden rounded-lg border border-[#E5E2DC] bg-white shadow-[0_2px_12px_rgba(44,37,32,0.04)]">
+            <div className="w-full max-w-xl overflow-hidden rounded-xl border border-[#E5E2DC] bg-white shadow-card">
               <ArtworkFrame student={student} className="aspect-video w-full" />
             </div>
 
             <div className="max-w-xl text-center">
-              <span className="inline-flex items-center gap-1.5 rounded border border-[#e2dacf] bg-white px-2.5 py-1 font-mono-tabular text-[10px] uppercase tracking-wider text-secondary">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2dacf] bg-gold-soft px-2.5 py-1 label-micro text-[10px] uppercase tracking-wider text-gold">
                 <span className="material-symbols-outlined text-[13px]">lock</span>
                 Penyematan dibatasi {host}
               </span>
@@ -138,7 +139,7 @@ export default function GamePlayer({ student, onClose }: Props) {
               </h2>
               <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-text-taupe">
                 {host} mengirim header keamanan{' '}
-                <code className="rounded bg-white px-1 py-0.5 font-mono-tabular text-[11.5px] text-text-espresso">
+                <code className="rounded-lg bg-white px-1 py-0.5 font-mono-tabular text-[11.5px] text-text-espresso">
                   X-Frame-Options
                 </code>{' '}
                 yang melarang halaman ditampilkan di dalam situs lain. Tekan tombol di
@@ -149,7 +150,7 @@ export default function GamePlayer({ student, onClose }: Props) {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded bg-primary-container px-5 py-2.5 text-sm font-medium text-[#FFFDF9] shadow-sm transition-colors hover:bg-primary"
+                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white shadow-card transition-all hover:bg-accent-strong"
                 >
                   <span className="material-symbols-outlined text-[17px]">sports_esports</span>
                   Mainkan di Tab Baru
@@ -158,7 +159,7 @@ export default function GamePlayer({ student, onClose }: Props) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex items-center gap-1.5 rounded border border-[#E5E2DC] bg-white px-4 py-2.5 font-mono-tabular text-[10.5px] uppercase tracking-wider text-text-taupe transition-colors hover:text-text-espresso"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-4 py-2.5 label-micro text-[10.5px] uppercase tracking-wider text-text-taupe transition-colors hover:text-text-espresso"
                 >
                   Kembali ke Katalog
                 </button>

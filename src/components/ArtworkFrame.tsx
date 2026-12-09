@@ -52,12 +52,12 @@ export default function ArtworkFrame({ student, className = '', showCaption = tr
         </span>
       )}
       {hasGame && !arabic && (
-        <span className="relative mt-2 inline-flex items-center gap-1 rounded-sm border border-[#c6ddcf] bg-white/70 px-2 py-0.5 font-mono-tabular text-[10px] uppercase tracking-wider text-primary">
+        <span className="relative mt-2 inline-flex items-center gap-1 rounded-md border border-[#c6ddcf] bg-white/70 px-2 py-0.5 label-micro text-[10px] uppercase tracking-wider text-primary">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
           Game siap dimainkan
         </span>
       )}
-      <span className="absolute left-2 top-2 rounded-sm border border-[#e2dacf] bg-white/70 px-1.5 py-0.5 font-mono-tabular text-[9px] uppercase tracking-wider text-charcoal-light">
+      <span className="absolute left-2 top-2 rounded-md border border-[#e2dacf] bg-white/70 px-1.5 py-0.5 label-micro text-[9px] uppercase tracking-wider text-charcoal-light">
         Pratinjau
       </span>
     </div>

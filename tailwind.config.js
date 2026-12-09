@@ -23,9 +23,9 @@ export default {
         'on-primary-container': '#83a49c',
         'primary-fixed': '#c7eae1',
         'primary-fixed-dim': '#abcec5',
-        secondary: '#765934',
+        secondary: '#8f5e14',
         'on-secondary': '#ffffff',
-        'secondary-container': '#fed6a7',
+        'secondary-container': '#ffe3bb',
         'on-secondary-container': '#795b36',
         'secondary-fixed': '#ffddb6',
         'secondary-fixed-dim': '#e6c093',
@@ -46,6 +46,13 @@ export default {
         charcoal: '#191c1b',
         'charcoal-muted': '#555d59',
         'charcoal-light': '#7c8480',
+        // Aksen segar: emerald untuk status/hangat, amber untuk sorotan
+        accent: '#0f7a5f',
+        'accent-strong': '#0a5c47',
+        'accent-soft': '#e6f4ee',
+        'accent-border': '#c5e6d7',
+        gold: '#8f5e14',
+        'gold-soft': '#fdf2e0',
         // Referensi PRD (cream soft) untuk detail karya
         'atelier-cream': '#FAF6F0',
         'atelier-border': '#E5E2DC',
@@ -53,9 +60,12 @@ export default {
         'text-taupe': '#6E6359',
       },
       borderRadius: {
-        DEFAULT: '0.125rem',
-        lg: '0.25rem',
-        xl: '0.5rem',
+        DEFAULT: '0.375rem',
+        sm: '0.5rem',
+        lg: '0.875rem',
+        xl: '1.25rem',
+        '2xl': '1.75rem',
+        '3xl': '2.25rem',
       },
       spacing: {
         gutter: '1.25rem',
@@ -89,6 +99,13 @@ export default {
         'thesis-quote': ['21px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '400' }],
       },
       boxShadow: {
+        // Bayangan lembut (bukan offset keras) agar terasa modern
+        soft: '0 1px 2px rgba(25,28,27,0.04), 0 1px 3px rgba(25,28,27,0.03)',
+        card: '0 1px 2px rgba(25,28,27,0.05), 0 8px 20px -12px rgba(25,28,27,0.16)',
+        lift: '0 2px 4px rgba(25,28,27,0.05), 0 18px 34px -14px rgba(25,28,27,0.22)',
+        float: '0 28px 64px -18px rgba(25,28,27,0.30)',
+        ring: '0 0 0 4px rgba(15,122,95,0.12)',
+        // Kompatibilitas lama (tidak lagi disarankan)
         hard: '2px 2px 0px #141716',
         'hard-primary': '2px 2px 0px #1A3A34',
       },

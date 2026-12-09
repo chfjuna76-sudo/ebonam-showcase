@@ -93,7 +93,7 @@ export const demoAdmins: Account[] = [
     username: 'admin.dev',
     role: 'admin',
     absen: null,
-    full_name: 'Operator Laboratorium RPL',
+    full_name: 'Pengelola Katalog Ebonam',
     bio: 'Pengelola teknis katalog & basis data portofolio.',
     avatar_url: null,
     phase_1_material: '',

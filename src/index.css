@@ -33,6 +33,17 @@
   }
 }
 
+@layer components {
+  /* Label mikro huruf besar — pengganti mono yang terasa "laboratorium".
+     Ukuran hurus tetap ditentukan oleh utility text-[..] di masing-masing elemen. */
+  .label-micro {
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+}
+
 @layer utilities {
   .font-serif-editorial {
     font-family: 'Newsreader', Georgia, serif;
