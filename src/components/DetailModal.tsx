@@ -455,6 +455,7 @@ function PhaseCard({
                 <span
                   className="rounded-lg border border-[#E5E2DC] bg-[#FAF6F0] px-2 py-0.5 font-arabic text-base text-primary"
                   dir="rtl"
+                  lang="ar"
                 >
                   {arabic}
                 </span>

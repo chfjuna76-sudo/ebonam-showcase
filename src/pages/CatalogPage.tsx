@@ -151,6 +151,8 @@ export default function CatalogPage() {
                 className="w-full rounded-lg border border-border-archive bg-surface-card py-2 pl-9 pr-4 text-sm text-charcoal transition-all placeholder:text-charcoal-light focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 placeholder="Cari nama siswa, materi Arab, nomor absen, atau engine..."
                 type="search"
+                aria-label="Cari nama siswa, materi Arab, nomor absen, atau engine"
+                aria-controls="katalog-grid"
               />
             </div>
 
@@ -174,6 +176,7 @@ export default function CatalogPage() {
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as StatusFilter)}
+                    aria-label="Filter status kelengkapan"
                     className="w-full cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-7 text-sm font-medium text-charcoal focus:border-primary focus:outline-none lg:w-auto"
                   >
                     <option value="all">Semua Status</option>
@@ -188,6 +191,7 @@ export default function CatalogPage() {
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value as SortKey)}
+                    aria-label="Urutkan katalog"
                     className="w-full cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-8 text-sm font-medium text-charcoal focus:border-primary focus:outline-none lg:w-auto"
                   >
                     <option value="absen-asc">Absen [01 → 36]</option>
@@ -205,7 +209,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Grid */}
-      <section className="mx-auto max-w-[1360px] px-6 py-10 lg:px-12">
+      <section id="katalog-grid" className="mx-auto max-w-[1360px] px-6 py-10 lg:px-12">
         <div className="mb-8 flex flex-col gap-2 border-b border-border-archive pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-serif-editorial text-2xl font-medium text-primary sm:text-3xl">
@@ -215,7 +219,11 @@ export default function CatalogPage() {
               Kelas 11 Rekayasa Perangkat Lunak · SMKN 6 Jakarta
             </p>
           </div>
-          <span className="text-sm font-medium text-charcoal-muted sm:text-right">
+          <span
+            role="status"
+            aria-live="polite"
+            className="text-sm font-medium text-charcoal-muted sm:text-right"
+          >
             {filtered.length} Karya Tampil
           </span>
         </div>
@@ -321,6 +329,7 @@ function TechButton({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
         active
           ? 'border-primary bg-primary text-white'

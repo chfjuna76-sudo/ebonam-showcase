@@ -38,7 +38,7 @@ export default function ArtworkFrame({ student, className = '', showCaption = tr
         <div className="absolute -bottom-8 -left-4 h-28 w-28 rounded-full border border-[#dcd6c8]" />
       </div>
       {arabic ? (
-        <span className="font-arabic relative text-[26px] leading-snug text-primary" dir="rtl">
+        <span className="font-arabic relative text-[26px] leading-snug text-primary" dir="rtl" lang="ar">
           {arabic}
         </span>
       ) : (
