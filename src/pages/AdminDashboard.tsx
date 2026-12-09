@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import DashboardHeader from '../components/DashboardHeader';
 import InitialAvatar from '../components/InitialAvatar';
 import DetailModal from '../components/DetailModal';
+import GamePlayer from '../components/GamePlayer';
 import {
   listCommentCounts,
   listStudents,
@@ -33,6 +34,7 @@ export default function AdminDashboard() {
   const [editing, setEditing] = useState<Account | null>(null);
   const [resetting, setResetting] = useState<Account | null>(null);
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
+  const [playing, setPlaying] = useState<Account | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -333,17 +335,16 @@ export default function AdminDashboard() {
                                 Reset
                               </button>
                               {student.phase_4_game_url && (
-                                <a
-                                  href={student.phase_4_game_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                                <button
+                                  type="button"
+                                  onClick={() => setPlaying(student)}
                                   className="flex items-center gap-1 bg-surface-container-high px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary"
                                 >
                                   <span>Mainkan</span>
                                   <span className="material-symbols-outlined text-[11px]">
-                                    open_in_new
+                                    sports_esports
                                   </span>
-                                </a>
+                                </button>
                               )}
                             </div>
                           </td>
@@ -375,6 +376,8 @@ export default function AdminDashboard() {
           }}
         />
       )}
+
+      {playing && <GamePlayer student={playing} onClose={() => setPlaying(null)} />}
 
       {editing && credentials && (
         <EditStudentModal

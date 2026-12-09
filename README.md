@@ -91,7 +91,25 @@ mengumpulkan revisi tautan game:
 
 **Publik** — hero + statistik, pencarian real-time (nama/absen/materi/engine),
 filter teknologi & status kelengkapan, sortir, katalog 36 kartu, modal detail
-4 fase ADDIE dengan tombol **Mainkan Game** (`target="_blank"`).
+4 fase ADDIE, dan **pemutar game di dalam web** (lihat bagian di bawah).
+
+## Pemutar Game di Dalam Web
+
+Tombol **Mainkan Game** (kartu katalog, modal detail, dashboard siswa, tabel
+admin) tidak lagi melempar pengunjung ke tab baru. Game terbuka di *overlay*
+layar penuh dengan nama siswa, badge teknologi, tombol `Tab Baru`, dan `Tutup [ESC]`.
+
+Karena penyedia game punya kebijakan penyematan berbeda, pemutar bekerja dua cara:
+
+| Host | Perlakuan |
+| --- | --- |
+| GitHub Pages, Vercel, dsb. | dimuat langsung via `<iframe>` (fullscreen, audio, gamepad) |
+| `wordwall.net`, `*.chatgpt.site` | iframe **tidak** dipaksa — muncul panel penjelasan + tombol **Mainkan di Tab Baru** |
+
+Deteksi dilakukan di `src/lib/embed.ts` (`canEmbed`) berdasarkan header
+`X-Frame-Options: SAMEORIGIN` / CSP `frame-ancestors 'self'` yang dikirim host
+tersebut. Tautan mentah di modal detail tetap dapat dibuka di tab baru sebagai
+jalur cadangan.
 
 **Siswa** — edit profil & bio, unggah/hapus foto (avatar inisial otomatis bila
 kosong), form Fase 1–4, tautan game (otomatis `https://`), unggah screenshot
@@ -147,6 +165,10 @@ agar React Router tidak 404 saat refresh.
 | Komentar Admin per Fase | Catatan untuk Siswa |
 | --- | --- |
 | ![Komentar](./screenshots/11-komentar-form.png) | ![Catatan](./screenshots/12-komentar-siswa.png) |
+
+| Pemutar Game (iframe) | Panel Fallback WordWall |
+| --- | --- |
+| ![Pemutar](./screenshots/16-pemutar-vercel.png) | ![Fallback](./screenshots/14-pemutar-fallback.png) |
 
 ## Uji UI (opsional)
 

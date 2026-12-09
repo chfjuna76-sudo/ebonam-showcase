@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Account, PhaseComment, PhaseKey } from '../types';
 import InitialAvatar from './InitialAvatar';
 import ArtworkFrame from './ArtworkFrame';
+import GamePlayer from './GamePlayer';
 import { useAuth } from '../context/AuthContext';
 import {
   addPhaseComment,
@@ -28,6 +29,7 @@ export default function DetailModal({ student, onClose }: Props) {
   const { isAdmin, credentials } = useAuth();
   const [comments, setComments] = useState<PhaseComment[]>([]);
   const [commentError, setCommentError] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -79,7 +81,7 @@ export default function DetailModal({ student, onClose }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !playing) onClose();
     };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -88,7 +90,7 @@ export default function DetailModal({ student, onClose }: Props) {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [onClose]);
+  }, [onClose, playing]);
 
   return (
     <div
@@ -207,15 +209,14 @@ export default function DetailModal({ student, onClose }: Props) {
                   {student.phase_2_tech || 'Teknologi belum diisi'}
                 </span>
                 {student.phase_4_game_url ? (
-                  <a
-                    href={student.phase_4_game_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => setPlaying(true)}
                     className="inline-flex items-center gap-2 rounded bg-primary-container px-5 py-2 text-sm font-medium text-[#FFFDF9] shadow-sm transition-colors hover:bg-primary"
                   >
+                    <span className="material-symbols-outlined text-[17px]">sports_esports</span>
                     <span>Mainkan Game</span>
-                    <span className="font-mono-tabular text-xs">↗</span>
-                  </a>
+                  </button>
                 ) : (
                   <span className="inline-flex cursor-not-allowed items-center gap-2 rounded bg-surface-container px-5 py-2 text-sm text-charcoal-light">
                     Game Belum Tersedia
@@ -298,7 +299,7 @@ export default function DetailModal({ student, onClose }: Props) {
               }
               status={student.phase_4_game_url ? 'Online' : 'Kosong'}
               done={Boolean(student.phase_4_game_url)}
-              link={student.phase_4_game_url}
+              onPlay={() => setPlaying(true)}
               comments={byPhase[4]}
               canComment={isAdmin}
               onAddComment={(body) => handleAddComment(4, body)}
@@ -329,19 +330,21 @@ export default function DetailModal({ student, onClose }: Props) {
                 Tutup
               </button>
               {student.phase_4_game_url && (
-                <a
-                  href={student.phase_4_game_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded bg-primary-container px-5 py-2 font-mono-tabular text-[11px] uppercase text-[#FFFDF9] transition-colors hover:bg-primary"
+                <button
+                  type="button"
+                  onClick={() => setPlaying(true)}
+                  className="inline-flex items-center gap-1.5 rounded bg-primary-container px-5 py-2 font-mono-tabular text-[11px] uppercase text-[#FFFDF9] transition-colors hover:bg-primary"
                 >
-                  Uji Coba Game ↗
-                </a>
+                  <span className="material-symbols-outlined text-[14px]">sports_esports</span>
+                  Uji Coba Game
+                </button>
               )}
             </div>
           </div>
         </div>
       </div>
+
+      {playing && <GamePlayer student={student} onClose={() => setPlaying(false)} />}
     </div>
   );
 }
@@ -357,7 +360,7 @@ interface PhaseCardProps {
   status: string;
   done: boolean;
   quote?: boolean;
-  link?: string;
+  onPlay?: () => void;
   comments: PhaseComment[];
   canComment: boolean;
   onAddComment: (body: string) => Promise<void>;
@@ -374,7 +377,7 @@ function PhaseCard({
   status,
   done,
   quote,
-  link,
+  onPlay,
   comments,
   canComment,
   onAddComment,
@@ -443,16 +446,15 @@ function PhaseCard({
                 </span>
               </div>
             )}
-            {link && (
-              <a
-                href={link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 inline-flex items-center gap-1 font-mono-tabular text-xs text-primary hover:underline"
+            {onPlay && (
+              <button
+                type="button"
+                onClick={onPlay}
+                className="mt-1 inline-flex w-fit items-center gap-1 font-mono-tabular text-xs text-primary hover:underline"
               >
-                <span className="material-symbols-outlined text-[15px]">verified</span>
-                Buka tautan game ↗
-              </a>
+                <span className="material-symbols-outlined text-[15px]">sports_esports</span>
+                Mainkan di sini
+              </button>
             )}
           </div>
         </div>

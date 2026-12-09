@@ -8,7 +8,11 @@ const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
 const page = await context.newPage();
 page.on('console', (msg) => {
-  if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
+  if (msg.type() !== 'error') return;
+  // Abaikan error dari situs game pihak ketiga di dalam iframe.
+  const from = msg.location().url;
+  if (from && !from.startsWith(BASE)) return;
+  errors.push(`console: ${msg.text()}`);
 });
 page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
 
@@ -44,6 +48,52 @@ check(
 await page.screenshot({ path: `${OUT}/02-detail-modal.png` });
 await page.keyboard.press('Escape');
 await page.waitForTimeout(200);
+
+// 3b. Pemutar game di dalam web — host yang mengizinkan iframe (GitHub Pages)
+await page.fill('input[type="search"]', 'fauzunnajah');
+await page.waitForTimeout(300);
+await page.locator('article button', { hasText: 'Lihat Detail' }).first().click();
+await page.waitForSelector('[role="dialog"]');
+await page.locator('[role="dialog"]').first().getByRole('button', { name: /Mainkan Game/i }).click();
+await page.waitForSelector('iframe[title^="Game"]');
+const frameSrc = await page.locator('iframe[title^="Game"]').getAttribute('src');
+check(
+  Boolean(frameSrc && frameSrc.includes('chfjuna76-sudo.github.io')),
+  'game GitHub Pages dimuat di iframe dalam web',
+);
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${OUT}/13-pemutar-game.png` });
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+check(
+  (await page.locator('[role="dialog"]').count()) === 1 &&
+    (await page.locator('[role="dialog"]').first().innerText()).includes('Dokumentasi 4 Fase'),
+  'Esc menutup pemutar tanpa menutup modal detail',
+);
+await page.keyboard.press('Escape');
+await page.waitForTimeout(200);
+
+// 3c. Host yang memblokir iframe (WordWall) → panel fallback
+await page.fill('input[type="search"]', 'ananda');
+await page.waitForTimeout(300);
+await page.locator('article button', { hasText: 'Lihat Detail' }).first().click();
+await page.waitForSelector('[role="dialog"]');
+await page.locator('[role="dialog"]').first().getByRole('button', { name: /Mainkan Game/i }).click();
+await page.waitForSelector('text=harus dibuka di tab baru');
+check((await page.locator('iframe[title^="Game"]').count()) === 0, 'WordWall tidak dipaksa di iframe');
+check(
+  (await page.locator('[role="dialog"]').last().getByRole('link', { name: /Mainkan di Tab Baru/i }).getAttribute('target')) === '_blank',
+  'panel fallback menyediakan tombol tab baru',
+);
+await page.waitForTimeout(700);
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${OUT}/14-pemutar-fallback.png` });
+await page.keyboard.press('Escape');
+await page.waitForTimeout(200);
+await page.keyboard.press('Escape');
+await page.waitForTimeout(200);
+await page.fill('input[type="search"]', '');
+await page.waitForTimeout(300);
 
 // 4. Login admin
 await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
