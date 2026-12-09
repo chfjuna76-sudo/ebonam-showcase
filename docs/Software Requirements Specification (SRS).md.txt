@@ -1,0 +1,359 @@
+# Software Requirements Specification (SRS)
+
+**Arsitektur:** Single Page Application (React 18 + Vite + TypeScript) + Supabase (PostgreSQL & Storage) + Vercel Hosting. Seluruh konten dirender di sisi klien (tanpa SSR/prerender) setelah data diambil dari Supabase.
+
+---
+
+## 1. Desain Autentikasi & Keamanan Tanpa Email
+Sistem menggunakan tabel SQL `public.accounts` secara langsung tanpa fitur Supabase Auth sehingga tidak memerlukan kolom email. Untuk mencegah penyalahgunaan `VITE_SUPABASE_ANON_KEY` dari sisi klien:
+1. Kata sandi di-hash di database menggunakan ekstensi PostgreSQL `pgcrypto` (`crypt` + `gen_salt('bf')`).
+2. **Row Level Security (RLS)** diaktifkan penuh pada `public.accounts` dan seluruh hak akses peran `anon` dicabut (`REVOKE ALL ... FROM anon`), sehingga tidak ada jalur `SELECT`/`INSERT`/`UPDATE`/`DELETE` langsung ke tabel.
+3. Katalog publik membaca data melalui `VIEW public.student_showcase` yang hanya mengekspos kolom publik milik siswa (`role = 'student'`), termasuk kolom `username` (lihat `supabase/migration-view-username.sql`).
+4. Proses *login*, pembaruan data siswa, tindakan admin, dan pengelolaan komentar dieksekusi melalui **enam fungsi PostgreSQL RPC (`SECURITY DEFINER` + `SET search_path = public, extensions`)** yang memverifikasi ulang kecocokan `username` dan `password` pada setiap pemanggilan:
+   `login_account`, `upsert_student_data`, `admin_get_all_students`, `admin_reset_student_password`, `admin_add_phase_comment`, `admin_delete_phase_comment`.
+5. **Sesi di sisi klien:** setelah `login_account` berhasil, objek akun beserta kredensial disimpan di `localStorage` bila pengguna memilih "ingat saya", atau di `sessionStorage` bila tidak. Karena tidak ada token JWT, kredensial dikirim ulang pada setiap pemanggilan RPC dan diverifikasi ulang oleh database. Kunci sesi: `ebonam.session.v1`.
+
+**Keterbatasan yang diketahui:** kata sandi tersimpan sebagai bagian objek sesi (plaintext) di penyimpanan browser; belum ada *rate limit* maupun *lockout* pada `login_account`.
+
+## 2. Skema Database PostgreSQL (`supabase/schema.sql`)
+
+```sql
+-- Aktifkan ekstensi hashing
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- Tabel utama akun (36 Siswa + 2 Admin)
+CREATE TABLE IF NOT EXISTS public.accounts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('student', 'admin')) DEFAULT 'student',
+  absen INTEGER UNIQUE,
+  full_name TEXT NOT NULL,
+  bio TEXT NOT NULL DEFAULT '',
+  avatar_url TEXT,
+  phase_1_material TEXT NOT NULL DEFAULT '',
+  phase_2_tech TEXT NOT NULL DEFAULT '',
+  phase_3_feedback TEXT NOT NULL DEFAULT '',
+  phase_4_game_url TEXT NOT NULL DEFAULT '',
+  phase_4_screenshot_url TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Kunci akses langsung ke tabel accounts (RLS penuh, tanpa policy anon)
+ALTER TABLE public.accounts ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.accounts FROM anon;
+
+-- View aman untuk katalog publik (tanpa password_hash & tanpa akun admin)
+CREATE OR REPLACE VIEW public.student_showcase AS
+SELECT
+  id,
+  username,
+  absen,
+  full_name,
+  bio,
+  avatar_url,
+  phase_1_material,
+  phase_2_tech,
+  phase_3_feedback,
+  phase_4_game_url,
+  phase_4_screenshot_url,
+  updated_at
+FROM public.accounts
+WHERE role = 'student'
+ORDER BY absen ASC;
+
+GRANT SELECT ON public.student_showcase TO anon;
+
+-- RPC 1: Login menggunakan username & password
+CREATE OR REPLACE FUNCTION public.login_account(
+  p_username TEXT,
+  p_password TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_user public.accounts%ROWTYPE;
+BEGIN
+  SELECT * INTO v_user
+  FROM public.accounts
+  WHERE LOWER(username) = LOWER(TRIM(p_username))
+    AND password_hash = crypt(p_password, password_hash);
+
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  RETURN to_jsonb(v_user) - 'password_hash';
+END;
+$$;
+
+-- RPC 2: Update profil & Fase 1-4 (oleh siswa sendiri atau oleh admin)
+CREATE OR REPLACE FUNCTION public.upsert_student_data(
+  p_actor_username TEXT,
+  p_actor_password TEXT,
+  p_target_username TEXT,
+  p_full_name TEXT,
+  p_bio TEXT,
+  p_avatar_url TEXT,
+  p_phase_1 TEXT,
+  p_phase_2 TEXT,
+  p_phase_3 TEXT,
+  p_phase_4_url TEXT,
+  p_phase_4_screenshot TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_actor public.accounts%ROWTYPE;
+  v_updated public.accounts%ROWTYPE;
+BEGIN
+  SELECT * INTO v_actor
+  FROM public.accounts
+  WHERE LOWER(username) = LOWER(TRIM(p_actor_username))
+    AND password_hash = crypt(p_actor_password, password_hash);
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Autentikasi gagal: username atau password tidak valid.';
+  END IF;
+
+  IF v_actor.role <> 'admin'
+     AND LOWER(v_actor.username) <> LOWER(TRIM(p_target_username)) THEN
+    RAISE EXCEPTION 'Akses ditolak: Anda hanya dapat mengubah data milik sendiri.';
+  END IF;
+
+  UPDATE public.accounts
+  SET
+    full_name = COALESCE(NULLIF(TRIM(p_full_name), ''), full_name),
+    bio = COALESCE(p_bio, ''),
+    avatar_url = p_avatar_url,
+    phase_1_material = COALESCE(p_phase_1, ''),
+    phase_2_tech = COALESCE(p_phase_2, ''),
+    phase_3_feedback = COALESCE(p_phase_3, ''),
+    phase_4_game_url = COALESCE(p_phase_4_url, ''),
+    phase_4_screenshot_url = COALESCE(p_phase_4_screenshot, ''),
+    updated_at = NOW()
+  WHERE LOWER(username) = LOWER(TRIM(p_target_username))
+    AND role = 'student'
+  RETURNING * INTO v_updated;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Data siswa target tidak ditemukan.';
+  END IF;
+
+  RETURN to_jsonb(v_updated) - 'password_hash';
+END;
+$$;
+
+-- RPC 3: Admin mengambil daftar seluruh siswa
+CREATE OR REPLACE FUNCTION public.admin_get_all_students(
+  p_admin_username TEXT,
+  p_admin_password TEXT
+)
+RETURNS SETOF public.student_showcase
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.accounts
+    WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
+      AND password_hash = crypt(p_admin_password, password_hash)
+      AND role = 'admin'
+  ) THEN
+    RAISE EXCEPTION 'Akses ditolak: akun bukan admin.';
+  END IF;
+
+  RETURN QUERY SELECT * FROM public.student_showcase;
+END;
+$$;
+
+-- RPC 4: Admin mereset password siswa
+CREATE OR REPLACE FUNCTION public.admin_reset_student_password(
+  p_admin_username TEXT,
+  p_admin_password TEXT,
+  p_target_username TEXT,
+  p_new_password TEXT
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.accounts
+    WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
+      AND password_hash = crypt(p_admin_password, password_hash)
+      AND role = 'admin'
+  ) THEN
+    RAISE EXCEPTION 'Akses ditolak: akun bukan admin.';
+  END IF;
+
+  UPDATE public.accounts
+  SET password_hash = crypt(p_new_password, gen_salt('bf')),
+      updated_at = NOW()
+  WHERE LOWER(username) = LOWER(TRIM(p_target_username))
+    AND role = 'student';
+
+  RETURN FOUND;
+END;
+$$;
+
+-- Tabel komentar pembimbing per fase
+CREATE TABLE IF NOT EXISTS public.phase_comments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_username TEXT NOT NULL,
+  phase SMALLINT NOT NULL CHECK (phase BETWEEN 1 AND 4),
+  body TEXT NOT NULL CHECK (char_length(body) BETWEEN 1 AND 1000),
+  author_name TEXT NOT NULL DEFAULT 'Bu Nana, S.Pd.',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT phase_comments_student_fk
+    FOREIGN KEY (student_username)
+    REFERENCES public.accounts (username)
+    ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS phase_comments_student_idx
+  ON public.phase_comments (student_username, phase, created_at);
+
+ALTER TABLE public.phase_comments ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.phase_comments FROM anon;
+
+-- View publik: siswa & pengunjung boleh membaca komentar tiap fase
+CREATE OR REPLACE VIEW public.phase_comments_public AS
+SELECT
+  id,
+  student_username,
+  phase,
+  body,
+  author_name,
+  created_at
+FROM public.phase_comments
+ORDER BY phase ASC, created_at ASC;
+
+GRANT SELECT ON public.phase_comments_public TO anon;
+
+-- RPC 5: Admin menambahkan komentar pada satu fase siswa
+CREATE OR REPLACE FUNCTION public.admin_add_phase_comment(
+  p_admin_username TEXT,
+  p_admin_password TEXT,
+  p_target_username TEXT,
+  p_phase SMALLINT,
+  p_body TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_admin public.accounts%ROWTYPE;
+  v_student public.accounts%ROWTYPE;
+  v_comment public.phase_comments%ROWTYPE;
+BEGIN
+  SELECT * INTO v_admin
+  FROM public.accounts
+  WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
+    AND password_hash = crypt(p_admin_password, password_hash)
+    AND role = 'admin';
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Akses ditolak: hanya admin/Bu Nana yang dapat berkomentar.';
+  END IF;
+
+  SELECT * INTO v_student
+  FROM public.accounts
+  WHERE LOWER(username) = LOWER(TRIM(p_target_username))
+    AND role = 'student';
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Data siswa target tidak ditemukan.';
+  END IF;
+
+  IF p_phase NOT BETWEEN 1 AND 4 THEN
+    RAISE EXCEPTION 'Fase harus bernilai 1 sampai 4.';
+  END IF;
+
+  IF p_body IS NULL OR char_length(TRIM(p_body)) = 0 THEN
+    RAISE EXCEPTION 'Komentar tidak boleh kosong.';
+  END IF;
+
+  INSERT INTO public.phase_comments (student_username, phase, body, author_name)
+  VALUES (v_student.username, p_phase, TRIM(p_body), v_admin.full_name)
+  RETURNING * INTO v_comment;
+
+  RETURN to_jsonb(v_comment);
+END;
+$$;
+
+-- RPC 6: Admin menghapus komentar
+CREATE OR REPLACE FUNCTION public.admin_delete_phase_comment(
+  p_admin_username TEXT,
+  p_admin_password TEXT,
+  p_comment_id UUID
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.accounts
+    WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
+      AND password_hash = crypt(p_admin_password, password_hash)
+      AND role = 'admin'
+  ) THEN
+    RAISE EXCEPTION 'Akses ditolak: akun bukan admin.';
+  END IF;
+
+  DELETE FROM public.phase_comments WHERE id = p_comment_id;
+  RETURN FOUND;
+END;
+$$;
+
+-- Izin eksekusi RPC untuk anon (satu-satunya jalur tulis)
+GRANT EXECUTE ON FUNCTION public.login_account(TEXT, TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.upsert_student_data(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.admin_get_all_students(TEXT, TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.admin_reset_student_password(TEXT, TEXT, TEXT, TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.admin_add_phase_comment(TEXT, TEXT, TEXT, SMALLINT, TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.admin_delete_phase_comment(TEXT, TEXT, UUID) TO anon;
+```
+
+- **Seed data:** 36 siswa (`01-ananda` … `36-zariel`, kata sandi default `siswa11rpl`) dan 2 admin (`bu-nana` dan `admin.dev`, kata sandi default `dewanpenguji2025`). Kolom fase 1 dan fase 3 sengaja kosong di seed agar diisi siswa melalui dashboard; kolom fase 2 terisi dari `supabase/roster.csv` (WordWall 28, GitHub Pages 5, Vercel 2, ChatGPT Site 1) dan tidak diperbarui otomatis saat runtime.
+- **Migrasi:** `supabase/migration-phase-comments.sql` (tabel, view, dan RPC komentar) serta `supabase/migration-view-username.sql` (kolom `username` pada view dan kolom teks `NOT NULL DEFAULT ''`) berlaku untuk database yang sudah dibuat dengan versi `schema.sql` lama; project baru cukup menjalankan `schema.sql` terbaru.
+
+## 3. Manajemen Unggah Gambar (Supabase Storage)
+- **Bucket:** `project-assets` (Public read), dibuat melalui `schema.sql` dengan `file_size_limit = 2097152` (2 MB) dan `allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp']`.
+- **Policy storage:** hanya dua policy untuk peran `anon`, yaitu `SELECT` (baca publik seluruh objek bucket) dan `INSERT` (unggah). Tidak ada policy `UPDATE` maupun `DELETE`.
+- **Batasan Keamanan:**
+  - Ukuran maksimal pada kebijakan bucket Supabase ditetapkan sebesar **2 MB (`2097152` bytes)** dengan tipe file yang diizinkan: `image/jpeg`, `image/png`, `image/webp`. Validasi yang sama diulang di klien (`src/lib/imageUpload.ts`: `IMAGE_LIMIT_BYTES`, `ALLOWED_IMAGE_TYPES`).
+  - Di sisi klien, file gambar yang dipilih siswa dikompresi terlebih dahulu menggunakan HTML5 `<canvas>` ke format **WebP** (lebar maksimal `1280px` untuk *screenshot* game dan `400px` untuk foto profil, kualitas `0.8`) sehingga ukuran file hasil unggahan rata-rata hanya `150 KB – 400 KB` (hemat kuota Supabase Free Tier).
+  - Objek disimpan pada path `avatar/<timestamp>-<rand>.webp` atau `screenshot/<timestamp>-<rand>.webp` dengan `upsert: false`, lalu URL publiknya disimpan pada kolom `avatar_url` / `phase_4_screenshot_url`.
+- **Keterbatasan yang diketahui:** karena tidak ada policy `DELETE` dan tidak ada pemanggilan hapus objek dari aplikasi, tombol "Hapus Foto" hanya mengosongkan kolom URL; berkas lama tetap berada di bucket (*orphan file*) dan harus dibersihkan manual.
+
+## 4. Aturan Komponen Frontend
+- **Avatar Inisial Otomatis (`InitialAvatar.tsx`):** Apabila `avatar_url` bernilai `null` atau string kosong, komponen otomatis menampilkan lingkaran dengan 1–2 huruf inisial dari `full_name` dan warna latar lembut yang konsisten berdasarkan nomor absen.
+- **Normalisasi Tautan Game:** Apabila siswa menginput domain tanpa protokol (misalnya `username.github.io/game`), sistem otomatis menambahkan `https://` sebelum disimpan (`normalizeGameUrl` di `src/lib/api.ts`).
+- **Pemutar Game & Embed (`src/lib/embed.ts`, `GamePlayer.tsx`):** Browser tidak dapat membaca header `X-Frame-Options`/CSP suatu situs, sehingga kelayakan *embed* ditentukan oleh daftar host terblokir yang di-*hardcode*: `wordwall.net`, `wordwall.com`, dan `*.chatgpt.site`.
+  - Host terblokir → panel penjelasan + tombol **"Mainkan di Tab Baru"** (tanpa iframe).
+  - Host lain → iframe dalam aplikasi + tombol *fullscreen*.
+  - Karena 28 dari 36 game memakai WordWall, mayoritas entri menampilkan panel "buka tab baru", bukan pemutar in-app. Penambahan host baru harus dilakukan manual di kode.
+- **Aksesibilitas Dialog Detail:** dialog memakai `role="dialog"` + `aria-modal`, *focus trap* (Tab berputar di dalam dialog), tombol `Esc` menutup, *scroll* body dikunci selama dialog terbuka, dan fokus dikembalikan ke kartu asal setelah dialog ditutup. Semua gambar memiliki `alt` (logo dekoratif `alt=""`), satu `h1` per halaman, target sentuh tautan minimal 36 px, tanpa *overflow* horizontal pada lebar 390 px.
+- **Konfigurasi Vercel (`vercel.json`):** Menyertakan *rewrite* `/(.*)` → `/index.html` untuk mendukung *client-side routing* React Router tanpa error 404 saat halaman di-refresh. Build `npm run build` (`tsc -b && vite build`) menghasilkan `dist/`, dan Vercel melakukan build otomatis dari repositori. Aplikasi produksi: `https://portofolio-ebonam.vercel.app/`.
+- **Mode Demo:** tanpa variabel lingkungan Supabase, aplikasi memakai `src/lib/demoData.ts` + `localStorage` sehingga seluruh alur dapat dicoba tanpa backend.
+
+## 5. Keterbatasan yang Diketahui
+1. **Tanpa *rate limit* login:** `login_account` belum membatasi jumlah percobaan maupun melakukan *lockout*.
+2. **Kredensial di penyimpanan browser:** objek sesi memuat kata sandi plaintext (tanpa token JWT); pembersihan hanya terjadi saat *sign out*.
+3. **Berkas yatim di Storage:** tidak ada policy `DELETE`/pemanggilan hapus objek, sehingga foto lama tetap tersimpan di bucket.
+4. **Daftar host embed manual:** deteksi `X-Frame-Options` tidak mungkin dilakukan dari browser; host baru harus ditambahkan ke `BLOCKED_HOSTS`.
+5. **Render di klien:** karena tanpa SSR/prerender, *crawler*/pratinjau tautan dapat melihat kondisi "0 karya" sebelum JavaScript selesai dijalankan.

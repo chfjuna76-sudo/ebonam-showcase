@@ -4,6 +4,7 @@ import InitialAvatar from './InitialAvatar';
 import ArtworkFrame from './ArtworkFrame';
 import GamePlayer from './GamePlayer';
 import { lockBodyScroll } from '../lib/scrollLock';
+import { useFocusTrap } from '../lib/focusTrap';
 import { useAuth } from '../context/AuthContext';
 import {
   addPhaseComment,
@@ -92,6 +93,8 @@ export default function DetailModal({ student, onClose }: Props) {
 
   useEffect(() => lockBodyScroll(), []);
 
+  const dialogRef = useFocusTrap<HTMLDivElement>(!playing);
+
   return (
     <div
       className="animate-overlay fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#191c1b]/50 p-3 backdrop-blur-[4px] sm:items-center sm:p-6"
@@ -101,9 +104,11 @@ export default function DetailModal({ student, onClose }: Props) {
       role="presentation"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="detail-student-name"
+        tabIndex={-1}
         className="animate-panel relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-float"
       >
         <div className="h-1 w-full bg-gradient-to-r from-primary-container via-primary to-[#45645e]" />

@@ -276,7 +276,7 @@ export default function CatalogPage() {
           </p>
           <Link
             to="/tentang"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            className="inline-flex items-center gap-1.5 py-2 text-sm font-medium text-primary hover:underline"
           >
             <span>Tentang katalog ini</span>
             <span className="material-symbols-outlined text-[14px]">arrow_forward</span>

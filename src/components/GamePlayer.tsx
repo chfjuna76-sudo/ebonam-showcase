@@ -5,6 +5,7 @@ import InitialAvatar from './InitialAvatar';
 import { embedKind, hostLabel, normalizeUrl } from '../lib/embed';
 import { padAbsen } from '../lib/format';
 import { lockBodyScroll } from '../lib/scrollLock';
+import { useFocusTrap } from '../lib/focusTrap';
 
 interface Props {
   student: Account;
@@ -40,6 +41,8 @@ export default function GamePlayer({ student, onClose, onLeave }: Props) {
 
   useEffect(() => lockBodyScroll(), []);
 
+  const dialogRef = useFocusTrap<HTMLDivElement>();
+
   return (
     <div
       className="animate-overlay fixed inset-0 z-[60] flex flex-col bg-[#191c1b]/70 backdrop-blur-[3px]"
@@ -49,9 +52,11 @@ export default function GamePlayer({ student, onClose, onLeave }: Props) {
       role="presentation"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`Game ${student.full_name}`}
+        tabIndex={-1}
         className="animate-panel m-auto flex h-full w-full max-w-6xl flex-col overflow-hidden bg-[#FFFDF9] sm:h-[92vh] sm:rounded-2xl sm:border sm:border-[#E5E2DC] sm:shadow-float"
       >
         {/* Bilah atas ala jendela arsip */}
