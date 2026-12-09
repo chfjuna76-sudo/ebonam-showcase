@@ -272,6 +272,7 @@ export default function StudentDashboard() {
                     value={form.bio}
                     onChange={(e) => update('bio', e.target.value)}
                     placeholder="Tuliskan minat dan fokus karya Anda..."
+                    maxLength={500}
                     className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[12.5px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
@@ -578,6 +579,7 @@ function PhaseEditor({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Tuliskan dokumentasi fase ini..."
+        maxLength={1000}
         aria-label="Dokumentasi fase"
         className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2.5 text-[13px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
       />
