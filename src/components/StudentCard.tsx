@@ -42,9 +42,11 @@ export default function StudentCard({ student, onOpen }: Props) {
             </h3>
           </div>
           <div className="mb-1 flex flex-wrap gap-1.5">
-            <span className="line-clamp-1 rounded-full border border-border-archive bg-surface-low px-2.5 py-1 label-micro text-[10px] uppercase tracking-wide text-charcoal-muted">
-              {material.title || 'Materi menyusul'}
-            </span>
+            {material.title && (
+              <span className="line-clamp-1 rounded-full border border-border-archive bg-surface-low px-2.5 py-1 label-micro text-[10px] uppercase tracking-wide text-charcoal-muted">
+                {material.title}
+              </span>
+            )}
             <span
               className={`rounded-md px-2 py-0.5 label-micro text-[10px] uppercase tracking-wide ${
                 complete

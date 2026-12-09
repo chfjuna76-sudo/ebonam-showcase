@@ -57,9 +57,6 @@ export default function ArtworkFrame({ student, className = '', showCaption = tr
           Game siap dimainkan
         </span>
       )}
-      <span className="absolute left-2 top-2 rounded-md border border-[#e2dacf] bg-white/70 px-1.5 py-0.5 label-micro text-[9px] uppercase tracking-wider text-charcoal-light">
-        Pratinjau
-      </span>
     </div>
   );
 }
