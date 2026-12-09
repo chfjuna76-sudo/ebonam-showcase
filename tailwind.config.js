@@ -15,7 +15,7 @@ export default {
         'surface-container-highest': '#e1e3e1',
         'on-surface': '#191c1b',
         'on-surface-variant': '#414846',
-        outline: '#717976',
+        outline: '#69716e',
         'outline-variant': '#c1c8c5',
         primary: '#02241f',
         'on-primary': '#ffffff',
@@ -45,7 +45,7 @@ export default {
         'border-light': '#eef1ed',
         charcoal: '#191c1b',
         'charcoal-muted': '#555d59',
-        'charcoal-light': '#7c8480',
+        'charcoal-light': '#666e6a',
         // Aksen segar: emerald untuk status/hangat, amber untuk sorotan
         accent: '#0f7a5f',
         'accent-strong': '#0a5c47',

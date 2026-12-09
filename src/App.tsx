@@ -19,6 +19,23 @@ function ScrollToTop() {
   return null;
 }
 
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'Portofolio — 36 Game Edukasi Bahasa Arab',
+  '/tentang': 'Tentang Katalog — Portofolio Game Edukasi Bahasa Arab',
+  '/login': 'Masuk — Portofolio Game Edukasi Bahasa Arab',
+  '/dashboard': 'Dashboard Siswa — Portofolio Game Edukasi Bahasa Arab',
+  '/admin': 'Dashboard Admin — Portofolio Game Edukasi Bahasa Arab',
+};
+
+function RouteMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title =
+      PAGE_TITLES[pathname] ?? 'Halaman tidak ditemukan — Portofolio Game Edukasi Bahasa Arab';
+  }, [pathname]);
+  return null;
+}
+
 function PublicLayout() {
   return (
     <>
@@ -36,6 +53,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <RouteMeta />
       <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
       <Routes>
         <Route element={<PublicLayout />}>

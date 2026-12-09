@@ -42,7 +42,7 @@ export default function ArtworkFrame({ student, className = '', showCaption = tr
           {arabic}
         </span>
       ) : (
-        <span className="material-symbols-outlined relative text-[30px] text-[#8f9c95]">
+        <span className="material-symbols-outlined relative text-[30px] text-[#727d77]">
           sports_esports
         </span>
       )}
