@@ -3,8 +3,7 @@
 Katalog **36 game edukasi Bahasa Arab** karya siswa kelas **11 RPL SMKN 6 Jakarta** —
 arsip portofolio pembelajaran.
 
-Dibangun dari dokumen **BRD**, **PRD**, **SRS**, dan desain **Google Stitch**
-(*Atelier Curatorial Archive*).
+Desain *Atelier Curatorial Archive* — arsip kuratorial cream/emerald.
 
 ---
 
@@ -85,7 +84,6 @@ src/
 supabase/
   schema.sql    Skema lengkap + seed 36 siswa & 2 admin
   roster.csv    Daftar absen, username, nama, teknologi, tautan game
-docs/           BRD, PRD, SRS, prompt Google Stitch, rencana eksekusi
 public/assets/  Logo Portofolio, logo SMKN 6, foto gedung — lihat README di folder ini
 ```
 
