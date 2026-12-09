@@ -150,6 +150,19 @@ export async function updateStudent(
     phase_4_game_url: normalizeGameUrl(payload.phase_4_game_url),
   };
 
+  const LIMITS: Array<[keyof StudentUpdatePayload, number, string]> = [
+    ['full_name', 60, 'Nama'],
+    ['bio', 500, 'Bio'],
+    ['phase_1_material', 1000, 'Materi fase 1'],
+    ['phase_2_tech', 1000, 'Teknologi fase 2'],
+    ['phase_3_feedback', 1000, 'Refleksi fase 3'],
+  ];
+  for (const [field, max, label] of LIMITS) {
+    if ((normalized[field] ?? '').length > max) {
+      throw new ApiError(`${label} maksimal ${max} karakter.`);
+    }
+  }
+
   if (isDemoMode) {
     const actorAccount = demoAuthenticate(actor.username, actor.password);
     const accounts = loadDemoAccounts();

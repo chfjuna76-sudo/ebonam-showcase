@@ -3,8 +3,7 @@
 Katalog **36 game edukasi Bahasa Arab** karya siswa kelas **11 RPL SMKN 6 Jakarta** —
 arsip portofolio pembelajaran.
 
-Dibangun dari dokumen **BRD**, **PRD**, **SRS**, dan desain **Google Stitch**
-(*Atelier Curatorial Archive*).
+Desain *Atelier Curatorial Archive* — arsip kuratorial cream/emerald.
 
 ---
 
@@ -41,15 +40,18 @@ Semua username siswa mengikuti pola `NN-namadepan` sesuai nomor absen, mis.
 > **Catatan data:** daftar 36 siswa mengikuti presensi resmi kelas 11 RPL, dan
 > tautan game diambil dari hasil pengumpulan tugas Bahasa Arab. Kolom **Fase 1
 > (materi)** dan **Fase 3 (catatan bimbingan)** sengaja kosong — diisi sendiri
-> oleh siswa melalui dashboard. Kolom **Fase 2 (teknologi)** terisi otomatis
-> dari domain game: `WordWall`, `GitHub Pages`, `Vercel`, atau `ChatGPT Site`.
+> oleh siswa melalui dashboard. Kolom **Fase 2 (teknologi)** sudah terisi di
+> seed `roster.csv` berdasarkan domain tautan game: `WordWall` (28), `GitHub
+> Pages` (5), `Vercel` (2), `ChatGPT Site` (1). Tidak ada deteksi otomatis di
+> runtime — kalau tautan siswa pindah host, ubah kolomnya manual.
 
 ## Menghubungkan Supabase
 
 1. Buat project di [supabase.com](https://supabase.com).
 2. Buka **SQL Editor**, jalankan seluruh isi [`supabase/schema.sql`](./supabase/schema.sql).
-   File ini membuat tabel `accounts`, view `student_showcase`, 4 RPC, bucket
-   `project-assets`, policy storage, serta seed 36 siswa + 2 admin.
+   File ini membuat tabel `accounts`, view `student_showcase`, 6 RPC (4 inti +
+   2 komentar per fase), bucket `project-assets`, policy storage, serta seed 36
+   siswa + 2 admin.
 3. Salin `.env.example` menjadi `.env.local`:
 
    ```bash
@@ -59,7 +61,10 @@ Semua username siswa mengikuti pola `NN-namadepan` sesuai nomor absen, mis.
 
    > Sudah punya project lama? Jalankan juga
    > [`supabase/migration-view-username.sql`](./supabase/migration-view-username.sql)
-   > agar kolom `username` tersedia di view katalog (dibutuhkan dashboard admin).
+   > agar kolom `username` tersedia di view katalog (dibutuhkan dashboard admin),
+   > dan
+   > [`supabase/migration-phase-comments.sql`](./supabase/migration-phase-comments.sql)
+   > agar tabel komentar per fase + RPC admin-nya tersedia.
 
 4. Jalankan ulang `npm run dev`. Mode demo otomatis nonaktif.
 
@@ -110,9 +115,12 @@ Karena penyedia game punya kebijakan penyematan berbeda, pemutar bekerja dua car
 | GitHub Pages, Vercel, dsb. | dimuat langsung via `<iframe>` (fullscreen, audio, gamepad) |
 | `wordwall.net`, `*.chatgpt.site` | iframe **tidak** dipaksa — muncul panel penjelasan + tombol **Mainkan di Tab Baru** |
 
-Deteksi dilakukan di `src/lib/embed.ts` (`canEmbed`) berdasarkan header
-`X-Frame-Options: SAMEORIGIN` / CSP `frame-ancestors 'self'` yang dikirim host
-tersebut. Tautan mentah di modal detail tetap dapat dibuka di tab baru sebagai
+Deteksi dilakukan di `src/lib/embed.ts` (`canEmbed`) memakai daftar host yang
+sudah diketahui mengirim header `X-Frame-Options: SAMEORIGIN` / CSP
+`frame-ancestors 'self'` (`BLOCKED_HOSTS`: `wordwall.net`, `wordwall.com`,
+`*.chatgpt.site`). Header tidak dibaca dari browser — browser tidak
+mengeksposnya ke JS. Host baru yang memblokir penyematan perlu ditambahkan ke
+daftar itu. Tautan mentah di modal detail tetap dapat dibuka di tab baru sebagai
 jalur cadangan.
 
 **Siswa** — edit profil & bio, unggah/hapus foto (avatar inisial otomatis bila

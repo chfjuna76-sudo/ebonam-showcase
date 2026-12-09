@@ -1,14 +1,16 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import MobileTabBar from './components/MobileTabBar';
+import DashboardHeader from './components/DashboardHeader';
 import ProtectedRoute from './components/ProtectedRoute';
 import CatalogPage from './pages/CatalogPage';
 import LoginPage from './pages/LoginPage';
 import AboutPage from './pages/AboutPage';
-import StudentDashboard from './pages/StudentDashboard';
-import AdminDashboard from './pages/AdminDashboard';
+import CreditsPage from './pages/CreditsPage';
+const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 import NotFoundPage from './pages/NotFoundPage';
 
 function ScrollToTop() {
@@ -19,14 +21,44 @@ function ScrollToTop() {
   return null;
 }
 
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'Portofolio — 36 Game Edukasi Bahasa Arab',
+  '/tentang': 'Tentang Katalog — Portofolio Game Edukasi Bahasa Arab',
+  '/kredit': 'Kredit — Portofolio Game Edukasi Bahasa Arab',
+  '/login': 'Masuk — Portofolio Game Edukasi Bahasa Arab',
+  '/dashboard': 'Dashboard Siswa — Portofolio Game Edukasi Bahasa Arab',
+  '/admin': 'Dashboard Admin — Portofolio Game Edukasi Bahasa Arab',
+};
+
+function RouteMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title =
+      PAGE_TITLES[pathname] ?? 'Halaman tidak ditemukan — Portofolio Game Edukasi Bahasa Arab';
+  }, [pathname]);
+  return null;
+}
+
 function PublicLayout() {
   return (
     <>
       <SiteHeader />
-      <div className="pb-16 md:pb-0">
+      <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
         <Outlet />
       </div>
       <SiteFooter />
+      <MobileTabBar />
+    </>
+  );
+}
+
+function DashboardLayout() {
+  return (
+    <>
+      <DashboardHeader />
+      <div className="pb-[calc(4rem+1px+env(safe-area-inset-bottom))] md:pb-0">
+        <Outlet />
+      </div>
       <MobileTabBar />
     </>
   );
@@ -36,32 +68,38 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <RouteMeta />
+      <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/tentang" element={<AboutPage />} />
+          <Route path="/kredit" element={<CreditsPage />} />
         </Route>
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute requireStudent>
-              <StudentDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute requireAdmin>
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
+        <Route element={<DashboardLayout />}>
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute requireStudent>
+                <StudentDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
         <Route element={<PublicLayout />}>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
+      </Suspense>
     </>
   );
 }

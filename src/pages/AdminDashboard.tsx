@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Account } from '../types';
 import { useAuth } from '../context/AuthContext';
-import DashboardHeader from '../components/DashboardHeader';
 import InitialAvatar from '../components/InitialAvatar';
 import DetailModal from '../components/DetailModal';
 import GamePlayer from '../components/GamePlayer';
@@ -97,7 +96,6 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <DashboardHeader />
       <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 lg:px-14">
           <header className="flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">
@@ -180,6 +178,7 @@ export default function AdminDashboard() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari nama siswa, materi, atau nomor absen..."
+                aria-label="Cari nama siswa, materi, atau nomor absen"
                 className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-4 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
               />
             </div>
@@ -196,7 +195,7 @@ export default function AdminDashboard() {
                     key={key}
                     type="button"
                     onClick={() => setStatus(key)}
-                    className={`whitespace-nowrap px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider transition-colors ${
+                    className={`whitespace-nowrap px-3 py-2 label-micro text-[10.5px] uppercase tracking-wider transition-colors ${
                       status === key
                         ? 'bg-primary text-on-primary'
                         : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
@@ -317,21 +316,21 @@ export default function AdminDashboard() {
                               <button
                                 type="button"
                                 onClick={() => setDetail(student)}
-                                className="px-2 py-1 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+                                className="rounded px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
                               >
                                 Detail
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditing(student)}
-                                className="px-2 py-1 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+                                className="rounded px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
                               >
                                 Edit
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setResetting(student)}
-                                className="px-2 py-1 label-micro text-[10.5px] uppercase tracking-wider text-secondary transition-colors hover:bg-surface-container"
+                                className="rounded px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-secondary transition-colors hover:bg-surface-container"
                               >
                                 Reset
                               </button>
@@ -339,7 +338,7 @@ export default function AdminDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => setPlaying(student)}
-                                  className="flex items-center gap-1 bg-surface-container-high px-2 py-1 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary"
+                                  className="flex items-center gap-1 rounded bg-surface-container-high px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary"
                                 >
                                   <span>Mainkan</span>
                                   <span className="material-symbols-outlined text-[11px]">

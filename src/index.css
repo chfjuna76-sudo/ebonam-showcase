@@ -5,6 +5,9 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Selalu sisakan ruang scrollbar supaya header tidak bergeser
+       saat pindah halaman panjang ↔ pendek. */
+    scrollbar-gutter: stable;
   }
 
   body {

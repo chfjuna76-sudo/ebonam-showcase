@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import DashboardHeader from '../components/DashboardHeader';
 import GamePlayer from '../components/GamePlayer';
 import InitialAvatar from '../components/InitialAvatar';
 import { updateStudent, uploadImage, listPhaseComments } from '../lib/api';
@@ -147,7 +146,6 @@ export default function StudentDashboard() {
 
   return (
     <>
-      <DashboardHeader />
       <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
         <div className="mx-auto w-full max-w-7xl px-5 py-10 lg:px-14">
           <div className="mb-8 flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">
@@ -272,6 +270,7 @@ export default function StudentDashboard() {
                     value={form.bio}
                     onChange={(e) => update('bio', e.target.value)}
                     placeholder="Tuliskan minat dan fokus karya Anda..."
+                    maxLength={500}
                     className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[12.5px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
@@ -281,6 +280,7 @@ export default function StudentDashboard() {
                     ref={avatarInput}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
+                    aria-label="Pilih foto profil"
                     className="hidden"
                     onChange={(e) => {
                       void handleImage(e.target.files?.[0], 'avatar');
@@ -291,7 +291,7 @@ export default function StudentDashboard() {
                     type="button"
                     onClick={() => avatarInput.current?.click()}
                     disabled={uploading === 'avatar'}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-archive bg-surface-container-low px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border-archive bg-surface-container-low px-3 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
                   >
                     <span className="material-symbols-outlined text-[15px]">upload</span>
                     {uploading === 'avatar' ? 'Mengunggah...' : 'Unggah Foto'}
@@ -475,6 +475,7 @@ export default function StudentDashboard() {
                     ref={screenshotInput}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
+                    aria-label="Pilih tangkapan layar hasil karya"
                     className="hidden"
                     onChange={(e) => {
                       void handleImage(e.target.files?.[0], 'screenshot');
@@ -491,7 +492,7 @@ export default function StudentDashboard() {
                     <button
                       type="button"
                       onClick={() => screenshotInput.current?.click()}
-                      className="label-micro text-[10.5px] uppercase tracking-wider text-primary underline hover:text-secondary"
+                      className="inline-flex items-center px-1 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary underline hover:text-secondary"
                     >
                       Unggah
                     </button>
@@ -578,6 +579,8 @@ function PhaseEditor({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Tuliskan dokumentasi fase ini..."
+        maxLength={1000}
+        aria-label="Dokumentasi fase"
         className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2.5 text-[13px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
       />
       <PhaseNotes comments={comments} />
