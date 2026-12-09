@@ -27,13 +27,13 @@ export default function AppHeader({ nav, children, mobileNav = false }: Props) {
     <header className="sticky top-0 z-40 border-b border-border-archive bg-surface/85 shadow-soft backdrop-blur-xl">
       <div className="relative mx-auto flex h-20 max-w-[1360px] items-center justify-between gap-4 px-6 lg:px-12">
         <div className="flex min-w-0 items-center gap-5">
-          <Link to="/" className="group flex items-baseline gap-2.5">
+          <Link to="/" className="group flex items-center gap-2.5">
             <img
               src="/assets/logo-portofolio-96.png"
               alt="Logo Portofolio"
               className="h-10 w-10 self-center object-contain transition-transform duration-300 group-hover:-rotate-6"
             />
-            <span className="font-serif-editorial text-2xl font-bold tracking-tight text-primary">
+            <span className="translate-y-[3px] font-serif-editorial text-2xl font-bold tracking-tight text-primary">
               Portofolio
             </span>
           </Link>
@@ -51,7 +51,7 @@ export default function AppHeader({ nav, children, mobileNav = false }: Props) {
               end={item.end}
               className={({ isActive }) =>
                 isActive
-                  ? 'text-primary'
+                  ? "relative text-primary after:absolute after:-bottom-1.5 after:left-0 after:h-[2px] after:w-full after:rounded-full after:bg-primary after:content-['']"
                   : 'transition-colors hover:text-primary'
               }
             >
