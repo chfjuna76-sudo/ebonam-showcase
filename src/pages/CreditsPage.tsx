@@ -2,16 +2,16 @@ import { Link } from 'react-router-dom';
 
 const people = [
   {
-    name: 'Muhamad Jundi Al Hafidz',
-    github: 'nuuvy7',
-    role: 'Pengembang Aplikasi',
-    body: 'Merancang dan membangun antarmuka katalog, dashboard siswa, dan panel admin, serta menghubungkannya ke basis data Supabase.',
-  },
-  {
     name: 'Fauzunnajah Attamam',
     github: 'chfjuna76-sudo',
     role: 'Pengembang Aplikasi · Pemilik Repositori',
     body: 'Menyiapkan repositori proyek, menyusun data 36 karya, dan mengelola publikasi katalog ke hosting produksi.',
+  },
+  {
+    name: 'Muhamad Jundi Al Hafidz',
+    github: 'nuuvy7',
+    role: 'Pengembang Aplikasi',
+    body: 'Merancang dan membangun antarmuka katalog, dashboard siswa, dan panel admin, serta menghubungkannya ke basis data Supabase.',
   },
 ];
 
