@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 
-const routes = ['/', '/tentang', '/login', '/tidak-ada-halaman-ini'];
+const routes = ['/', '/tentang', '/kredit', '/login', '/tidak-ada-halaman-ini'];
 const viewports = [
   { name: 'mobile', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },

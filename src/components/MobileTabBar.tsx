@@ -17,6 +17,7 @@ export default function MobileTabBar() {
     { to: '/', label: 'Katalog', icon: 'auto_stories', end: true },
     accountTab,
     { to: '/tentang', label: 'Tentang', icon: 'menu_book' },
+    { to: '/kredit', label: 'Kredit', icon: 'workspace_premium' },
   ];
 
   return (

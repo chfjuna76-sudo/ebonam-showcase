@@ -5,6 +5,7 @@ import AppHeader, { type HeaderNavItem } from './AppHeader';
 const navItems: HeaderNavItem[] = [
   { to: '/', label: 'Katalog', end: true },
   { to: '/tentang', label: 'Tentang' },
+  { to: '/kredit', label: 'Kredit' },
 ];
 
 export default function SiteHeader() {

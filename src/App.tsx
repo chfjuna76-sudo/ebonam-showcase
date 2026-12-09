@@ -7,6 +7,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import CatalogPage from './pages/CatalogPage';
 import LoginPage from './pages/LoginPage';
 import AboutPage from './pages/AboutPage';
+import CreditsPage from './pages/CreditsPage';
 const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 import NotFoundPage from './pages/NotFoundPage';
@@ -22,6 +23,7 @@ function ScrollToTop() {
 const PAGE_TITLES: Record<string, string> = {
   '/': 'Portofolio — 36 Game Edukasi Bahasa Arab',
   '/tentang': 'Tentang Katalog — Portofolio Game Edukasi Bahasa Arab',
+  '/kredit': 'Kredit — Portofolio Game Edukasi Bahasa Arab',
   '/login': 'Masuk — Portofolio Game Edukasi Bahasa Arab',
   '/dashboard': 'Dashboard Siswa — Portofolio Game Edukasi Bahasa Arab',
   '/admin': 'Dashboard Admin — Portofolio Game Edukasi Bahasa Arab',
@@ -60,6 +62,7 @@ export default function App() {
           <Route path="/" element={<CatalogPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/tentang" element={<AboutPage />} />
+          <Route path="/kredit" element={<CreditsPage />} />
         </Route>
         <Route
           path="/dashboard"
