@@ -55,7 +55,7 @@ export default function LoginPage() {
       <div className="mb-6 flex items-center justify-between border-b border-border-archive pb-5">
         <Link
           to="/"
-          className="group inline-flex items-center gap-2 font-mono-tabular text-[11px] text-charcoal-muted transition-colors hover:text-primary"
+          className="group inline-flex items-center gap-2 py-2 font-mono-tabular text-[11px] text-charcoal-muted transition-colors hover:text-primary"
         >
           <span className="material-symbols-outlined text-[15px] transition-transform group-hover:-translate-x-0.5">
             arrow_back
@@ -229,7 +229,7 @@ export default function LoginPage() {
                     type="button"
                     aria-label="Tampilkan atau sembunyikan sandi"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2.5 top-2.5 p-1 text-outline transition-colors hover:text-primary"
+                    className="absolute right-2 top-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-outline transition-colors hover:text-primary"
                   >
                     <span className="material-symbols-outlined text-[20px]">
                       {showPassword ? 'visibility_off' : 'visibility'}
