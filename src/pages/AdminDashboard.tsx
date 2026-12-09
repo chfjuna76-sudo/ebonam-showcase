@@ -1,0 +1,700 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { Account } from '../types';
+import { useAuth } from '../context/AuthContext';
+import DashboardHeader from '../components/DashboardHeader';
+import InitialAvatar from '../components/InitialAvatar';
+import DetailModal from '../components/DetailModal';
+import {
+  listStudents,
+  resetStudentPassword,
+  updateStudent,
+} from '../lib/api';
+import {
+  completionLabel,
+  filledPhases,
+  isComplete,
+  padAbsen,
+  splitMaterial,
+} from '../lib/format';
+import type { StudentUpdatePayload } from '../types';
+
+type StatusFilter = 'all' | 'complete' | 'incomplete';
+
+export default function AdminDashboard() {
+  const { credentials } = useAuth();
+  const [students, setStudents] = useState<Account[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState<StatusFilter>('all');
+  const [detail, setDetail] = useState<Account | null>(null);
+  const [editing, setEditing] = useState<Account | null>(null);
+  const [resetting, setResetting] = useState<Account | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await listStudents();
+      setStudents(data);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal memuat data siswa.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const stats = useMemo(() => {
+    const complete = students.filter(isComplete).length;
+    const live = students.filter((s) => s.phase_4_game_url.trim()).length;
+    return {
+      total: students.length,
+      complete,
+      incomplete: students.length - complete,
+      live,
+    };
+  }, [students]);
+
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return students.filter((student) => {
+      const material = splitMaterial(student.phase_1_material);
+      const haystack = [
+        student.full_name,
+        padAbsen(student.absen),
+        student.absen != null ? String(student.absen) : '',
+        material.title,
+        student.phase_2_tech,
+      ]
+        .join(' ')
+        .toLowerCase();
+      const matchQuery = !term || haystack.includes(term);
+      const complete = isComplete(student);
+      const matchStatus =
+        status === 'all' || (status === 'complete' ? complete : !complete);
+      return matchQuery && matchStatus;
+    });
+  }, [students, query, status]);
+
+  function flash(message: string) {
+    setNotice(message);
+    setTimeout(() => setNotice(null), 4500);
+  }
+
+  return (
+    <>
+      <DashboardHeader />
+      <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 lg:px-14">
+          <header className="flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl space-y-1">
+              <div className="flex items-center gap-1.5 font-mono-tabular text-[11px] uppercase tracking-wider text-primary">
+                <span className="inline-block h-2 w-2 rounded-full bg-primary" />
+                <span>11 RPL • SMKN 6 JAKARTA</span>
+              </div>
+              <h1 className="font-serif-editorial text-3xl tracking-tight text-primary sm:text-4xl">
+                Monitoring &amp; Evaluasi 36 Siswa
+              </h1>
+              <p className="text-sm text-on-surface-variant">
+                Pemantauan kesiapan portofolio dan game edukasi bahasa Arab kelas 11 RPL.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const rows = filtered.map((s) => [
+                    padAbsen(s.absen),
+                    s.full_name,
+                    splitMaterial(s.phase_1_material).title,
+                    s.phase_2_tech,
+                    completionLabel(s),
+                    s.phase_4_game_url,
+                  ]);
+                  const csv = [
+                    ['Absen', 'Nama', 'Materi', 'Teknologi', 'Status', 'URL Game'],
+                    ...rows,
+                  ]
+                    .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
+                    .join('\n');
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'monitoring-36-siswa.csv';
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest px-4 py-2 font-mono-tabular text-[11px] uppercase tracking-wider text-primary transition-colors hover:border-primary"
+              >
+                <span className="material-symbols-outlined text-[15px]">download</span>
+                <span>Ekspor CSV</span>
+              </button>
+            </div>
+          </header>
+
+          {error && (
+            <div className="flex items-start gap-2 rounded border border-error/20 bg-error-container px-4 py-3 text-sm text-on-error-container">
+              <span className="material-symbols-outlined text-[18px]">error</span>
+              <span>{error}</span>
+            </div>
+          )}
+          {notice && (
+            <div className="flex items-center gap-2 rounded bg-primary px-4 py-3 text-sm text-on-primary">
+              <span className="material-symbols-outlined text-[18px] text-primary-fixed">
+                verified
+              </span>
+              <span>{notice}</span>
+            </div>
+          )}
+
+          {/* Metrics */}
+          <section className="grid grid-cols-2 divide-y divide-surface-container border border-surface-container bg-surface-container-lowest md:grid-cols-4 md:divide-x md:divide-y-0">
+            <Metric label="Terdaftar Aktif" value={String(stats.total)} unit="Siswa" />
+            <Metric label="Siap Sidang" value={String(stats.complete)} unit="Fase 1–4 Lengkap" accent="primary" />
+            <Metric label="Perlu Bimbingan" value={padAbsen(stats.incomplete)} unit="Belum Lengkap" accent="secondary" />
+            <Metric label="Game Live" value={String(stats.live)} unit="Katalog Online" />
+          </section>
+
+          {/* Controls */}
+          <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div className="relative max-w-lg flex-1">
+              <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">
+                search
+              </span>
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Cari nama siswa, materi, atau nomor absen..."
+                className="w-full rounded border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-4 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center border border-surface-container bg-surface-container-lowest p-0.5">
+                {(
+                  [
+                    ['all', `Semua (${stats.total})`],
+                    ['complete', `Siap Sidang (${stats.complete})`],
+                    ['incomplete', `Perlu Bimbingan (${stats.incomplete})`],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setStatus(key)}
+                    className={`px-3 py-1.5 font-mono-tabular text-[10.5px] uppercase tracking-wider transition-colors ${
+                      status === key
+                        ? 'bg-primary text-on-primary'
+                        : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Table */}
+          <section className="overflow-hidden border border-surface-container bg-surface-container-lowest">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-surface-container bg-surface-container-low">
+                    {['No.', 'Nama Siswa', 'Materi Bahasa Arab (Fase 1)', 'Teknologi', 'Status Portofolio', 'Tindakan'].map(
+                      (head) => (
+                        <th
+                          key={head}
+                          className={`px-4 py-3 font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant ${
+                            head === 'No.' ? 'w-16' : ''
+                          } ${head === 'Tindakan' ? 'text-right' : ''}`}
+                        >
+                          {head}
+                        </th>
+                      ),
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-surface-container">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-10 text-center text-sm text-on-surface-variant">
+                        Memuat data siswa...
+                      </td>
+                    </tr>
+                  ) : filtered.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-10 text-center text-sm text-on-surface-variant">
+                        Tidak ada siswa yang cocok dengan filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filtered.map((student) => {
+                      const material = splitMaterial(student.phase_1_material);
+                      const complete = isComplete(student);
+                      return (
+                        <tr
+                          key={student.id}
+                          className={`group transition-colors ${
+                            complete ? 'hover:bg-surface-container-low/70' : 'bg-secondary-fixed/15 hover:bg-secondary-fixed/25'
+                          }`}
+                        >
+                          <td className="px-4 py-3.5 font-mono-tabular text-[11px] text-on-surface-variant">
+                            {padAbsen(student.absen)}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="flex items-center gap-2.5">
+                              <InitialAvatar
+                                name={student.full_name}
+                                absen={student.absen}
+                                src={student.avatar_url}
+                                size={32}
+                                rounded="rounded-full"
+                              />
+                              <div>
+                                <div className="text-[14px] font-medium text-primary">
+                                  {student.full_name}
+                                </div>
+                                <div className="font-mono-tabular text-[10px] uppercase text-on-surface-variant">
+                                  @{student.username}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="line-clamp-1 text-[13px] text-on-surface">
+                              {material.title || '—'}
+                            </div>
+                            <div className="font-mono-tabular text-[10px] text-on-surface-variant">
+                              {filledPhases(student)}/4 fase terisi
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <span className="inline-flex items-center bg-surface-container px-2 py-0.5 font-mono-tabular text-[10px] uppercase text-primary">
+                              {student.phase_2_tech || '—'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-mono-tabular text-[10.5px] ${
+                                complete
+                                  ? 'bg-primary-fixed/40 text-primary'
+                                  : 'bg-secondary-fixed text-on-secondary-fixed'
+                              }`}
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  complete ? 'bg-primary' : 'bg-secondary'
+                                }`}
+                              />
+                              <span>{complete ? 'Siap Sidang' : completionLabel(student)}</span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5 text-right">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setDetail(student)}
+                                className="px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+                              >
+                                Detail
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditing(student)}
+                                className="px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setResetting(student)}
+                                className="px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-secondary transition-colors hover:bg-surface-container"
+                              >
+                                Reset
+                              </button>
+                              {student.phase_4_game_url && (
+                                <a
+                                  href={student.phase_4_game_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center gap-1 bg-surface-container-high px-2 py-1 font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary"
+                                >
+                                  <span>Mainkan</span>
+                                  <span className="material-symbols-outlined text-[11px]">
+                                    open_in_new
+                                  </span>
+                                </a>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-col items-center justify-between gap-2 border-t border-surface-container bg-surface-container-low/50 px-4 py-3 sm:flex-row">
+              <span className="font-mono-tabular text-[11px] text-on-surface-variant">
+                Menampilkan {filtered.length} dari {students.length} siswa terdaftar
+              </span>
+              <span className="font-mono-tabular text-[10px] uppercase tracking-wider text-on-surface-variant">
+                Sinkron: Database Tesis
+              </span>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      {detail && <DetailModal student={detail} onClose={() => setDetail(null)} />}
+
+      {editing && credentials && (
+        <EditStudentModal
+          student={editing}
+          onClose={() => setEditing(null)}
+          onSaved={async () => {
+            setEditing(null);
+            await load();
+            flash('Data siswa berhasil diperbarui.');
+          }}
+        />
+      )}
+
+      {resetting && credentials && (
+        <ResetPasswordModal
+          student={resetting}
+          onClose={() => setResetting(null)}
+          onDone={() => {
+            setResetting(null);
+            flash(`Kata sandi ${resetting.full_name} berhasil direset.`);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function Metric({
+  label,
+  value,
+  unit,
+  accent,
+}: {
+  label: string;
+  value: string;
+  unit: string;
+  accent?: 'primary' | 'secondary';
+}) {
+  return (
+    <div className="flex flex-col justify-between p-5">
+      <span className="font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant">
+        {label}
+      </span>
+      <div className="mt-3 flex items-baseline gap-2">
+        <span
+          className={`font-serif-editorial text-3xl ${
+            accent === 'secondary' ? 'text-secondary' : 'text-primary'
+          }`}
+        >
+          {value}
+        </span>
+        <span className="text-[11px] text-on-surface-variant">{unit}</span>
+      </div>
+    </div>
+  );
+}
+
+function EditStudentModal({
+  student,
+  onClose,
+  onSaved,
+}: {
+  student: Account;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const { credentials } = useAuth();
+  const [form, setForm] = useState<StudentUpdatePayload>({
+    full_name: student.full_name,
+    bio: student.bio,
+    avatar_url: student.avatar_url,
+    phase_1_material: student.phase_1_material,
+    phase_2_tech: student.phase_2_tech,
+    phase_3_feedback: student.phase_3_feedback,
+    phase_4_game_url: student.phase_4_game_url,
+    phase_4_screenshot_url: student.phase_4_screenshot_url,
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  function set<K extends keyof StudentUpdatePayload>(key: K, value: StudentUpdatePayload[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function save() {
+    if (!credentials) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await updateStudent(credentials, student.username, form);
+      onSaved();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menyimpan.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div
+      className="animate-overlay fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#191c1b]/45 p-3 backdrop-blur-[3px] sm:items-center sm:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="animate-panel my-auto w-full max-w-3xl overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-xl"
+      >
+        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+          <div>
+            <span className="font-mono-tabular text-[10.5px] uppercase tracking-wider text-primary">
+              Mode Pemeriksa • Edit Darurat
+            </span>
+            <h2 className="font-serif-editorial text-xl text-text-espresso">
+              {student.full_name}{' '}
+              <span className="font-mono-tabular text-sm text-secondary">
+                [{padAbsen(student.absen)}]
+              </span>
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded border border-[#E5E2DC] bg-white text-text-taupe transition-colors hover:text-text-espresso"
+          >
+            <span className="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <div className="max-h-[75vh] space-y-4 overflow-y-auto p-6">
+          {error && (
+            <div className="rounded border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
+              {error}
+            </div>
+          )}
+          <Field label="Nama Lengkap">
+            <input
+              value={form.full_name}
+              onChange={(e) => set('full_name', e.target.value)}
+              className="w-full rounded bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Bio Singkat">
+            <textarea
+              rows={2}
+              value={form.bio}
+              onChange={(e) => set('bio', e.target.value)}
+              className="w-full resize-none rounded bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Fase 1 — Materi Bahasa Arab">
+            <textarea
+              rows={2}
+              value={form.phase_1_material}
+              onChange={(e) => set('phase_1_material', e.target.value)}
+              className="w-full resize-none rounded bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Fase 2 — Teknologi Game">
+            <input
+              value={form.phase_2_tech}
+              onChange={(e) => set('phase_2_tech', e.target.value)}
+              className="w-full rounded bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Fase 3 — Catatan Bimbingan">
+            <textarea
+              rows={2}
+              value={form.phase_3_feedback}
+              onChange={(e) => set('phase_3_feedback', e.target.value)}
+              className="w-full resize-none rounded bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Fase 4 — Tautan Game">
+            <input
+              value={form.phase_4_game_url}
+              onChange={(e) => set('phase_4_game_url', e.target.value)}
+              placeholder="https://..."
+              className="w-full rounded bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+          <Field label="Fase 4 — URL Screenshot">
+            <input
+              value={form.phase_4_screenshot_url}
+              onChange={(e) => set('phase_4_screenshot_url', e.target.value)}
+              placeholder="https://..."
+              className="w-full rounded bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded border border-[#E5E2DC] bg-white px-4 py-2 font-mono-tabular text-[11px] uppercase text-text-espresso transition-colors hover:border-text-taupe"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving}
+            className="rounded bg-primary px-5 py-2 font-mono-tabular text-[11px] uppercase text-on-primary transition-opacity hover:opacity-95 disabled:opacity-60"
+          >
+            {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ResetPasswordModal({
+  student,
+  onClose,
+  onDone,
+}: {
+  student: Account;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { credentials } = useAuth();
+  const [password, setPassword] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!credentials) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await resetStudentPassword(credentials, student.username, password);
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal mereset kata sandi.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div
+      className="animate-overlay fixed inset-0 z-50 flex items-center justify-center bg-[#191c1b]/45 p-4 backdrop-blur-[3px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="presentation"
+    >
+      <form
+        onSubmit={submit}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reset-password-title"
+        className="animate-panel w-full max-w-md overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-xl"
+      >
+        <div className="border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+          <span className="font-mono-tabular text-[10.5px] uppercase tracking-wider text-secondary">
+            Reset Kredensial Siswa
+          </span>
+          <h2 id="reset-password-title" className="font-serif-editorial text-xl text-text-espresso">
+            {student.full_name}
+          </h2>
+          <p className="mt-1 font-mono-tabular text-[11px] text-text-taupe">
+            Username: {student.username}
+          </p>
+        </div>
+        <div className="space-y-3 p-6">
+          {error && (
+            <div className="rounded border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
+              {error}
+            </div>
+          )}
+          <label
+            htmlFor="newPassword"
+            className="block font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant"
+          >
+            Kata Sandi Baru (min. 6 karakter)
+          </label>
+          <input
+            id="newPassword"
+            type="text"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={6}
+            placeholder="Masukkan kata sandi baru..."
+            className="w-full rounded bg-surface-container-low px-3 py-2.5 font-mono-tabular text-sm outline-none focus:ring-1 focus:ring-primary"
+          />
+          <p className="text-[11px] leading-relaxed text-on-surface-variant">
+            Kata sandi disimpan sebagai hash <code>pgcrypto</code> di database. Sampaikan
+            kata sandi baru kepada siswa secara langsung.
+          </p>
+        </div>
+        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded border border-[#E5E2DC] bg-white px-4 py-2 font-mono-tabular text-[11px] uppercase text-text-espresso transition-colors hover:border-text-taupe"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded bg-secondary px-5 py-2 font-mono-tabular text-[11px] uppercase text-white transition-opacity hover:opacity-95 disabled:opacity-60"
+          >
+            {saving ? 'Menyimpan...' : 'Reset Kata Sandi'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <span className="block font-mono-tabular text-[10.5px] uppercase tracking-wider text-on-surface-variant">
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}

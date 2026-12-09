@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface text-on-surface antialiased;
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  }
+
+  ::selection {
+    @apply bg-primary-container text-white;
+  }
+
+  /* Scrollbar tipis bergaya arsip */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f2f4f2;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c1c8c5;
+    border: 2px solid #f2f4f2;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #717976;
+  }
+}
+
+@layer utilities {
+  .font-serif-editorial {
+    font-family: 'Newsreader', Georgia, serif;
+  }
+  .font-mono-tabular {
+    font-family: 'Space Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .font-arabic {
+    font-family: 'Amiri', serif;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .hairline {
+    @apply border border-[#e5e2dc];
+  }
+}
+
+/* Animasi modal */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-overlay {
+  animation: overlay-in 160ms ease-out;
+}
+.animate-panel {
+  animation: panel-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}

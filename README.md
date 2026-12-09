@@ -1,0 +1,116 @@
+# ebonam / SHOWCASE
+
+Katalog **36 game edukasi Bahasa Arab** karya siswa kelas **11 RPL SMKN 6 Jakarta** —
+arsip portofolio pendukung penelitian tesis S2 Bu Nana.
+
+Dibangun dari dokumen **BRD**, **PRD**, **SRS**, dan desain **Google Stitch**
+(*Atelier Curatorial Archive*).
+
+---
+
+## Stack
+
+- **React 18 + Vite + TypeScript**
+- **Tailwind CSS** (palet cream/emerald kuratorial)
+- **Supabase** — PostgreSQL, RPC `SECURITY DEFINER`, Row Level Security, Storage
+- **Vercel** — hosting dengan rewrite SPA
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev
+```
+
+Buka `http://localhost:5173`.
+
+> Tanpa konfigurasi Supabase, aplikasi otomatis berjalan dalam **Mode Demo**:
+> 36 siswa + 2 admin disimpan di `localStorage`, lengkap dengan upload gambar
+> (dikompresi ke WebP sebagai data URL). Cocok untuk presentasi UI.
+
+### Akun demo
+
+| Peran | Username | Kata sandi |
+| --- | --- | --- |
+| Siswa | `01-muhammad` | `siswa11rpl` |
+| Admin | `bu-nana` | `dewanpenguji2025` |
+
+Semua username siswa demo mengikuti pola `NN-namadepan` (mis. `02-ahmad`, `36-tegar`).
+
+## Menghubungkan Supabase
+
+1. Buat project di [supabase.com](https://supabase.com).
+2. Buka **SQL Editor**, jalankan seluruh isi [`supabase/schema.sql`](./supabase/schema.sql).
+   File ini membuat tabel `accounts`, view `student_showcase`, 4 RPC, bucket
+   `project-assets`, policy storage, serta seed 36 siswa + 2 admin.
+3. Salin `.env.example` menjadi `.env.local`:
+
+   ```bash
+   VITE_SUPABASE_URL=https://xxxx.supabase.co
+   VITE_SUPABASE_ANON_KEY=eyJ...
+   ```
+
+4. Jalankan ulang `npm run dev`. Mode demo otomatis nonaktif.
+
+> **Keamanan:** kata sandi di-hash `pgcrypto` (`crypt` + `gen_salt('bf')`),
+> RLS aktif penuh pada `accounts`, dan semua mutasi data lewat RPC yang
+> memverifikasi `username` + `password`. Katalog publik hanya membaca view
+> `student_showcase` (tanpa hash & tanpa akun admin).
+
+## Struktur
+
+```
+src/
+  components/   Header, kartu siswa, modal detail, avatar inisial, dsb.
+  context/      AuthContext (sesi + kredensial untuk RPC)
+  lib/          api.ts (Supabase/demo), imageUpload.ts (kompresi WebP), format.ts
+  pages/        CatalogPage, LoginPage, StudentDashboard, AdminDashboard, AboutPage
+supabase/
+  schema.sql    Skema lengkap + seed
+public/assets/  Logo ebonam (placeholder) — lihat README di folder ini
+```
+
+## Fitur
+
+**Publik** — hero + statistik, pencarian real-time (nama/absen/materi/engine),
+filter teknologi & status kelengkapan, sortir, katalog 36 kartu, modal detail
+4 fase ADDIE dengan tombol **Mainkan Game** (`target="_blank"`).
+
+**Siswa** — edit profil & bio, unggah/hapus foto (avatar inisial otomatis bila
+kosong), form Fase 1–4, tautan game (otomatis `https://`), unggah screenshot
+dengan kompresi WebP di browser (maks 2 MB).
+
+**Admin** — monitoring 36 siswa + indikator kelengkapan, pencarian & filter,
+ekspor CSV, edit darurat data siswa, dan reset kata sandi.
+
+## Build & Deploy
+
+```bash
+npm run build     # output: dist/
+npm run preview
+```
+
+Deploy ke Vercel — `vercel.json` sudah menyertakan rewrite ke `/index.html`
+agar React Router tidak 404 saat refresh.
+
+## Tampilan
+
+| Katalog Publik | Detail 4 Fase |
+| --- | --- |
+| ![Katalog](./screenshots/01-katalog.png) | ![Detail](./screenshots/02-detail-modal.png) |
+
+| Dashboard Siswa | Monitoring Admin |
+| --- | --- |
+| ![Dashboard](./screenshots/04-dashboard-siswa.png) | ![Admin](./screenshots/03-admin.png) |
+
+| Login | Versi Mobile |
+| --- | --- |
+| ![Login](./screenshots/06-login.png) | ![Mobile](./screenshots/08-katalog-mobile.png) |
+
+## Uji UI (opsional)
+
+```bash
+npx playwright install chromium
+npm run build && npm run preview   # terminal terpisah
+npm run smoke                      # uji alur utama + screenshot
+```
