@@ -1,5 +1,5 @@
 -- =============================================================================
---  ebonam / SHOWCASE — Skema Database Supabase
+--  Portofolio — Skema Database Supabase
 --  Katalog 36 Game Edukasi Bahasa Arab — 11 RPL SMKN 6 Jakarta
 --  Jalankan file ini di Supabase SQL Editor (sekali, pada project baru).
 -- =============================================================================
@@ -406,5 +406,5 @@ INSERT INTO public.accounts
   (username, full_name, role, password_hash, bio)
 VALUES
   ('bu-nana', 'Bu Nana, S.Pd.', 'admin', crypt('dewanpenguji2025', gen_salt('bf')), 'Guru Bahasa Arab SMKN 6 Jakarta.'),
-  ('admin.dev', 'Pengelola Katalog Ebonam', 'admin', crypt('dewanpenguji2025', gen_salt('bf')), 'Pengelola teknis katalog & basis data portofolio.')
+  ('admin.dev', 'Pengelola Katalog Portofolio', 'admin', crypt('dewanpenguji2025', gen_salt('bf')), 'Pengelola teknis katalog & basis data portofolio.')
 ON CONFLICT (username) DO NOTHING;

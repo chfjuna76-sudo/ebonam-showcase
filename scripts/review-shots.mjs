@@ -47,7 +47,7 @@ await mp.screenshot({ path: `${OUT}/r6-mobile.png` });
 // r7 mobile: dashboard siswa
 const mp2 = await m.newPage();
 await mp2.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-await mp2.fill('input[autocomplete="username"]', '01');
+await mp2.fill('input[autocomplete="username"]', '01-ananda');
 await mp2.fill('input[type="password"]', 'siswa11rpl');
 await mp2.keyboard.press('Enter');
 await mp2.waitForURL('**/dashboard', { timeout: 15000 }).catch(() => {});

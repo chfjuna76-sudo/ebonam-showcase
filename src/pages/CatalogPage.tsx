@@ -91,7 +91,7 @@ export default function CatalogPage() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="flex flex-col justify-center lg:col-span-7">
             <div className="mb-3 inline-flex flex-wrap items-center gap-2 label-micro text-xs uppercase tracking-widest text-secondary">
-              <span>E-Portfolio Kelas 11</span>
+              <span>Portofolio Kelas 11</span>
               <span>•</span>
               <span>SMKN 6 Jakarta</span>
             </div>

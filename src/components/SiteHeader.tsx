@@ -16,12 +16,12 @@ export default function SiteHeader() {
         <div className="flex items-center gap-5">
           <Link to="/" className="group flex items-baseline gap-2.5">
             <img
-              src="/assets/logo-ebonam-96.png"
-              alt="Logo ebonam"
+              src="/assets/logo-portofolio-96.png"
+              alt="Logo Portofolio"
               className="h-10 w-10 self-center object-contain transition-transform duration-300 group-hover:-rotate-6"
             />
             <span className="font-serif-editorial text-2xl font-bold tracking-tight text-primary">
-              ebonam
+              Portofolio
             </span>
           </Link>
           <span className="hidden h-4 w-px bg-border-archive sm:inline-block" />

@@ -1,7 +1,7 @@
-# ebonam / SHOWCASE
+# Portofolio
 
 Katalog **36 game edukasi Bahasa Arab** karya siswa kelas **11 RPL SMKN 6 Jakarta** —
-arsip portofolio pendukung penelitian tesis S2 Bu Nana.
+arsip portofolio pembelajaran.
 
 Dibangun dari dokumen **BRD**, **PRD**, **SRS**, dan desain **Google Stitch**
 (*Atelier Curatorial Archive*).
@@ -75,7 +75,7 @@ src/
 supabase/
   schema.sql    Skema lengkap + seed 36 siswa & 2 admin
   roster.csv    Daftar absen, username, nama, teknologi, tautan game
-public/assets/  Logo ebonam, logo SMKN 6, foto gedung — lihat README di folder ini
+public/assets/  Logo Portofolio, logo SMKN 6, foto gedung — lihat README di folder ini
 ```
 
 ## Mengubah daftar siswa
