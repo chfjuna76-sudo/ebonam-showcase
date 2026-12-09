@@ -61,7 +61,7 @@ CREATE FUNCTION public.admin_get_all_students(
 RETURNS SETOF public.student_showcase
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 BEGIN
   IF NOT EXISTS (

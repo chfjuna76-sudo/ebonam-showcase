@@ -58,7 +58,7 @@ CREATE OR REPLACE FUNCTION public.login_account(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_user public.accounts%ROWTYPE;
@@ -93,7 +93,7 @@ CREATE OR REPLACE FUNCTION public.upsert_student_data(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_actor public.accounts%ROWTYPE;
@@ -144,7 +144,7 @@ CREATE OR REPLACE FUNCTION public.admin_get_all_students(
 RETURNS SETOF public.student_showcase
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 BEGIN
   IF NOT EXISTS (
@@ -170,7 +170,7 @@ CREATE OR REPLACE FUNCTION public.admin_reset_student_password(
 RETURNS BOOLEAN
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 BEGIN
   IF NOT EXISTS (
@@ -243,7 +243,7 @@ CREATE OR REPLACE FUNCTION public.admin_add_phase_comment(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 DECLARE
   v_admin public.accounts%ROWTYPE;
@@ -294,7 +294,7 @@ CREATE OR REPLACE FUNCTION public.admin_delete_phase_comment(
 RETURNS BOOLEAN
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 BEGIN
   IF NOT EXISTS (
