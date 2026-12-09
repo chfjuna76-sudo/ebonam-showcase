@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import InitialAvatar from './InitialAvatar';
 import { PUBLIC_NAV, accountNav } from '../lib/nav';
 
 /**
@@ -8,7 +9,8 @@ import { PUBLIC_NAV, accountNav } from '../lib/nav';
  */
 export default function MobileTabBar() {
   const { user } = useAuth();
-  const items = [...PUBLIC_NAV, accountNav(user)];
+  const account = accountNav(user);
+  const items = [...PUBLIC_NAV, account];
 
   return (
     <nav className="fixed bottom-0 z-40 w-full border-t border-border-archive bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
@@ -24,7 +26,16 @@ export default function MobileTabBar() {
               }`
             }
           >
-            <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+            {user && item.to === account.to ? (
+              <InitialAvatar
+                name={user.full_name}
+                absen={user.absen}
+                src={user.avatar_url}
+                size={20}
+              />
+            ) : (
+              <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+            )}
             <span>{item.label}</span>
           </NavLink>
         ))}

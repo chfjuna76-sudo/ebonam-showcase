@@ -15,7 +15,9 @@ export const PUBLIC_NAV: NavItem[] = [
 /** Slot akun, selalu di posisi terakhir di header maupun tab bar. */
 export function accountNav(user: { role: string } | null): NavItem {
   if (!user) return { to: '/login', label: 'Masuk', icon: 'account_circle' };
-  return user.role === 'admin'
-    ? { to: '/admin', label: 'Admin', icon: 'admin_panel_settings' }
-    : { to: '/dashboard', label: 'Dashboard', icon: 'dashboard' };
+  return {
+    to: user.role === 'admin' ? '/admin' : '/dashboard',
+    label: 'Profil',
+    icon: 'account_circle',
+  };
 }
