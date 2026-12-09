@@ -75,6 +75,31 @@ export default function StudentDashboard() {
     [form],
   );
 
+  const dirty = useMemo(() => {
+    if (!user) return false;
+    return (
+      form.full_name !== user.full_name ||
+      form.bio !== user.bio ||
+      (form.avatar_url ?? '') !== (user.avatar_url ?? '') ||
+      form.phase_1_material !== user.phase_1_material ||
+      form.phase_2_tech !== user.phase_2_tech ||
+      form.phase_3_feedback !== user.phase_3_feedback ||
+      form.phase_4_game_url !== user.phase_4_game_url ||
+      form.phase_4_screenshot_url !== user.phase_4_screenshot_url
+    );
+  }, [form, user]);
+
+  // Peringatkan sebelum menutup tab bila masih ada perubahan yang belum disimpan.
+  useEffect(() => {
+    if (!dirty) return;
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [dirty]);
+
   function update<K extends keyof StudentUpdatePayload>(key: K, value: StudentUpdatePayload[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
@@ -151,8 +176,8 @@ export default function StudentDashboard() {
               <button
                 type="button"
                 onClick={handleSave}
-                disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-on-primary shadow-sm transition-all hover:opacity-95 disabled:opacity-70"
+                disabled={saving || !dirty}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-on-primary shadow-sm transition-all hover:opacity-95 disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-[16px]">
                   {saving ? 'sync' : 'check_circle'}

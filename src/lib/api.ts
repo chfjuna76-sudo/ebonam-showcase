@@ -13,6 +13,19 @@ const COMMENTS_KEY = 'ebonam.demo.comments.v1';
 
 export class ApiError extends Error {}
 
+/** Pastikan kolom teks tidak pernah null agar `.trim()` di UI aman. */
+function normalizeAccount(raw: Account): Account {
+  return {
+    ...raw,
+    bio: raw.bio ?? '',
+    phase_1_material: raw.phase_1_material ?? '',
+    phase_2_tech: raw.phase_2_tech ?? '',
+    phase_3_feedback: raw.phase_3_feedback ?? '',
+    phase_4_game_url: raw.phase_4_game_url ?? '',
+    phase_4_screenshot_url: raw.phase_4_screenshot_url ?? '',
+  };
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                   Utils                                    */
 /* -------------------------------------------------------------------------- */
@@ -23,17 +36,6 @@ export function normalizeGameUrl(raw: string): string {
   if (/^https?:\/\//i.test(value)) return value;
   return `https://${value}`;
 }
-
-function initialsFrom(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
-}
-
-export { initialsFrom };
 
 /* -------------------------------------------------------------------------- */
 /*                             Demo persistence                               */
@@ -92,7 +94,7 @@ export async function login(username: string, password: string): Promise<Account
   });
   if (error) throw new ApiError(error.message);
   if (!data) throw new ApiError('Autentikasi gagal: username atau kata sandi tidak valid.');
-  return data as Account;
+  return normalizeAccount(data as Account);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -110,7 +112,7 @@ export async function listStudents(): Promise<Account[]> {
     .select('*')
     .order('absen', { ascending: true });
   if (error) throw new ApiError(error.message);
-  return (data as Account[]) ?? [];
+  return ((data as Account[]) ?? []).map(normalizeAccount);
 }
 
 export async function getStudentByAbsen(absen: number): Promise<Account | null> {
@@ -126,7 +128,7 @@ export async function getStudentByAbsen(absen: number): Promise<Account | null> 
     .eq('absen', absen)
     .maybeSingle();
   if (error) throw new ApiError(error.message);
-  return (data as Account) ?? null;
+  return data ? normalizeAccount(data as Account) : null;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -194,7 +196,7 @@ export async function updateStudent(
     p_phase_4_screenshot: normalized.phase_4_screenshot_url,
   });
   if (error) throw new ApiError(error.message);
-  return data as Account;
+  return normalizeAccount(data as Account);
 }
 
 export async function resetStudentPassword(
@@ -222,13 +224,14 @@ export async function resetStudentPassword(
     saveDemoCredentials(creds);
     return;
   }
-  const { error } = await supabase!.rpc('admin_reset_student_password', {
+  const { data, error } = await supabase!.rpc('admin_reset_student_password', {
     p_admin_username: actor.username,
     p_admin_password: actor.password,
     p_target_username: targetUsername,
     p_new_password: newPassword,
   });
   if (error) throw new ApiError(error.message);
+  if (data === false) throw new ApiError('Data siswa target tidak ditemukan.');
 }
 
 /* -------------------------------------------------------------------------- */
@@ -292,7 +295,8 @@ export async function listCommentCounts(): Promise<Record<string, number>> {
   );
 }
 
-/** Admin menambahkan komentar pada salah satu fase siswa. */export async function addPhaseComment(
+/** Admin menambahkan komentar pada salah satu fase siswa. */
+export async function addPhaseComment(
   actor: ActorCredentials,
   targetUsername: string,
   phase: PhaseKey,

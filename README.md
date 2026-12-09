@@ -57,6 +57,10 @@ Semua username siswa mengikuti pola `NN-namadepan` sesuai nomor absen, mis.
    VITE_SUPABASE_ANON_KEY=eyJ...
    ```
 
+   > Sudah punya project lama? Jalankan juga
+   > [`supabase/migration-view-username.sql`](./supabase/migration-view-username.sql)
+   > agar kolom `username` tersedia di view katalog (dibutuhkan dashboard admin).
+
 4. Jalankan ulang `npm run dev`. Mode demo otomatis nonaktif.
 
 > **Keamanan:** kata sandi di-hash `pgcrypto` (`crypt` + `gen_salt('bf')`),

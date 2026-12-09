@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { isDemoMode } from '../lib/supabase';
@@ -20,6 +20,12 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [role, setRole] = useState<'siswa' | 'penguji'>('siswa');
+
+  // Bila sesi sudah aktif, jangan tampilkan formulir login lagi.
+  useEffect(() => {
+    if (!user) return;
+    navigate(user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
+  }, [user, navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

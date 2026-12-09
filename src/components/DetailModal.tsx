@@ -55,28 +55,28 @@ export default function DetailModal({ student, onClose }: Props) {
   }, [comments]);
 
   async function handleAddComment(phase: PhaseKey, body: string) {
-    if (!credentials) return;
+    if (!credentials) throw new Error('Sesi berakhir. Silakan masuk kembali.');
     setCommentError(null);
     try {
       const created = await addPhaseComment(credentials, student.username, phase, body);
       setComments((prev) => [...prev, created]);
     } catch (err) {
-      setCommentError(
-        err instanceof Error ? err.message : 'Gagal menyimpan komentar.',
-      );
+      const message = err instanceof Error ? err.message : 'Gagal menyimpan komentar.';
+      setCommentError(message);
+      throw err;
     }
   }
 
   async function handleDeleteComment(id: string) {
-    if (!credentials) return;
+    if (!credentials) throw new Error('Sesi berakhir. Silakan masuk kembali.');
     setCommentError(null);
     try {
       await deletePhaseComment(credentials, id);
       setComments((prev) => prev.filter((c) => c.id !== id));
     } catch (err) {
-      setCommentError(
-        err instanceof Error ? err.message : 'Gagal menghapus komentar.',
-      );
+      const message = err instanceof Error ? err.message : 'Gagal menghapus komentar.';
+      setCommentError(message);
+      throw err;
     }
   }
 
@@ -251,8 +251,8 @@ export default function DetailModal({ student, onClose }: Props) {
               title={material.title || 'Materi belum didokumentasikan'}
               body={student.phase_1_material}
               arabic={material.arabic}
-              status={student.phase_1_material ? 'Terisi' : 'Kosong'}
-              done={Boolean(student.phase_1_material)}
+              status={student.phase_1_material.trim() ? 'Terisi' : 'Kosong'}
+              done={Boolean(student.phase_1_material.trim())}
               comments={byPhase[1]}
               canComment={isAdmin}
               onAddComment={(body) => handleAddComment(1, body)}
@@ -265,8 +265,8 @@ export default function DetailModal({ student, onClose }: Props) {
               tag="Implementasi Teknis"
               title="Arsitektur & Teknologi Game"
               body={student.phase_2_tech}
-              status={student.phase_2_tech ? 'Terisi' : 'Kosong'}
-              done={Boolean(student.phase_2_tech)}
+              status={student.phase_2_tech.trim() ? 'Terisi' : 'Kosong'}
+              done={Boolean(student.phase_2_tech.trim())}
               comments={byPhase[2]}
               canComment={isAdmin}
               onAddComment={(body) => handleAddComment(2, body)}
@@ -279,8 +279,8 @@ export default function DetailModal({ student, onClose }: Props) {
               tag="Revisi Pedagogis"
               title="Catatan Bimbingan & Masukan Bu Nana"
               body={student.phase_3_feedback}
-              status={student.phase_3_feedback ? 'Terisi' : 'Kosong'}
-              done={Boolean(student.phase_3_feedback)}
+              status={student.phase_3_feedback.trim() ? 'Terisi' : 'Kosong'}
+              done={Boolean(student.phase_3_feedback.trim())}
               quote
               comments={byPhase[3]}
               canComment={isAdmin}
@@ -298,9 +298,11 @@ export default function DetailModal({ student, onClose }: Props) {
                   ? student.phase_4_game_url
                   : 'Tautan game belum dipublikasikan.'
               }
-              status={student.phase_4_game_url ? 'Online' : 'Kosong'}
-              done={Boolean(student.phase_4_game_url)}
-              onPlay={() => setPlaying(true)}
+              status={student.phase_4_game_url.trim() ? 'Online' : 'Kosong'}
+              done={Boolean(student.phase_4_game_url.trim())}
+              onPlay={
+                student.phase_4_game_url.trim() ? () => setPlaying(true) : undefined
+              }
               comments={byPhase[4]}
               canComment={isAdmin}
               onAddComment={(body) => handleAddComment(4, body)}
@@ -502,6 +504,15 @@ function CommentThread({
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
+  async function remove(id: string) {
+    setLocalError(null);
+    try {
+      await onDelete(id);
+    } catch (err) {
+      setLocalError(err instanceof Error ? err.message : 'Gagal menghapus komentar.');
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!draft.trim() || busy) return;
@@ -556,7 +567,7 @@ function CommentThread({
                   {canComment && (
                     <button
                       type="button"
-                      onClick={() => void onDelete(comment.id)}
+                      onClick={() => void remove(comment.id)}
                       title="Hapus komentar"
                       className="text-[#b9b1a4] transition-colors hover:text-error"
                     >

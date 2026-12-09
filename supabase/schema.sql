@@ -15,13 +15,13 @@ CREATE TABLE IF NOT EXISTS public.accounts (
   role TEXT NOT NULL CHECK (role IN ('student', 'admin')) DEFAULT 'student',
   absen INTEGER UNIQUE,
   full_name TEXT NOT NULL,
-  bio TEXT DEFAULT '',
+  bio TEXT NOT NULL DEFAULT '',
   avatar_url TEXT,
-  phase_1_material TEXT DEFAULT '',
-  phase_2_tech TEXT DEFAULT '',
-  phase_3_feedback TEXT DEFAULT '',
-  phase_4_game_url TEXT DEFAULT '',
-  phase_4_screenshot_url TEXT DEFAULT '',
+  phase_1_material TEXT NOT NULL DEFAULT '',
+  phase_2_tech TEXT NOT NULL DEFAULT '',
+  phase_3_feedback TEXT NOT NULL DEFAULT '',
+  phase_4_game_url TEXT NOT NULL DEFAULT '',
+  phase_4_screenshot_url TEXT NOT NULL DEFAULT '',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -33,6 +33,7 @@ REVOKE ALL ON public.accounts FROM anon;
 CREATE OR REPLACE VIEW public.student_showcase AS
 SELECT
   id,
+  username,
   absen,
   full_name,
   bio,

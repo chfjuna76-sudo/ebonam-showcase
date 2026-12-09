@@ -1,7 +1,7 @@
 export default function SiteFooter() {
   return (
     <footer className="mt-20 border-t border-border-archive bg-surface-low">
-      <div className="mx-auto flex max-w-[1360px] flex-col gap-4 px-6 py-8 text-xs text-charcoal-muted sm:flex-row sm:items-center sm:justify-between lg:px-12">
+      <div className="mx-auto flex max-w-[1360px] flex-col gap-4 px-6 pb-24 pt-8 text-xs text-charcoal-muted sm:flex-row sm:items-center sm:justify-between md:pb-8 lg:px-12">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <img src="/assets/logo-portofolio-96.png" alt="" className="h-8 w-8 object-contain" />
           <span className="font-serif-editorial text-base text-charcoal">Portofolio</span>

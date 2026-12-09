@@ -18,6 +18,7 @@ import {
   padAbsen,
   splitMaterial,
 } from '../lib/format';
+import { lockBodyScroll } from '../lib/scrollLock';
 import type { StudentUpdatePayload } from '../types';
 
 type StatusFilter = 'all' | 'complete' | 'incomplete';
@@ -165,7 +166,7 @@ export default function AdminDashboard() {
           <section className="grid grid-cols-2 divide-y divide-surface-container border border-surface-container bg-surface-container-lowest md:grid-cols-4 md:divide-x md:divide-y-0">
             <Metric label="Terdaftar Aktif" value={String(stats.total)} unit="Siswa" />
             <Metric label="Fase Lengkap" value={String(stats.complete)} unit="Fase 1–4 Terisi" accent="primary" />
-            <Metric label="Perlu Bimbingan" value={padAbsen(stats.incomplete)} unit="Belum Lengkap" accent="secondary" />
+            <Metric label="Perlu Bimbingan" value={String(stats.incomplete)} unit="Belum Lengkap" accent="secondary" />
             <Metric label="Game Live" value={String(stats.live)} unit="Katalog Online" />
           </section>
 
@@ -463,6 +464,8 @@ function EditStudentModal({
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  useEffect(() => lockBodyScroll(), []);
+
   function set<K extends keyof StudentUpdatePayload>(key: K, value: StudentUpdatePayload[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
@@ -620,6 +623,8 @@ function ResetPasswordModal({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  useEffect(() => lockBodyScroll(), []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
