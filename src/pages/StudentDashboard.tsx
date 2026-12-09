@@ -282,6 +282,7 @@ export default function StudentDashboard() {
                     ref={avatarInput}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
+                    aria-label="Pilih foto profil"
                     className="hidden"
                     onChange={(e) => {
                       void handleImage(e.target.files?.[0], 'avatar');
@@ -476,6 +477,7 @@ export default function StudentDashboard() {
                     ref={screenshotInput}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
+                    aria-label="Pilih tangkapan layar hasil karya"
                     className="hidden"
                     onChange={(e) => {
                       void handleImage(e.target.files?.[0], 'screenshot');
