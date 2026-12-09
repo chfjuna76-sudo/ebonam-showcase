@@ -95,10 +95,30 @@ filter teknologi & status kelengkapan, sortir, katalog 36 kartu, modal detail
 
 **Siswa** — edit profil & bio, unggah/hapus foto (avatar inisial otomatis bila
 kosong), form Fase 1–4, tautan game (otomatis `https://`), unggah screenshot
-dengan kompresi WebP di browser (maks 2 MB).
+dengan kompresi WebP di browser (maks 2 MB), serta **melihat catatan Bu Nana**
+di bawah tiap fase.
 
 **Admin** — monitoring 36 siswa + indikator kelengkapan, pencarian & filter,
-ekspor CSV, edit darurat data siswa, dan reset kata sandi.
+ekspor CSV, edit darurat data siswa, reset kata sandi, dan **komentar per fase**.
+
+## Komentar Pembimbing per Fase
+
+Bu Nana/admin dapat memberi catatan pada **masing-masing dari 4 fase** setiap
+siswa.
+
+- **Menulis** — buka detail siswa dari katalog publik atau tabel monitoring,
+  lalu isi kolom komentar di bawah fase yang dituju. Komentar tersimpan sebagai
+  nama admin yang sedang masuk (mis. *Bu Nana, S.Pd.*), maksimal 1000 karakter.
+- **Membaca** — siswa melihat komentar tersebut langsung di bawah form fase
+  yang sama pada dashboard-nya; pengunjung publik juga dapat membacanya di
+  modal detail.
+- **Menghapus** — admin dapat menghapus komentarnya lewat ikon tempat sampah.
+- **Rekap** — tabel monitoring menampilkan jumlah komentar per siswa.
+
+Secara teknis: tabel `phase_comments` (RLS aktif, akses langsung dicabut),
+view baca-publik `phase_comments_public`, dan dua RPC `SECURITY DEFINER` —
+`admin_add_phase_comment` serta `admin_delete_phase_comment` — yang
+memverifikasi username + password admin sebelum menulis.
 
 ## Build & Deploy
 
@@ -123,6 +143,10 @@ agar React Router tidak 404 saat refresh.
 | Login | Versi Mobile |
 | --- | --- |
 | ![Login](./screenshots/06-login.png) | ![Mobile](./screenshots/08-katalog-mobile.png) |
+
+| Komentar Admin per Fase | Catatan untuk Siswa |
+| --- | --- |
+| ![Komentar](./screenshots/11-komentar-form.png) | ![Catatan](./screenshots/12-komentar-siswa.png) |
 
 ## Uji UI (opsional)
 

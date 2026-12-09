@@ -5,6 +5,7 @@ import DashboardHeader from '../components/DashboardHeader';
 import InitialAvatar from '../components/InitialAvatar';
 import DetailModal from '../components/DetailModal';
 import {
+  listCommentCounts,
   listStudents,
   resetStudentPassword,
   updateStudent,
@@ -31,12 +32,17 @@ export default function AdminDashboard() {
   const [detail, setDetail] = useState<Account | null>(null);
   const [editing, setEditing] = useState<Account | null>(null);
   const [resetting, setResetting] = useState<Account | null>(null);
+  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await listStudents();
+      const [data, counts] = await Promise.all([
+        listStudents(),
+        listCommentCounts(),
+      ]);
       setStudents(data);
+      setCommentCounts(counts);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat data siswa.');
@@ -294,6 +300,14 @@ export default function AdminDashboard() {
                               />
                               <span>{complete ? 'Siap Sidang' : completionLabel(student)}</span>
                             </div>
+                            {commentCounts[student.username] > 0 && (
+                              <div className="mt-1 inline-flex items-center gap-1 font-mono-tabular text-[10px] text-secondary">
+                                <span className="material-symbols-outlined text-[13px]">
+                                  forum
+                                </span>
+                                {commentCounts[student.username]} komentar
+                              </div>
+                            )}
                           </td>
                           <td className="px-4 py-3.5 text-right">
                             <div className="inline-flex items-center gap-1.5">
@@ -352,7 +366,15 @@ export default function AdminDashboard() {
         </div>
       </main>
 
-      {detail && <DetailModal student={detail} onClose={() => setDetail(null)} />}
+      {detail && (
+        <DetailModal
+          student={detail}
+          onClose={() => {
+            setDetail(null);
+            void listCommentCounts().then(setCommentCounts).catch(() => undefined);
+          }}
+        />
+      )}
 
       {editing && credentials && (
         <EditStudentModal

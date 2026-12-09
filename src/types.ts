@@ -22,6 +22,17 @@ export interface LoginResult {
   account: Account;
 }
 
+export type PhaseKey = 1 | 2 | 3 | 4;
+
+export interface PhaseComment {
+  id: string;
+  student_username: string;
+  phase: PhaseKey;
+  body: string;
+  author_name: string;
+  created_at: string;
+}
+
 export interface StudentUpdatePayload {
   full_name: string;
   bio: string;

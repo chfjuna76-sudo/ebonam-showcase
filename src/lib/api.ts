@@ -1,4 +1,4 @@
-import type { Account, StudentUpdatePayload } from '../types';
+import type { Account, PhaseComment, PhaseKey, StudentUpdatePayload } from '../types';
 import { isDemoMode, supabase } from './supabase';
 import {
   demoAdmins,
@@ -9,6 +9,7 @@ import { blobToDataUrl, compressImage } from './imageUpload';
 
 const ACCOUNTS_KEY = 'ebonam.demo.accounts.v2';
 const CREDENTIALS_KEY = 'ebonam.demo.credentials.v2';
+const COMMENTS_KEY = 'ebonam.demo.comments.v1';
 
 export class ApiError extends Error {}
 
@@ -226,6 +227,133 @@ export async function resetStudentPassword(
     p_admin_password: actor.password,
     p_target_username: targetUsername,
     p_new_password: newPassword,
+  });
+  if (error) throw new ApiError(error.message);
+}
+
+/* -------------------------------------------------------------------------- */
+/*                           Komentar per fase (admin)                        */
+/* -------------------------------------------------------------------------- */
+
+function loadDemoComments(): PhaseComment[] {
+  try {
+    const raw = localStorage.getItem(COMMENTS_KEY);
+    if (raw) return JSON.parse(raw) as PhaseComment[];
+  } catch {
+    /* ignore corrupted storage */
+  }
+  return [];
+}
+
+function saveDemoComments(comments: PhaseComment[]) {
+  localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+}
+
+/** Mengambil komentar Bu Nana/admin untuk satu siswa, urut fase lalu waktu. */
+export async function listPhaseComments(targetUsername: string): Promise<PhaseComment[]> {
+  const key = targetUsername.trim().toLowerCase();
+  if (isDemoMode) {
+    return loadDemoComments()
+      .filter((c) => c.student_username.toLowerCase() === key)
+      .sort((a, b) =>
+        a.phase === b.phase
+          ? a.created_at.localeCompare(b.created_at)
+          : a.phase - b.phase,
+      );
+  }
+  const { data, error } = await supabase!
+    .from('phase_comments_public')
+    .select('*')
+    .eq('student_username', key)
+    .order('phase', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error) throw new ApiError(error.message);
+  return (data as PhaseComment[]) ?? [];
+}
+
+/** Rekap jumlah komentar per siswa (dipakai tabel monitoring admin). */
+export async function listCommentCounts(): Promise<Record<string, number>> {
+  if (isDemoMode) {
+    return loadDemoComments().reduce<Record<string, number>>((acc, comment) => {
+      acc[comment.student_username] = (acc[comment.student_username] ?? 0) + 1;
+      return acc;
+    }, {});
+  }
+  const { data, error } = await supabase!
+    .from('phase_comments_public')
+    .select('student_username');
+  if (error) throw new ApiError(error.message);
+  return ((data as { student_username: string }[]) ?? []).reduce<Record<string, number>>(
+    (acc, row) => {
+      acc[row.student_username] = (acc[row.student_username] ?? 0) + 1;
+      return acc;
+    },
+    {},
+  );
+}
+
+/** Admin menambahkan komentar pada salah satu fase siswa. */export async function addPhaseComment(
+  actor: ActorCredentials,
+  targetUsername: string,
+  phase: PhaseKey,
+  body: string,
+): Promise<PhaseComment> {
+  const text = body.trim();
+  if (!text) throw new ApiError('Komentar tidak boleh kosong.');
+  if (text.length > 1000) throw new ApiError('Komentar maksimal 1000 karakter.');
+
+  if (isDemoMode) {
+    const actorAccount = demoAuthenticate(actor.username, actor.password);
+    if (actorAccount.role !== 'admin') {
+      throw new ApiError('Akses ditolak: hanya admin/Bu Nana yang dapat berkomentar.');
+    }
+    const accounts = loadDemoAccounts();
+    const target = accounts.find(
+      (a) => a.username.toLowerCase() === targetUsername.trim().toLowerCase(),
+    );
+    if (!target || target.role !== 'student') {
+      throw new ApiError('Data siswa target tidak ditemukan.');
+    }
+    const comment: PhaseComment = {
+      id: `demo-comment-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      student_username: target.username,
+      phase,
+      body: text,
+      author_name: actorAccount.full_name,
+      created_at: new Date().toISOString(),
+    };
+    saveDemoComments([...loadDemoComments(), comment]);
+    return comment;
+  }
+
+  const { data, error } = await supabase!.rpc('admin_add_phase_comment', {
+    p_admin_username: actor.username,
+    p_admin_password: actor.password,
+    p_target_username: targetUsername,
+    p_phase: phase,
+    p_body: text,
+  });
+  if (error) throw new ApiError(error.message);
+  return data as PhaseComment;
+}
+
+/** Admin menghapus komentar miliknya. */
+export async function deletePhaseComment(
+  actor: ActorCredentials,
+  commentId: string,
+): Promise<void> {
+  if (isDemoMode) {
+    const actorAccount = demoAuthenticate(actor.username, actor.password);
+    if (actorAccount.role !== 'admin') {
+      throw new ApiError('Akses ditolak: hanya admin yang dapat menghapus komentar.');
+    }
+    saveDemoComments(loadDemoComments().filter((c) => c.id !== commentId));
+    return;
+  }
+  const { error } = await supabase!.rpc('admin_delete_phase_comment', {
+    p_admin_username: actor.username,
+    p_admin_password: actor.password,
+    p_comment_id: commentId,
   });
   if (error) throw new ApiError(error.message);
 }

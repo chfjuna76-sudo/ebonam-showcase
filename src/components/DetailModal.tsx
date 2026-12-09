@@ -1,7 +1,13 @@
-import { useEffect } from 'react';
-import type { Account } from '../types';
+import { useEffect, useMemo, useState } from 'react';
+import type { Account, PhaseComment, PhaseKey } from '../types';
 import InitialAvatar from './InitialAvatar';
 import ArtworkFrame from './ArtworkFrame';
+import { useAuth } from '../context/AuthContext';
+import {
+  addPhaseComment,
+  deletePhaseComment,
+  listPhaseComments,
+} from '../lib/api';
 import {
   filledPhases,
   isComplete,
@@ -19,6 +25,57 @@ export default function DetailModal({ student, onClose }: Props) {
   const material = splitMaterial(student.phase_1_material);
   const total = filledPhases(student);
   const complete = isComplete(student);
+  const { isAdmin, credentials } = useAuth();
+  const [comments, setComments] = useState<PhaseComment[]>([]);
+  const [commentError, setCommentError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    listPhaseComments(student.username)
+      .then((data) => {
+        if (active) setComments(data);
+      })
+      .catch(() => {
+        /* komentar opsional — abaikan bila gagal dimuat */
+      });
+    return () => {
+      active = false;
+    };
+  }, [student.username]);
+
+  const byPhase = useMemo(() => {
+    const map: Record<PhaseKey, PhaseComment[]> = { 1: [], 2: [], 3: [], 4: [] };
+    comments.forEach((c) => {
+      map[c.phase]?.push(c);
+    });
+    return map;
+  }, [comments]);
+
+  async function handleAddComment(phase: PhaseKey, body: string) {
+    if (!credentials) return;
+    setCommentError(null);
+    try {
+      const created = await addPhaseComment(credentials, student.username, phase, body);
+      setComments((prev) => [...prev, created]);
+    } catch (err) {
+      setCommentError(
+        err instanceof Error ? err.message : 'Gagal menyimpan komentar.',
+      );
+    }
+  }
+
+  async function handleDeleteComment(id: string) {
+    if (!credentials) return;
+    setCommentError(null);
+    try {
+      await deletePhaseComment(credentials, id);
+      setComments((prev) => prev.filter((c) => c.id !== id));
+    } catch (err) {
+      setCommentError(
+        err instanceof Error ? err.message : 'Gagal menghapus komentar.',
+      );
+    }
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -185,6 +242,7 @@ export default function DetailModal({ student, onClose }: Props) {
             </div>
 
             <PhaseCard
+              phase={1}
               index="01"
               label="Fase 1 • Perencanaan Kurikulum"
               tag="Analisis Materi"
@@ -193,8 +251,13 @@ export default function DetailModal({ student, onClose }: Props) {
               arabic={material.arabic}
               status={student.phase_1_material ? 'Terisi' : 'Kosong'}
               done={Boolean(student.phase_1_material)}
+              comments={byPhase[1]}
+              canComment={isAdmin}
+              onAddComment={(body) => handleAddComment(1, body)}
+              onDeleteComment={handleDeleteComment}
             />
             <PhaseCard
+              phase={2}
               index="02"
               label="Fase 2 • Desain Sistem & Rekayasa"
               tag="Implementasi Teknis"
@@ -202,8 +265,13 @@ export default function DetailModal({ student, onClose }: Props) {
               body={student.phase_2_tech}
               status={student.phase_2_tech ? 'Terisi' : 'Kosong'}
               done={Boolean(student.phase_2_tech)}
+              comments={byPhase[2]}
+              canComment={isAdmin}
+              onAddComment={(body) => handleAddComment(2, body)}
+              onDeleteComment={handleDeleteComment}
             />
             <PhaseCard
+              phase={3}
               index="03"
               label="Fase 3 • Evaluasi Pembimbing"
               tag="Revisi Pedagogis"
@@ -212,8 +280,13 @@ export default function DetailModal({ student, onClose }: Props) {
               status={student.phase_3_feedback ? 'Terisi' : 'Kosong'}
               done={Boolean(student.phase_3_feedback)}
               quote
+              comments={byPhase[3]}
+              canComment={isAdmin}
+              onAddComment={(body) => handleAddComment(3, body)}
+              onDeleteComment={handleDeleteComment}
             />
             <PhaseCard
+              phase={4}
               index="04"
               label="Fase 4 • Publikasi Akhir"
               tag="Produksi & Uji Coba"
@@ -226,7 +299,21 @@ export default function DetailModal({ student, onClose }: Props) {
               status={student.phase_4_game_url ? 'Online' : 'Kosong'}
               done={Boolean(student.phase_4_game_url)}
               link={student.phase_4_game_url}
+              comments={byPhase[4]}
+              canComment={isAdmin}
+              onAddComment={(body) => handleAddComment(4, body)}
+              onDeleteComment={handleDeleteComment}
             />
+            {commentError && (
+              <div className="rounded border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
+                {commentError}
+              </div>
+            )}
+            {!isAdmin && comments.length > 0 && (
+              <p className="font-mono-tabular text-[11px] text-text-taupe">
+                Masuk sebagai Bu Nana / admin untuk membalas komentar tiap fase.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E5E2DC] pt-4 text-center sm:flex-row sm:text-left">
@@ -260,6 +347,7 @@ export default function DetailModal({ student, onClose }: Props) {
 }
 
 interface PhaseCardProps {
+  phase: PhaseKey;
   index: string;
   label: string;
   tag: string;
@@ -270,6 +358,10 @@ interface PhaseCardProps {
   done: boolean;
   quote?: boolean;
   link?: string;
+  comments: PhaseComment[];
+  canComment: boolean;
+  onAddComment: (body: string) => Promise<void>;
+  onDeleteComment: (id: string) => Promise<void>;
 }
 
 function PhaseCard({
@@ -283,92 +375,233 @@ function PhaseCard({
   done,
   quote,
   link,
+  comments,
+  canComment,
+  onAddComment,
+  onDeleteComment,
 }: PhaseCardProps) {
   const isQuote = quote && done;
   return (
     <div
-      className={`flex flex-col justify-between gap-4 rounded-lg border p-5 md:flex-row md:items-start ${
+      className={`rounded-lg border ${
         isQuote
           ? 'border-[#e2dacf] bg-[#FAF6F0]'
           : 'border-[#E5E2DC] bg-[#FFFDF9] transition-colors hover:border-[#cfc9be]'
       }`}
     >
-      <div className="flex items-start gap-4">
-        <div
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded border font-mono-tabular text-xs font-bold ${
-            done
-              ? 'border-primary/20 bg-primary/5 text-primary'
-              : 'border-[#E5E2DC] bg-surface-container text-charcoal-light'
-          }`}
-        >
-          {index}
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`font-mono-tabular text-[11px] uppercase tracking-wider ${
-                isQuote ? 'font-bold text-secondary' : 'text-text-taupe'
-              }`}
-            >
-              {label}
-            </span>
-            <span className="h-1 w-1 rounded-full bg-[#c1c8c5]" />
-            <span
-              className={`rounded px-1.5 py-0.5 font-mono-tabular text-[10px] ${
-                isQuote
-                  ? 'bg-secondary/10 text-secondary'
-                  : 'bg-emerald-50 text-emerald-800'
-              }`}
-            >
-              {tag}
-            </span>
+      <div className="flex flex-col justify-between gap-4 p-5 md:flex-row md:items-start">
+        <div className="flex items-start gap-4">
+          <div
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded border font-mono-tabular text-xs font-bold ${
+              done
+                ? 'border-primary/20 bg-primary/5 text-primary'
+                : 'border-[#E5E2DC] bg-surface-container text-charcoal-light'
+            }`}
+          >
+            {index}
           </div>
-          <h3 className="font-serif-editorial text-lg font-medium text-text-espresso">
-            {title}
-          </h3>
-          {isQuote ? (
-            <blockquote className="my-1 border-l-2 border-secondary/60 pl-3.5 font-serif-editorial text-[15px] italic leading-relaxed text-text-espresso">
-              “{body}”
-            </blockquote>
-          ) : (
-            <p className="break-words text-[13px] leading-relaxed text-text-taupe">
-              {body || 'Belum diisi oleh siswa.'}
-            </p>
-          )}
-          {arabic && (
-            <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-[#f0eae1] pt-2">
-              <span className="font-mono-tabular text-xs text-text-taupe">Materi:</span>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <span
-                className="rounded border border-[#E5E2DC] bg-[#FAF6F0] px-2 py-0.5 font-arabic text-base text-primary"
-                dir="rtl"
+                className={`font-mono-tabular text-[11px] uppercase tracking-wider ${
+                  isQuote ? 'font-bold text-secondary' : 'text-text-taupe'
+                }`}
               >
-                {arabic}
+                {label}
+              </span>
+              <span className="h-1 w-1 rounded-full bg-[#c1c8c5]" />
+              <span
+                className={`rounded px-1.5 py-0.5 font-mono-tabular text-[10px] ${
+                  isQuote
+                    ? 'bg-secondary/10 text-secondary'
+                    : 'bg-emerald-50 text-emerald-800'
+                }`}
+              >
+                {tag}
               </span>
             </div>
-          )}
-          {link && (
-            <a
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1 inline-flex items-center gap-1 font-mono-tabular text-xs text-primary hover:underline"
-            >
-              <span className="material-symbols-outlined text-[15px]">verified</span>
-              Buka tautan game ↗
-            </a>
-          )}
+            <h3 className="font-serif-editorial text-lg font-medium text-text-espresso">
+              {title}
+            </h3>
+            {isQuote ? (
+              <blockquote className="my-1 border-l-2 border-secondary/60 pl-3.5 font-serif-editorial text-[15px] italic leading-relaxed text-text-espresso">
+                “{body}”
+              </blockquote>
+            ) : (
+              <p className="break-words text-[13px] leading-relaxed text-text-taupe">
+                {body || 'Belum diisi oleh siswa.'}
+              </p>
+            )}
+            {arabic && (
+              <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-[#f0eae1] pt-2">
+                <span className="font-mono-tabular text-xs text-text-taupe">Materi:</span>
+                <span
+                  className="rounded border border-[#E5E2DC] bg-[#FAF6F0] px-2 py-0.5 font-arabic text-base text-primary"
+                  dir="rtl"
+                >
+                  {arabic}
+                </span>
+              </div>
+            )}
+            {link && (
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-flex items-center gap-1 font-mono-tabular text-xs text-primary hover:underline"
+              >
+                <span className="material-symbols-outlined text-[15px]">verified</span>
+                Buka tautan game ↗
+              </a>
+            )}
+          </div>
+        </div>
+        <div className="shrink-0 md:min-w-[120px] md:text-right">
+          <span
+            className={`block font-mono-tabular text-xs font-medium ${
+              done ? 'text-primary' : 'text-charcoal-light'
+            }`}
+          >
+            Status: {status}
+          </span>
+          <span className="font-mono-tabular text-[10px] text-text-taupe">11 RPL SMKN 6</span>
         </div>
       </div>
-      <div className="shrink-0 md:min-w-[120px] md:text-right">
-        <span
-          className={`block font-mono-tabular text-xs font-medium ${
-            done ? 'text-primary' : 'text-charcoal-light'
-          }`}
-        >
-          Status: {status}
+
+      <CommentThread
+        comments={comments}
+        canComment={canComment}
+        onAdd={onAddComment}
+        onDelete={onDeleteComment}
+      />
+    </div>
+  );
+}
+
+function CommentThread({
+  comments,
+  canComment,
+  onAdd,
+  onDelete,
+}: {
+  comments: PhaseComment[];
+  canComment: boolean;
+  onAdd: (body: string) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!draft.trim() || busy) return;
+    setBusy(true);
+    setLocalError(null);
+    try {
+      await onAdd(draft);
+      setDraft('');
+    } catch (err) {
+      setLocalError(err instanceof Error ? err.message : 'Gagal mengirim komentar.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (comments.length === 0 && !canComment) return null;
+
+  return (
+    <div className="border-t border-[#ece5da] bg-[#fdfaf4] px-5 py-4">
+      <div className="mb-2 flex items-center gap-2">
+        <span className="material-symbols-outlined text-[16px] text-secondary">
+          forum
         </span>
-        <span className="font-mono-tabular text-[10px] text-text-taupe">11 RPL SMKN 6</span>
+        <span className="font-mono-tabular text-[10.5px] font-bold uppercase tracking-wider text-secondary">
+          Komentar Pembimbing
+        </span>
+        {comments.length > 0 && (
+          <span className="rounded bg-secondary/10 px-1.5 py-0.5 font-mono-tabular text-[10px] text-secondary">
+            {comments.length}
+          </span>
+        )}
       </div>
+
+      {comments.length > 0 && (
+        <ul className="mb-3 space-y-2">
+          {comments.map((comment) => (
+            <li
+              key={comment.id}
+              className="rounded border border-[#ece5da] bg-white px-3 py-2"
+            >
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 font-mono-tabular text-[10.5px] font-medium text-primary">
+                  <span className="material-symbols-outlined text-[14px]">
+                    verified_user
+                  </span>
+                  {comment.author_name}
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono-tabular text-[10px] text-text-taupe">
+                    {formatDate(comment.created_at)}
+                  </span>
+                  {canComment && (
+                    <button
+                      type="button"
+                      onClick={() => void onDelete(comment.id)}
+                      title="Hapus komentar"
+                      className="text-[#b9b1a4] transition-colors hover:text-error"
+                    >
+                      <span className="material-symbols-outlined text-[14px]">
+                        delete
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+              <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-text-espresso">
+                {comment.body}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {canComment ? (
+        <form onSubmit={submit} className="flex flex-col gap-2">
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            rows={2}
+            maxLength={1000}
+            placeholder="Tulis catatan/koreksi untuk fase ini sebagai Bu Nana..."
+            className="w-full resize-none rounded border border-[#e2dacf] bg-white px-3 py-2 text-[12.5px] leading-relaxed text-text-espresso outline-none focus:border-primary"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono-tabular text-[10px] text-text-taupe">
+              {draft.trim().length}/1000 karakter
+            </span>
+            <button
+              type="submit"
+              disabled={busy || !draft.trim()}
+              className="inline-flex items-center gap-1.5 rounded bg-secondary px-3.5 py-1.5 font-mono-tabular text-[10.5px] uppercase tracking-wider text-white transition-opacity hover:opacity-95 disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[14px]">
+                {busy ? 'hourglass_top' : 'send'}
+              </span>
+              {busy ? 'Mengirim...' : 'Kirim Komentar'}
+            </button>
+          </div>
+          {localError && (
+            <p className="font-mono-tabular text-[10.5px] text-error">{localError}</p>
+          )}
+        </form>
+      ) : (
+        comments.length === 0 && (
+          <p className="font-mono-tabular text-[10.5px] text-text-taupe">
+            Belum ada komentar untuk fase ini.
+          </p>
+        )
+      )}
     </div>
   );
 }

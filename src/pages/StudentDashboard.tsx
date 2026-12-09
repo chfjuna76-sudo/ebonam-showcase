@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import DashboardHeader from '../components/DashboardHeader';
 import InitialAvatar from '../components/InitialAvatar';
-import { updateStudent, uploadImage } from '../lib/api';
+import { updateStudent, uploadImage, listPhaseComments } from '../lib/api';
 import { formatDate, padAbsen } from '../lib/format';
 import { validateImage } from '../lib/imageUpload';
-import type { StudentUpdatePayload } from '../types';
+import type { PhaseComment, PhaseKey, StudentUpdatePayload } from '../types';
 
 const EMPTY_FORM: StudentUpdatePayload = {
   full_name: '',
@@ -28,6 +28,25 @@ export default function StudentDashboard() {
   const [uploading, setUploading] = useState<'avatar' | 'screenshot' | null>(null);
   const avatarInput = useRef<HTMLInputElement>(null);
   const screenshotInput = useRef<HTMLInputElement>(null);
+  const [comments, setComments] = useState<PhaseComment[]>([]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    listPhaseComments(user.username)
+      .then((data) => {
+        if (active) setComments(data);
+      })
+      .catch(() => {
+        /* komentar opsional */
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const commentsFor = (phase: PhaseKey) =>
+    comments.filter((comment) => comment.phase === phase);
 
   useEffect(() => {
     if (!user) return;
@@ -309,6 +328,7 @@ export default function StudentDashboard() {
                 hint="Jelaskan materi bahasa Arab yang dijadikan permainan (contoh: Isim Isyaroh, kosakata transportasi, Ta'aruf)."
                 value={form.phase_1_material}
                 onChange={(v) => update('phase_1_material', v)}
+                comments={commentsFor(1)}
               />
               <PhaseEditor
                 index="02"
@@ -317,6 +337,7 @@ export default function StudentDashboard() {
                 hint="Sebutkan teknologi/engine yang digunakan dan catatan teknis pengembangan."
                 value={form.phase_2_tech}
                 onChange={(v) => update('phase_2_tech', v)}
+                comments={commentsFor(2)}
               />
               <PhaseEditor
                 index="03"
@@ -325,6 +346,7 @@ export default function StudentDashboard() {
                 hint="Tuliskan hasil koreksi dan masukan dari Bu Nana, serta tindakan perbaikan Anda."
                 value={form.phase_3_feedback}
                 onChange={(v) => update('phase_3_feedback', v)}
+                comments={commentsFor(3)}
               />
 
               <article className="space-y-4 rounded bg-surface-container-lowest p-6 shadow-sm sm:p-8">
@@ -458,6 +480,7 @@ export default function StudentDashboard() {
                       Unggah
                     </button>
                   </div>
+                  <PhaseNotes comments={commentsFor(4)} />
                 </div>
               </article>
 
@@ -493,9 +516,18 @@ interface PhaseEditorProps {
   hint: string;
   value: string;
   onChange: (value: string) => void;
+  comments: PhaseComment[];
 }
 
-function PhaseEditor({ index, title, tag, hint, value, onChange }: PhaseEditorProps) {
+function PhaseEditor({
+  index,
+  title,
+  tag,
+  hint,
+  value,
+  onChange,
+  comments,
+}: PhaseEditorProps) {
   const filled = Boolean(value.trim());
   return (
     <article className="space-y-3 rounded bg-surface-container-lowest p-6 shadow-sm sm:p-8">
@@ -525,6 +557,41 @@ function PhaseEditor({ index, title, tag, hint, value, onChange }: PhaseEditorPr
         placeholder="Tuliskan dokumentasi fase ini..."
         className="w-full resize-none rounded bg-surface-container-low px-3 py-2.5 text-[13px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
       />
+      <PhaseNotes comments={comments} />
     </article>
+  );
+}
+
+/** Daftar komentar Bu Nana untuk satu fase (hanya baca, untuk siswa). */
+function PhaseNotes({ comments }: { comments: PhaseComment[] }) {
+  if (comments.length === 0) return null;
+  return (
+    <div className="rounded border border-secondary/25 bg-secondary-fixed/20 p-3">
+      <div className="mb-2 flex items-center gap-1.5">
+        <span className="material-symbols-outlined text-[15px] text-secondary">
+          forum
+        </span>
+        <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-secondary">
+          Catatan Bu Nana
+        </span>
+      </div>
+      <ul className="space-y-2">
+        {comments.map((comment) => (
+          <li key={comment.id} className="rounded bg-surface-container-lowest/80 px-3 py-2">
+            <div className="mb-0.5 flex items-center justify-between gap-2">
+              <span className="font-mono-tabular text-[10px] font-medium text-primary">
+                {comment.author_name}
+              </span>
+              <span className="font-mono-tabular text-[10px] text-on-surface-variant">
+                {formatDate(comment.created_at)}
+              </span>
+            </div>
+            <p className="whitespace-pre-line text-[12.5px] leading-relaxed text-on-surface">
+              {comment.body}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

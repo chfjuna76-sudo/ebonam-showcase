@@ -62,6 +62,18 @@ check(
 );
 await page.getByRole('button', { name: 'Batal' }).click();
 await page.waitForTimeout(150);
+
+// 5b. Admin berkomentar pada Fase 1
+await page.locator('tbody tr').first().getByRole('button', { name: 'Detail' }).click();
+await page.waitForSelector('[role="dialog"]');
+const COMMENT = 'Audio makhraj sudah bagus, tambahkan harakat pada soal level 3.';
+await page.locator('[role="dialog"] textarea').first().fill(COMMENT);
+await page.locator('[role="dialog"]').getByRole('button', { name: /Kirim Komentar/i }).first().click();
+await page.waitForSelector(`text=${COMMENT}`);
+check(true, 'admin menambahkan komentar Fase 1');
+await page.screenshot({ path: `${OUT}/10-komentar-admin.png` });
+await page.keyboard.press('Escape');
+await page.waitForTimeout(200);
 await page.getByRole('button', { name: 'Keluar' }).click();
 
 // 6. Login siswa + simpan
@@ -70,6 +82,10 @@ await page.getByRole('button', { name: /SISWA: 01-ananda/i }).click();
 await page.getByRole('button', { name: /Masuk ke Dashboard/i }).click();
 await page.waitForURL('**/dashboard');
 await page.waitForSelector('#bio');
+check(
+  (await page.locator('body').innerText()).includes(COMMENT),
+  'komentar Bu Nana tampil di dashboard siswa',
+);
 const bio = await page.inputValue('#bio');
 await page.fill('#bio', `${bio} (diuji otomatis)`);
 await page.getByRole('button', { name: /Simpan Perubahan/i }).click();
