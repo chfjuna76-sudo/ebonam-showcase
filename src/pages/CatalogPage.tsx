@@ -6,8 +6,7 @@ import { isComplete, padAbsen, splitMaterial } from '../lib/format';
 import StudentCard from '../components/StudentCard';
 import DetailModal from '../components/DetailModal';
 
-const BUILDING_IMAGE =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDKbNTkpWK-r7tTGbeFOsrFcc_7I0HnkKe3n_SaNJFZBU48l98rD8aRGR8CNnaYw-JRLTfQu4Dw7hMQF-nK2Wu9YecWwF6z1lm-rP_usxgJWFrx2n9aVvdS7mCkkrn48NMPIt_2LC_ySJJFo1C1Ro3LH9gZ2-YCu_C32jIGEd7aQrV2MmZqe-nRXd-FKwSgwTfkd2dZlnqzN391ccNDGo1mMCvBmkT7FZbiaiFQSL13';
+const BUILDING_IMAGE = '/assets/gedung-smkn6.jpg';
 
 type StatusFilter = 'all' | 'complete' | 'incomplete';
 type SortKey = 'absen-asc' | 'absen-desc' | 'name-asc';
@@ -123,8 +122,13 @@ export default function CatalogPage() {
                   className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02]"
                 />
               </div>
-              <div className="p-3 text-center sm:text-left">
-                <span className="block font-mono-tabular text-[11px] text-charcoal-light">
+              <div className="flex items-center gap-2.5 p-3">
+                <img
+                  src="/assets/logo-smkn6.png"
+                  alt="Logo SMKN 6 Jakarta"
+                  className="h-8 w-8 shrink-0 rounded-full object-contain ring-1 ring-border-archive"
+                />
+                <span className="block font-mono-tabular text-[11px] leading-snug text-charcoal-light">
                   Laboratorium RPL — SMKN 6 Jakarta Selatan
                 </span>
               </div>

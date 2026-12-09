@@ -3,7 +3,7 @@ export default function SiteFooter() {
     <footer className="mt-20 border-t border-border-archive bg-surface-low">
       <div className="mx-auto flex max-w-[1360px] flex-col gap-4 px-6 py-8 font-mono-tabular text-xs text-charcoal-muted sm:flex-row sm:items-center sm:justify-between lg:px-12">
         <div className="flex items-center gap-3">
-          <img src="/assets/logo-ebonam.svg" alt="" className="h-6 w-auto opacity-80" />
+          <img src="/assets/logo-ebonam-96.png" alt="" className="h-8 w-8 object-contain" />
           <span>ebonam — 11 RPL SMKN 6 Jakarta</span>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">

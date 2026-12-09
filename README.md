@@ -67,7 +67,7 @@ src/
   pages/        CatalogPage, LoginPage, StudentDashboard, AdminDashboard, AboutPage
 supabase/
   schema.sql    Skema lengkap + seed
-public/assets/  Logo ebonam (placeholder) — lihat README di folder ini
+public/assets/  Logo ebonam, logo SMKN 6, foto gedung — lihat README di folder ini
 ```
 
 ## Fitur

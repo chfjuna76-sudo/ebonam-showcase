@@ -22,7 +22,7 @@ export default function DashboardHeader() {
         <div className="flex min-w-0 items-center gap-4">
           <Link to="/" className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <img src="/assets/logo-ebonam.svg" alt="" className="h-6 w-auto" />
+              <img src="/assets/logo-ebonam-96.png" alt="" className="h-8 w-8 object-contain" />
               <span className="font-serif-editorial text-2xl tracking-tight text-primary">
                 ebonam
               </span>
