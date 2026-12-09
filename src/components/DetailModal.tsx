@@ -292,7 +292,7 @@ export default function DetailModal({ student, onClose }: Props) {
               index="04"
               label="Fase 4 • Publikasi Akhir"
               tag="Produksi & Uji Coba"
-              title="Deployment & Verifikasi Sidang"
+              title="Publikasi Game"
               body={
                 student.phase_4_game_url
                   ? student.phase_4_game_url

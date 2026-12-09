@@ -8,12 +8,12 @@ export default function DashboardHeader() {
     ? [
         { to: '/', label: 'Katalog Publik', end: true },
         { to: '/admin', label: 'Monitoring Siswa' },
-        { to: '/tentang', label: 'Tentang Riset' },
+        { to: '/tentang', label: 'Tentang' },
       ]
     : [
         { to: '/', label: 'Katalog Publik', end: true },
         { to: '/dashboard', label: 'Portofolio Saya' },
-        { to: '/tentang', label: 'Tentang Riset' },
+        { to: '/tentang', label: 'Tentang' },
       ];
 
   return (

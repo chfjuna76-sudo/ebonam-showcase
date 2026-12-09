@@ -66,21 +66,14 @@ export default function LoginPage() {
         <aside className="order-2 flex flex-col gap-4 lg:order-1 lg:col-span-4">
           <div className="rounded-xl bg-surface-container-low p-6">
             <h2 className="mb-2 font-serif-editorial text-lg font-semibold text-primary">
-              Catatan Kuratorial &amp; Integritas Data
+              Katalog Game Bahasa Arab
             </h2>
             <p className="mb-4 text-sm leading-relaxed text-on-surface-variant">
-              Seluruh artefak dan karya siswa kelas 11 RPL tersimpan rapi untuk sesi
-              evaluasi tesis.
+              Arsip 36 karya game edukasi siswa kelas 11 RPL SMKN 6 Jakarta.
             </p>
             <div className="flex items-center justify-between border-t border-border-archive py-2 font-mono-tabular text-[11px]">
               <span className="uppercase tracking-wider text-outline">Jumlah Karya</span>
               <span className="font-semibold text-on-surface">36 SISWA</span>
-            </div>
-            <div className="flex items-center justify-between border-t border-border-archive py-2 font-mono-tabular text-[11px]">
-              <span className="uppercase tracking-wider text-outline">Autentikasi</span>
-              <span className="font-semibold text-on-surface">
-                {isDemoMode ? 'MODE DEMO LOKAL' : 'AKUN SEKOLAH'}
-              </span>
             </div>
           </div>
 
@@ -88,15 +81,14 @@ export default function LoginPage() {
             <div className="rounded-xl bg-surface-container-lowest p-4 shadow-sm">
               <div className="mb-2 flex items-center justify-between">
                 <span className="label-micro text-[11px] uppercase tracking-wider text-outline">
-                  Akses Cepat Pengujian
+                  Akses Cepat
                 </span>
                 <span className="material-symbols-outlined text-[16px] text-outline">
                   touch_app
                 </span>
               </div>
               <p className="mb-3 text-[12.5px] leading-relaxed text-on-surface-variant">
-                Ketuk kredensial percontohan untuk mengisi formulir otomatis saat sesi
-                tinjauan:
+                Ketuk salah satu kredensial untuk mengisi formulir otomatis:
               </p>
               <div className="flex flex-col gap-2">
                 <button
@@ -215,9 +207,6 @@ export default function LoginPage() {
                   >
                     Kata Sandi
                   </label>
-                  <a href="#help" className="text-[11px] text-secondary hover:underline">
-                    Bantuan Kredensial?
-                  </a>
                 </div>
                 <div className="relative">
                   <input
@@ -252,7 +241,7 @@ export default function LoginPage() {
                     className="h-4 w-4 rounded-lg border-border-archive accent-primary"
                   />
                   <span className="text-[12.5px] text-on-surface-variant">
-                    Simpan sesi pada perangkat sidang ini
+                    Ingat saya di perangkat ini
                   </span>
                 </label>
               </div>
@@ -283,12 +272,11 @@ export default function LoginPage() {
                 </span>
                 <div className="space-y-1">
                   <div className="font-mono-tabular text-[11px] font-semibold text-primary">
-                    BANTUAN SIDANG &amp; LUPA SANDI
+                    LUPA KATA SANDI?
                   </div>
                   <p className="text-[12.5px] leading-relaxed text-on-surface-variant">
-                    Jika mengalami kendala saat masuk, silakan hubungi{' '}
-                    <span className="font-medium text-on-surface">Bu Nana</span> atau
-                    panitia di meja operator.
+                    Silakan hubungi <span className="font-medium text-on-surface">Bu Nana</span>{' '}
+                    atau panitia di meja operator untuk pengaturan ulang.
                     {user && (
                       <span className="ml-1">
                         Anda sudah masuk sebagai {user.full_name}.

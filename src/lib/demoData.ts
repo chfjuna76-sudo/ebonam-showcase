@@ -79,7 +79,7 @@ export const demoAdmins: Account[] = [
     role: 'admin',
     absen: null,
     full_name: 'Bu Nana, S.Pd.',
-    bio: 'Guru Bahasa Arab SMKN 6 Jakarta — peneliti tesis S2.',
+    bio: 'Guru Bahasa Arab SMKN 6 Jakarta.',
     avatar_url: null,
     phase_1_material: '',
     phase_2_tech: '',

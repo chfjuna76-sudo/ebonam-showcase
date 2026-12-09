@@ -6,25 +6,17 @@ import { useAuth } from '../context/AuthContext';
  */
 export default function MobileTabBar() {
   const { user } = useAuth();
-  const portfolioTarget = user
-    ? user.role === 'admin'
-      ? '/admin'
-      : '/dashboard'
-    : '/login';
 
-  const items = [
+  const accountTab = user
+    ? user.role === 'admin'
+      ? { to: '/admin', label: 'Monitoring', icon: 'analytics' }
+      : { to: '/dashboard', label: 'Progres', icon: 'school' }
+    : { to: '/login', label: 'Masuk', icon: 'account_circle' };
+
+  const items: { to: string; label: string; icon: string; end?: boolean }[] = [
     { to: '/', label: 'Katalog', icon: 'auto_stories', end: true },
-    {
-      to: user?.role === 'admin' ? '/admin' : '/login',
-      label: user?.role === 'admin' ? 'Monitoring' : 'Progres',
-      icon: 'analytics',
-    },
+    accountTab,
     { to: '/tentang', label: 'Tentang', icon: 'menu_book' },
-    {
-      to: portfolioTarget,
-      label: user ? 'Akun' : 'Masuk',
-      icon: 'account_circle',
-    },
   ];
 
   return (

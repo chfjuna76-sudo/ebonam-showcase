@@ -294,7 +294,7 @@ export default function StudentDashboard() {
                     </div>
                     <div className="truncate text-[12.5px] text-on-surface-variant">
                       {filled === 4
-                        ? '4 Fase Lengkap Siap Sidang'
+                        ? '4 Fase lengkap — semua terisi'
                         : `${filled}/4 Fase terisi — lengkapi dokumentasi`}
                     </div>
                   </div>

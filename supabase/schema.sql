@@ -405,6 +405,6 @@ ON CONFLICT (username) DO NOTHING;
 INSERT INTO public.accounts
   (username, full_name, role, password_hash, bio)
 VALUES
-  ('bu-nana', 'Bu Nana, S.Pd.', 'admin', crypt('dewanpenguji2025', gen_salt('bf')), 'Guru Bahasa Arab SMKN 6 Jakarta — peneliti tesis S2.'),
+  ('bu-nana', 'Bu Nana, S.Pd.', 'admin', crypt('dewanpenguji2025', gen_salt('bf')), 'Guru Bahasa Arab SMKN 6 Jakarta.'),
   ('admin.dev', 'Pengelola Katalog Ebonam', 'admin', crypt('dewanpenguji2025', gen_salt('bf')), 'Pengelola teknis katalog & basis data portofolio.')
 ON CONFLICT (username) DO NOTHING;

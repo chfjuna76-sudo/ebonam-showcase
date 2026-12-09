@@ -100,8 +100,8 @@ export default function CatalogPage() {
               <br className="hidden sm:inline" /> Bahasa Arab
             </h1>
             <p className="mb-10 max-w-xl font-serif-editorial text-base italic leading-relaxed text-charcoal-muted sm:text-lg">
-              Kumpulan karya game edukasi bahasa Arab siswa kelas 11 RPL SMKN 6
-              Jakarta sebagai bagian dari penelitian tesis Bu Nana.
+              Kumpulan 36 karya game edukasi bahasa Arab dari siswa kelas 11 RPL
+              SMKN 6 Jakarta.
             </p>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-5 border-t border-border-archive pt-6 sm:gap-x-12">
@@ -277,7 +277,7 @@ export default function CatalogPage() {
             to="/tentang"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
-            <span>Pelajari konteks penelitian</span>
+            <span>Tentang katalog ini</span>
             <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
           </Link>
         </div>

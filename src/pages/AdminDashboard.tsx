@@ -164,7 +164,7 @@ export default function AdminDashboard() {
           {/* Metrics */}
           <section className="grid grid-cols-2 divide-y divide-surface-container border border-surface-container bg-surface-container-lowest md:grid-cols-4 md:divide-x md:divide-y-0">
             <Metric label="Terdaftar Aktif" value={String(stats.total)} unit="Siswa" />
-            <Metric label="Siap Sidang" value={String(stats.complete)} unit="Fase 1–4 Lengkap" accent="primary" />
+            <Metric label="Fase Lengkap" value={String(stats.complete)} unit="Fase 1–4 Terisi" accent="primary" />
             <Metric label="Perlu Bimbingan" value={padAbsen(stats.incomplete)} unit="Belum Lengkap" accent="secondary" />
             <Metric label="Game Live" value={String(stats.live)} unit="Katalog Online" />
           </section>
@@ -187,7 +187,7 @@ export default function AdminDashboard() {
                 {(
                   [
                     ['all', `Semua (${stats.total})`],
-                    ['complete', `Siap Sidang (${stats.complete})`],
+                    ['complete', `Lengkap (${stats.complete})`],
                     ['incomplete', `Perlu Bimbingan (${stats.incomplete})`],
                   ] as const
                 ).map(([key, label]) => (
@@ -300,7 +300,7 @@ export default function AdminDashboard() {
                                   complete ? 'bg-primary' : 'bg-secondary'
                                 }`}
                               />
-                              <span>{complete ? 'Siap Sidang' : completionLabel(student)}</span>
+                              <span>{complete ? 'Lengkap' : completionLabel(student)}</span>
                             </div>
                             {commentCounts[student.username] > 0 && (
                               <div className="mt-1 inline-flex items-center gap-1 font-mono-tabular text-[10px] text-secondary">
@@ -358,9 +358,6 @@ export default function AdminDashboard() {
             <div className="flex flex-col items-center justify-between gap-2 border-t border-surface-container bg-surface-container-low/50 px-4 py-3 sm:flex-row">
               <span className="font-mono-tabular text-[11px] text-on-surface-variant">
                 Menampilkan {filtered.length} dari {students.length} siswa terdaftar
-              </span>
-              <span className="label-micro text-[10px] uppercase tracking-wider text-on-surface-variant">
-                Sinkron: Database Tesis
               </span>
             </div>
           </section>

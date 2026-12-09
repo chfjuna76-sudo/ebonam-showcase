@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 
 const navItems = [
   { to: '/', label: 'Katalog', end: true },
-  { to: '/admin', label: 'Monitoring Siswa' },
   { to: '/tentang', label: 'Tentang' },
 ];
 

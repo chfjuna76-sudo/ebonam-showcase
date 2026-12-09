@@ -19,19 +19,19 @@ const phases = [
   {
     no: '04',
     title: 'Publikasi & Dokumentasi',
-    body: 'Game di-deploy ke hosting gratis (GitHub Pages, Vercel) dan didokumentasikan melalui tautan aktif serta tangkapan layar sebagai bukti artefak siap sidang.',
+    body: 'Game di-deploy ke hosting gratis (GitHub Pages, Vercel) dan didokumentasikan melalui tautan aktif serta tangkapan layar.',
   },
 ];
 
 const roles = [
   {
     icon: 'visibility',
-    title: 'Dosen Penguji & Pembimbing',
+    title: 'Penguji & Pembimbing',
     body: 'Meninjau katalog 36 karya, membaca dokumentasi 4 fase, dan memainkan game secara langsung tanpa perlu membuat akun.',
   },
   {
     icon: 'school',
-    title: 'Guru Pengampu / Peneliti',
+    title: 'Guru Pengampu',
     body: 'Memantau kelengkapan portofolio, mendemonstrasikan katalog, serta membantu koreksi data dan reset kata sandi siswa.',
   },
   {
@@ -45,23 +45,23 @@ export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-[1100px] px-6 py-14 lg:px-12">
         <div className="mb-3 inline-flex items-center gap-2 label-micro text-[11px] uppercase tracking-widest text-secondary">
-          <span>Tentang Riset</span>
+          <span>Tentang Katalog</span>
           <span>•</span>
-          <span>Tesis S2 Pendidikan Teknologi &amp; Kejuruan</span>
+          <span>11 RPL SMKN 6 Jakarta</span>
         </div>
         <h1 className="max-w-3xl font-serif-editorial text-4xl font-normal leading-[1.15] tracking-tight text-primary sm:text-5xl">
           Pemanfaatan Kompetensi Game Development Siswa RPL dalam Pembelajaran Bahasa Arab
         </h1>
         <p className="mt-5 max-w-2xl font-serif-editorial text-lg italic leading-relaxed text-charcoal-muted">
-          Aplikasi web ini dibangun sebagai media pendukung presentasi dan sidang tesis S2
-          yang meneliti efektivitas KBM Bahasa Arab melalui karya game edukasi siswa
-          jurusan Rekayasa Perangkat Lunak SMKN 6 Jakarta.
+          Aplikasi web ini mengarsipkan 36 karya game edukasi bahasa Arab siswa jurusan
+          Rekayasa Perangkat Lunak SMKN 6 Jakarta — dari pemilihan materi hingga game
+          yang bisa dimainkan langsung di browser.
         </p>
 
         <div className="mt-10 grid grid-cols-1 gap-4 border-y border-border-archive py-6 sm:grid-cols-3">
           {[
             ['36', 'Karya Individu'],
-            ['11 RPL', 'Kelas Peneliti'],
+            ['11 RPL', 'Kelas Siswa'],
             ['Zero', 'Biaya Operasional'],
           ].map(([value, label]) => (
             <div key={label}>
