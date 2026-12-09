@@ -14,6 +14,7 @@ interface Props {
  */
 export default function ArtworkFrame({ student, className = '', showCaption = true }: Props) {
   const { title, arabic } = splitMaterial(student.phase_1_material);
+  const hasGame = Boolean(student.phase_4_game_url.trim());
 
   if (student.phase_4_screenshot_url) {
     return (
@@ -41,20 +42,24 @@ export default function ArtworkFrame({ student, className = '', showCaption = tr
           {arabic}
         </span>
       ) : (
-        <span className="material-symbols-outlined relative text-[30px] text-[#a9b3ad]">
+        <span className="material-symbols-outlined relative text-[30px] text-[#8f9c95]">
           sports_esports
         </span>
       )}
       {showCaption && (
         <span className="relative mt-2 line-clamp-1 font-mono-tabular text-[11px] text-charcoal-light">
-          {title || 'Belum ada materi'}
+          {title || student.phase_2_tech || 'Game edukasi bahasa Arab'}
         </span>
       )}
-      {!student.phase_4_screenshot_url && (
-        <span className="absolute left-2 top-2 rounded-sm border border-[#e2dacf] bg-white/70 px-1.5 py-0.5 font-mono-tabular text-[9px] uppercase tracking-wider text-charcoal-light">
-          Pratinjau
+      {hasGame && !arabic && (
+        <span className="relative mt-2 inline-flex items-center gap-1 rounded-sm border border-[#c6ddcf] bg-white/70 px-2 py-0.5 font-mono-tabular text-[10px] uppercase tracking-wider text-primary">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+          Game siap dimainkan
         </span>
       )}
+      <span className="absolute left-2 top-2 rounded-sm border border-[#e2dacf] bg-white/70 px-1.5 py-0.5 font-mono-tabular text-[9px] uppercase tracking-wider text-charcoal-light">
+        Pratinjau
+      </span>
     </div>
   );
 }

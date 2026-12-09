@@ -32,10 +32,17 @@ Buka `http://localhost:5173`.
 
 | Peran | Username | Kata sandi |
 | --- | --- | --- |
-| Siswa | `01-muhammad` | `siswa11rpl` |
+| Siswa | `01-ananda` | `siswa11rpl` |
 | Admin | `bu-nana` | `dewanpenguji2025` |
 
-Semua username siswa demo mengikuti pola `NN-namadepan` (mis. `02-ahmad`, `36-tegar`).
+Semua username siswa mengikuti pola `NN-namadepan` sesuai nomor absen, mis.
+`14-jundi` (Muhamad Jundi Al Hafidz) atau `36-zariel`.
+
+> **Catatan data:** daftar 36 siswa mengikuti presensi resmi kelas 11 RPL, dan
+> tautan game diambil dari hasil pengumpulan tugas Bahasa Arab. Kolom **Fase 1
+> (materi)** dan **Fase 3 (catatan bimbingan)** sengaja kosong — diisi sendiri
+> oleh siswa melalui dashboard. Kolom **Fase 2 (teknologi)** terisi otomatis
+> dari domain game: `WordWall`, `GitHub Pages`, `Vercel`, atau `ChatGPT Site`.
 
 ## Menghubungkan Supabase
 
@@ -66,9 +73,19 @@ src/
   lib/          api.ts (Supabase/demo), imageUpload.ts (kompresi WebP), format.ts
   pages/        CatalogPage, LoginPage, StudentDashboard, AdminDashboard, AboutPage
 supabase/
-  schema.sql    Skema lengkap + seed
+  schema.sql    Skema lengkap + seed 36 siswa & 2 admin
+  roster.csv    Daftar absen, username, nama, teknologi, tautan game
 public/assets/  Logo ebonam, logo SMKN 6, foto gedung — lihat README di folder ini
 ```
+
+## Mengubah daftar siswa
+
+Semua data awal bersumber dari `supabase/roster.csv`. Bila ada siswa yang
+mengumpulkan revisi tautan game:
+
+1. **Mode demo** — ubah `src/lib/demoData.ts` (array `SEEDS`).
+2. **Supabase** — ubah baris terkait di `supabase/schema.sql`, atau langsung
+   lewat Dashboard Admin (`/admin` → Edit).
 
 ## Fitur
 

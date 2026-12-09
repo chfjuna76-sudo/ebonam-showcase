@@ -7,8 +7,8 @@ import {
 } from './demoData';
 import { blobToDataUrl, compressImage } from './imageUpload';
 
-const ACCOUNTS_KEY = 'ebonam.demo.accounts.v1';
-const CREDENTIALS_KEY = 'ebonam.demo.credentials.v1';
+const ACCOUNTS_KEY = 'ebonam.demo.accounts.v2';
+const CREDENTIALS_KEY = 'ebonam.demo.credentials.v2';
 
 export class ApiError extends Error {}
 

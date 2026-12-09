@@ -101,12 +101,12 @@ export default function LoginPage() {
               <div className="flex flex-col gap-2">
                 <button
                   type="button"
-                  onClick={() => fillCredential('01-muhammad', 'siswa11rpl', 'siswa')}
+                  onClick={() => fillCredential('01-ananda', 'siswa11rpl', 'siswa')}
                   className="group flex w-full items-center justify-between rounded bg-surface-container-low p-2.5 text-left transition-colors hover:bg-surface-container"
                 >
                   <div>
                     <div className="font-mono-tabular text-[11px] font-medium text-primary">
-                      SISWA: 01-muhammad
+                      SISWA: 01-ananda
                     </div>
                     <div className="text-[11px] text-outline">Perancang Game Edukasi</div>
                   </div>
@@ -184,7 +184,7 @@ export default function LoginPage() {
                     Username
                   </label>
                   <span className="text-[11px] text-outline">
-                    {role === 'siswa' ? 'Contoh: 01-muhammad' : 'Contoh: bu-nana'}
+                    {role === 'siswa' ? 'Contoh: 01-ananda' : 'Contoh: bu-nana'}
                   </span>
                 </div>
                 <div className="relative">

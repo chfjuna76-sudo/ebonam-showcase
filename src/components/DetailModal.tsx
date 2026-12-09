@@ -83,7 +83,7 @@ export default function DetailModal({ student, onClose }: Props) {
                   {student.full_name}
                 </h1>
                 <p className="mb-1 mt-1 font-mono-tabular text-[11px] uppercase tracking-wide text-primary">
-                  {material.title || 'Materi belum ditentukan'}
+                  {material.title || 'Materi belum didokumentasikan'}
                 </p>
                 <p className="max-w-xl text-[13px] leading-relaxed text-text-taupe">
                   {student.bio || 'Belum ada deskripsi profil.'}
@@ -188,7 +188,7 @@ export default function DetailModal({ student, onClose }: Props) {
               index="01"
               label="Fase 1 • Perencanaan Kurikulum"
               tag="Analisis Materi"
-              title={material.title || 'Materi belum diisi'}
+              title={material.title || 'Materi belum didokumentasikan'}
               body={student.phase_1_material}
               arabic={material.arabic}
               status={student.phase_1_material ? 'Terisi' : 'Kosong'}

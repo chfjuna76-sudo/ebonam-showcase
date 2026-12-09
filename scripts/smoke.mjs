@@ -28,7 +28,7 @@ check(
 await page.screenshot({ path: `${OUT}/01-katalog.png`, fullPage: false });
 
 // 2. Pencarian
-await page.fill('input[type="search"]', 'aisyah');
+await page.fill('input[type="search"]', 'jundi');
 await page.waitForTimeout(300);
 check((await page.locator('article').count()) === 1, 'pencarian menyaring 1 kartu');
 await page.fill('input[type="search"]', '');
@@ -66,7 +66,7 @@ await page.getByRole('button', { name: 'Keluar' }).click();
 
 // 6. Login siswa + simpan
 await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: /SISWA: 01-muhammad/i }).click();
+await page.getByRole('button', { name: /SISWA: 01-ananda/i }).click();
 await page.getByRole('button', { name: /Masuk ke Dashboard/i }).click();
 await page.waitForURL('**/dashboard');
 await page.waitForSelector('#bio');
