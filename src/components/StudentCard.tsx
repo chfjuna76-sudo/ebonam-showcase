@@ -1,7 +1,5 @@
 import type { Account } from '../types';
-import { useState } from 'react';
 import ArtworkFrame from './ArtworkFrame';
-import GamePlayer from './GamePlayer';
 import InitialAvatar from './InitialAvatar';
 import { completionLabel, padAbsen, splitMaterial } from '../lib/format';
 
@@ -11,7 +9,6 @@ interface Props {
 }
 
 export default function StudentCard({ student, onOpen }: Props) {
-  const [playing, setPlaying] = useState(false);
   const material = splitMaterial(student.phase_1_material);
   const tech = student.phase_2_tech || 'Belum ditentukan';
   const complete = completionLabel(student) === 'Lengkap';
@@ -59,30 +56,17 @@ export default function StudentCard({ student, onOpen }: Props) {
           </div>
         </div>
 
-        <div className="flex items-stretch gap-2">
+        <div>
           <button
             type="button"
             onClick={() => onOpen(student)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border-archive bg-surface-low px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:border-accent-border hover:bg-accent-soft"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-archive bg-surface-low px-3 py-2.5 text-sm font-medium text-primary transition-colors hover:border-accent-border hover:bg-accent-soft"
           >
             <span>Lihat Detail</span>
             <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
           </button>
-          {student.phase_4_game_url.trim() && (
-            <button
-              type="button"
-              onClick={() => setPlaying(true)}
-              title="Mainkan game di sini"
-              aria-label={`Mainkan game ${student.full_name}`}
-              className="flex items-center justify-center rounded-lg bg-primary px-3 py-2.5 text-white shadow-soft transition-colors hover:bg-accent-strong"
-            >
-              <span className="material-symbols-outlined text-[16px]">sports_esports</span>
-            </button>
-          )}
         </div>
       </div>
-
-      {playing && <GamePlayer student={student} onClose={() => setPlaying(false)} />}
     </article>
   );
 }
