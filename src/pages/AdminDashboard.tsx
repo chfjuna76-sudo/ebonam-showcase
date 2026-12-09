@@ -184,7 +184,7 @@ export default function AdminDashboard() {
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center border border-surface-container bg-surface-container-lowest p-0.5">
+              <div className="no-scrollbar flex max-w-full items-center overflow-x-auto rounded-lg border border-surface-container bg-surface-container-lowest p-0.5">
                 {(
                   [
                     ['all', `Semua (${stats.total})`],
@@ -196,7 +196,7 @@ export default function AdminDashboard() {
                     key={key}
                     type="button"
                     onClick={() => setStatus(key)}
-                    className={`px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider transition-colors ${
+                    className={`whitespace-nowrap px-3 py-1.5 label-micro text-[10.5px] uppercase tracking-wider transition-colors ${
                       status === key
                         ? 'bg-primary text-on-primary'
                         : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
@@ -212,7 +212,7 @@ export default function AdminDashboard() {
           {/* Table */}
           <section className="overflow-hidden border border-surface-container bg-surface-container-lowest">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
+              <table className="w-full min-w-[860px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-surface-container bg-surface-container-low">
                     {['No.', 'Nama Siswa', 'Materi Bahasa Arab (Fase 1)', 'Teknologi', 'Status Portofolio', 'Tindakan'].map(

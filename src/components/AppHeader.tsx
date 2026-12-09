@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
 export interface HeaderNavItem {
@@ -23,8 +23,39 @@ interface Props {
  * tipografi, jarak, dan status aktif selalu sama di seluruh aplikasi.
  */
 export default function AppHeader({ nav, children, mobileNav = false }: Props) {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const y = window.scrollY;
+        const delta = y - lastY;
+        // Selalu tampil di dekat puncak halaman.
+        if (y < 96) setHidden(false);
+        else if (delta > 6) setHidden(true); // scroll ke bawah → sembunyikan
+        else if (delta < -6) setHidden(false); // scroll ke atas → munculkan
+        lastY = y;
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border-archive bg-surface/85 shadow-soft backdrop-blur-xl">
+    <header
+      className={`sticky top-0 z-40 border-b border-border-archive bg-surface/85 shadow-soft backdrop-blur-xl transition-transform duration-300 ease-out focus-within:translate-y-0 motion-reduce:transition-none ${
+        hidden ? '-translate-y-full' : 'translate-y-0'
+      }`}
+    >
       <div className="relative mx-auto flex h-20 max-w-[1360px] items-center justify-between gap-4 px-6 lg:px-12">
         <div className="flex min-w-0 items-center gap-5">
           <Link to="/" className="group flex items-center gap-2.5">

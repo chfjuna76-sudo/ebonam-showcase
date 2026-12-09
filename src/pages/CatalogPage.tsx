@@ -6,7 +6,7 @@ import { isComplete, padAbsen, splitMaterial } from '../lib/format';
 import StudentCard from '../components/StudentCard';
 import DetailModal from '../components/DetailModal';
 
-const BUILDING_IMAGE = '/assets/gedung-smkn6.jpg';
+const BUILDING_IMAGE = '/assets/gedung-smkn6.webp';
 
 type StatusFilter = 'all' | 'complete' | 'incomplete';
 type SortKey = 'absen-asc' | 'absen-desc' | 'name-asc';
@@ -104,7 +104,7 @@ export default function CatalogPage() {
               SMKN 6 Jakarta.
             </p>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-5 border-t border-border-archive pt-6 sm:gap-x-12">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-border-archive pt-6 sm:gap-x-12">
               <Stat value="36" label="Siswa Pengembang" />
               <Divider />
               <Stat value={String(totalGames)} label="Game Pembelajaran" accent />
@@ -115,7 +115,7 @@ export default function CatalogPage() {
 
           <div className="lg:col-span-5">
             <div className="rounded-xl border border-border-archive bg-surface-card p-2 shadow-card">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-low">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-surface-low">
                 <img
                   src={BUILDING_IMAGE}
                   alt="Gedung SMKN 6 Jakarta Selatan"
@@ -138,7 +138,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Search & filter */}
-      <section className="sticky top-20 z-30 border-y border-border-archive bg-surface/95 py-4 backdrop-blur-md">
+      <section className="sticky top-0 z-30 border-y border-border-archive bg-surface/95 py-4 backdrop-blur-md">
         <div className="mx-auto max-w-[1360px] px-6 lg:px-12">
           <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
             <div className="relative max-w-lg flex-1">
@@ -154,8 +154,8 @@ export default function CatalogPage() {
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 overflow-x-auto md:justify-end">
-              <div className="no-scrollbar flex items-center gap-1.5">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div className="no-scrollbar -mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1 pb-0.5">
                 <TechButton active={tech === 'all'} onClick={() => setTech('all')}>
                   Semua
                 </TechButton>
@@ -169,34 +169,35 @@ export default function CatalogPage() {
                   </TechButton>
                 ))}
               </div>
-              <div className="hidden h-4 w-px bg-border-archive sm:block" />
-              <div className="relative flex items-center gap-2">
-                <select
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as StatusFilter)}
-                  className="cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-7 text-sm font-medium text-charcoal focus:border-primary focus:outline-none"
-                >
-                  <option value="all">Semua Status</option>
-                  <option value="complete">Lengkap (4 Fase)</option>
-                  <option value="incomplete">Belum Lengkap</option>
-                </select>
-                <span className="material-symbols-outlined pointer-events-none absolute right-1.5 text-[15px] text-charcoal-light">
-                  expand_more
-                </span>
-              </div>
-              <div className="relative">
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as SortKey)}
-                  className="cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-8 text-sm font-medium text-charcoal focus:border-primary focus:outline-none"
-                >
-                  <option value="absen-asc">Absen [01 → 36]</option>
-                  <option value="absen-desc">Absen [36 → 01]</option>
-                  <option value="name-asc">Nama [A → Z]</option>
-                </select>
-                <span className="material-symbols-outlined pointer-events-none absolute right-2 top-2 text-[15px] text-charcoal-light">
-                  expand_more
-                </span>
+              <div className="flex items-center gap-2 lg:shrink-0">
+                <div className="relative flex flex-1 items-center gap-2 lg:flex-none">
+                  <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as StatusFilter)}
+                    className="w-full cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-7 text-sm font-medium text-charcoal focus:border-primary focus:outline-none lg:w-auto"
+                  >
+                    <option value="all">Semua Status</option>
+                    <option value="complete">Lengkap (4 Fase)</option>
+                    <option value="incomplete">Belum Lengkap</option>
+                  </select>
+                  <span className="material-symbols-outlined pointer-events-none absolute right-1.5 text-[15px] text-charcoal-light">
+                    expand_more
+                  </span>
+                </div>
+                <div className="relative flex-1 lg:flex-none">
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as SortKey)}
+                    className="w-full cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-8 text-sm font-medium text-charcoal focus:border-primary focus:outline-none lg:w-auto"
+                  >
+                    <option value="absen-asc">Absen [01 → 36]</option>
+                    <option value="absen-desc">Absen [36 → 01]</option>
+                    <option value="name-asc">Nama [A → Z]</option>
+                  </select>
+                  <span className="material-symbols-outlined pointer-events-none absolute right-2 top-2 text-[15px] text-charcoal-light">
+                    expand_more
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -205,7 +206,7 @@ export default function CatalogPage() {
 
       {/* Grid */}
       <section className="mx-auto max-w-[1360px] px-6 py-10 lg:px-12">
-        <div className="mb-8 flex items-center justify-between border-b border-border-archive pb-6">
+        <div className="mb-8 flex flex-col gap-2 border-b border-border-archive pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-serif-editorial text-2xl font-medium text-primary sm:text-3xl">
               Karya Game Siswa
@@ -214,7 +215,7 @@ export default function CatalogPage() {
               Kelas 11 Rekayasa Perangkat Lunak · SMKN 6 Jakarta
             </p>
           </div>
-          <span className="text-sm font-medium text-charcoal-muted">
+          <span className="text-sm font-medium text-charcoal-muted sm:text-right">
             {filtered.length} Karya Tampil
           </span>
         </div>
