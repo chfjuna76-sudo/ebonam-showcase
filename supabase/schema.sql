@@ -141,9 +141,11 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.login_guard(TEXT) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.login_fail(TEXT) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.login_ok(TEXT) FROM PUBLIC;
+-- Penting: Supabase memberi GRANT EXECUTE langsung ke anon/authenticated
+-- (bukan hanya lewat PUBLIC), jadi keduanya harus dicabut eksplisit.
+REVOKE ALL ON FUNCTION public.login_guard(TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.login_fail(TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.login_ok(TEXT) FROM PUBLIC, anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 
