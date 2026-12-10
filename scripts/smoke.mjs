@@ -170,9 +170,13 @@ await page.fill('#password', STUDENT_PASSWORD);
 await page.getByRole('button', { name: /Masuk ke Dashboard/i }).click();
 await page.waitForURL('**/dashboard');
 await page.waitForSelector('#bio');
+// Komentar dimuat async; tunggu sampai benar-benar muncul.
+await page
+  .waitForFunction((text) => document.body.innerText.includes(text), COMMENT, { timeout: 15000 })
+  .catch(() => {});
 check(
   (await page.locator('body').innerText()).includes(COMMENT),
-  'komentar Bu Nana tampil di dashboard siswa',
+  'komentar penguji tampil di dashboard siswa',
 );
 const bio = await page.inputValue('#bio');
 await page.fill('#bio', `${bio} (diuji otomatis)`);
