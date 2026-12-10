@@ -1,5 +1,8 @@
 import { chromium } from 'playwright';
 
+const ADMIN_PASSWORD = process.env.SMOKE_ADMIN_PASSWORD ?? 'dewanpenguji2025';
+const STUDENT_PASSWORD = process.env.SMOKE_STUDENT_PASSWORD ?? 'siswa11rpl';
+
 const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:4211';
 const OUT = process.env.OUT_DIR ?? 'screenshots';
 
@@ -27,7 +30,7 @@ await page.screenshot({ path: `${OUT}/r3-login.png` });
 // r4 admin (demo login)
 await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
 await page.fill('input[name="username"], input[autocomplete="username"]', 'admin.dev');
-await page.fill('input[type="password"]', 'dewanpenguji2025');
+await page.fill('input[type="password"]', ADMIN_PASSWORD);
 await page.keyboard.press('Enter');
 await page.waitForURL('**/admin', { timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(800);
@@ -48,7 +51,7 @@ await mp.screenshot({ path: `${OUT}/r6-mobile.png` });
 const mp2 = await m.newPage();
 await mp2.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
 await mp2.fill('input[autocomplete="username"]', '01-ananda');
-await mp2.fill('input[type="password"]', 'siswa11rpl');
+await mp2.fill('input[type="password"]', STUDENT_PASSWORD);
 await mp2.keyboard.press('Enter');
 await mp2.waitForURL('**/dashboard', { timeout: 15000 }).catch(() => {});
 await mp2.waitForTimeout(900);

@@ -29,11 +29,16 @@ Buka `http://localhost:5173`.
 
 ### Akun demo
 
-| Peran | Username | Kata sandi | Hak |
-| --- | --- | --- | --- |
-| Siswa | `01-ananda` | `siswa11rpl` | Isi portofolio sendiri |
-| Guru | `bu-nana` | `dewanpenguji2025` | Pantau 36 siswa + komentar tiap fase |
-| Admin | `admin.dev` | `dewanpenguji2025` | Semua hak guru + kelola akun siswa |
+| Peran | Username | Hak |
+| --- | --- | --- |
+| Siswa | `01-ananda` (pola `NN-namadepan`) | Isi portofolio sendiri |
+| Guru | `bu-nana` | Pantau 36 siswa + komentar tiap fase |
+| Admin | `admin.dev` | Semua hak guru + kelola akun siswa |
+
+> **Kata sandi tidak dicantumkan di README** — repo ini bersifat publik, sehingga
+> kredensial apa pun yang ditulis di sini akan langsung bocor. Ambil daftar
+> kredensial dari `supabase/roster.csv` (untuk siswa) dan dari konfigurasi lokal
+> Anda untuk akun guru/admin. Jangan pernah menaruh kredensial di repo.
 
 Semua username siswa mengikuti pola `NN-namadepan` sesuai nomor absen, mis.
 `14-jundi` (Muhamad Jundi Al Hafidz) atau `36-zariel`.
@@ -200,3 +205,27 @@ npx playwright install chromium
 npm run build && npm run preview   # terminal terpisah
 npm run smoke                      # uji alur utama + screenshot
 ```
+
+## Keamanan
+
+Lapisan pertahanan yang sudah aktif (lihat `supabase/migration-hardening.sql`):
+
+- **RLS penuh** pada `accounts` & `phase_comments` — anon tidak bisa membaca
+  tabel mentah (termasuk `password_hash`), hanya view publik `student_showcase`
+  dan `phase_comments_public`.
+- **RPC `SECURITY DEFINER`** memverifikasi username + kata sandi di server dan
+  memeriksa peran; siswa hanya bisa mengubah datanya sendiri, guru hanya
+  monitoring + komentar, admin kelola akun.
+- **Anti brute-force**: 10 percobaan gagal dalam 15 menit mengunci akun 5 menit
+  (`login_attempts`, tidak dapat diakses anon).
+- **Validasi server-side**: URL wajib `http(s)` (menutup stored XSS
+  `javascript:`), batas panjang tiap kolom, komentar ≤ 1000 karakter.
+- **bcrypt cost 10** untuk kata sandi baru; hash lama (cost 6) dinaikkan otomatis
+  saat pengguna berhasil login.
+- **Header keamanan** di `vercel.json`: CSP ketat, HSTS, `nosniff`,
+  `X-Frame-Options`, Permissions-Policy.
+- **Storage** `project-assets`: publik untuk baca, unggah hanya gambar
+  (jpeg/png/webp) ≤ 2 MB, timpa/hapus ditolak.
+
+> Kredensial **tidak** disimpan di repo. Untuk menjalankan smoke test ke server
+> live, set `SMOKE_ADMIN_PASSWORD` dan `SMOKE_STUDENT_PASSWORD`.

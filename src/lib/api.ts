@@ -37,6 +37,31 @@ export function normalizeGameUrl(raw: string): string {
   return `https://${value}`;
 }
 
+/**
+ * Validasi skema URL yang disimpan ke database (pertahanan klien terhadap
+ * stored XSS). Skema selain http/https (javascript:, data:, vbscript:, …)
+ * ditolak. `data:image/*` hanya diizinkan untuk format gambar non-SVG karena
+ * mode demo menyimpan hasil kompresi sebagai data URL. Server ikut memvalidasi.
+ */
+export function assertSafeHttpUrl(value: string, label: string): void {
+  const trimmed = value.trim();
+  if (!trimmed) return;
+
+  const isHttp = /^https?:\/\//i.test(trimmed);
+  // data:image/{png,webp,jpeg,jpg,gif,bmp} — tanpa SVG/HTML yang bisa dieksekusi.
+  const isSafeImage =
+    /^data:image\/(png|webp|jpe?g|gif|bmp);base64,[a-z0-9+/=\s]+$/i.test(trimmed);
+
+  if (!isHttp && !isSafeImage) {
+    throw new ApiError(
+      `${label} harus diawali http:// atau https:// (tautan lain tidak diizinkan).`,
+    );
+  }
+  if (trimmed.length > 2048) {
+    throw new ApiError(`${label} maksimal 2048 karakter.`);
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*                             Demo persistence                               */
 /* -------------------------------------------------------------------------- */
@@ -162,6 +187,11 @@ export async function updateStudent(
       throw new ApiError(`${label} maksimal ${max} karakter.`);
     }
   }
+
+  // Skema URL wajib http(s) — menutup celah stored XSS lewat javascript: URL.
+  assertSafeHttpUrl(normalized.avatar_url ?? '', 'URL foto profil');
+  assertSafeHttpUrl(normalized.phase_4_game_url, 'URL game');
+  assertSafeHttpUrl(normalized.phase_4_screenshot_url ?? '', 'URL screenshot');
 
   if (isDemoMode) {
     const actorAccount = demoAuthenticate(actor.username, actor.password);

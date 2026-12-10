@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Account } from '../types';
 import ArtworkFrame from './ArtworkFrame';
 import InitialAvatar from './InitialAvatar';
-import { embedKind, hostLabel, normalizeUrl } from '../lib/embed';
+import { embedKind, hostLabel, safeHttpUrl } from '../lib/embed';
 import { padAbsen } from '../lib/format';
 import { lockBodyScroll } from '../lib/scrollLock';
 import { useFocusTrap } from '../lib/focusTrap';
@@ -20,7 +20,7 @@ interface Props {
  * menampilkan panel penjelasan + tombol buka tab baru.
  */
 export default function GamePlayer({ student, onClose, onLeave }: Props) {
-  const url = normalizeUrl(student.phase_4_game_url);
+  const url = safeHttpUrl(student.phase_4_game_url);
   const kind = embedKind(url);
   const [loaded, setLoaded] = useState(false);
   const host = hostLabel(url);

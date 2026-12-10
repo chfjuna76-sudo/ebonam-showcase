@@ -15,6 +15,29 @@ export function normalizeUrl(raw: string): string {
   return /^https?:\/\//i.test(value) ? value : `https://${value}`;
 }
 
+/**
+ * Versi aman dari `normalizeUrl` untuk dipakai sebagai `href`/`src`:
+ * mengembalikan string kosong bila skemanya bukan http(s), sehingga
+ * `javascript:`/`data:` yang tersimpan di database tidak pernah dieksekusi
+ * oleh browser (pertahanan dalam terhadap stored XSS).
+ */
+export function safeHttpUrl(raw: string): string {
+  const value = raw.trim();
+  if (!value) return '';
+
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value);
+  if (scheme && !/^https?$/i.test(scheme[1])) return '';
+
+  try {
+    const parsed = new URL(normalizeUrl(value));
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+      ? parsed.toString()
+      : '';
+  } catch {
+    return '';
+  }
+}
+
 export function hostLabel(raw: string): string {
   try {
     return new URL(normalizeUrl(raw)).hostname.replace(/^www\./, '');

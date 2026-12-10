@@ -4,6 +4,7 @@ import InitialAvatar from './InitialAvatar';
 import ArtworkFrame from './ArtworkFrame';
 import GamePlayer from './GamePlayer';
 import { lockBodyScroll } from '../lib/scrollLock';
+import { safeHttpUrl } from '../lib/embed';
 import { useFocusTrap } from '../lib/focusTrap';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -32,6 +33,8 @@ export default function DetailModal({ student, onClose }: Props) {
   const [comments, setComments] = useState<PhaseComment[]>([]);
   const [commentError, setCommentError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
+  // Tautan game yang aman (hanya http/https) — menutup celah stored XSS.
+  const gameUrl = safeHttpUrl(student.phase_4_game_url);
 
   useEffect(() => {
     let active = true;
@@ -194,14 +197,14 @@ export default function DetailModal({ student, onClose }: Props) {
                   <span className="material-symbols-outlined shrink-0 text-[17px] text-primary">
                     public
                   </span>
-                  {student.phase_4_game_url ? (
+                  {gameUrl ? (
                     <a
-                      href={student.phase_4_game_url}
+                      href={gameUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="truncate font-mono-tabular text-[13px] text-primary hover:underline"
                     >
-                      {student.phase_4_game_url}
+                      {gameUrl}
                     </a>
                   ) : (
                     <span className="font-mono-tabular text-[13px] text-text-taupe">
@@ -214,7 +217,7 @@ export default function DetailModal({ student, onClose }: Props) {
                 <span className="rounded-lg border border-[#E5E2DC] bg-white px-3 py-1.5 font-mono-tabular text-[11px] text-text-espresso">
                   {student.phase_2_tech || 'Teknologi belum diisi'}
                 </span>
-                {student.phase_4_game_url ? (
+                {gameUrl ? (
                   <button
                     type="button"
                     onClick={() => setPlaying(true)}
@@ -299,15 +302,11 @@ export default function DetailModal({ student, onClose }: Props) {
               tag="Produksi & Uji Coba"
               title="Publikasi Game"
               body={
-                student.phase_4_game_url
-                  ? student.phase_4_game_url
-                  : 'Tautan game belum dipublikasikan.'
+                gameUrl ? gameUrl : 'Tautan game belum dipublikasikan.'
               }
-              status={student.phase_4_game_url.trim() ? 'Online' : 'Kosong'}
-              done={Boolean(student.phase_4_game_url.trim())}
-              onPlay={
-                student.phase_4_game_url.trim() ? () => setPlaying(true) : undefined
-              }
+              status={gameUrl ? 'Online' : 'Kosong'}
+              done={Boolean(gameUrl)}
+              onPlay={gameUrl ? () => setPlaying(true) : undefined}
               comments={byPhase[4]}
               canComment={isStaff}
               onAddComment={(body) => handleAddComment(4, body)}
@@ -337,7 +336,7 @@ export default function DetailModal({ student, onClose }: Props) {
               >
                 Tutup
               </button>
-              {student.phase_4_game_url && (
+              {gameUrl && (
                 <button
                   type="button"
                   onClick={() => setPlaying(true)}

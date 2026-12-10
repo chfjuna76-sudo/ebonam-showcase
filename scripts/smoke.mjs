@@ -1,6 +1,10 @@
 import { chromium } from 'playwright';
 
 const BASE = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
+// Kredensial tidak ditulis di repo. Untuk mode demo lokal nilainya bawaan;
+// untuk server live, set env SMOKE_ADMIN_PASSWORD / SMOKE_STUDENT_PASSWORD.
+const ADMIN_PASSWORD = process.env.SMOKE_ADMIN_PASSWORD ?? 'dewanpenguji2025';
+const STUDENT_PASSWORD = process.env.SMOKE_STUDENT_PASSWORD ?? 'siswa11rpl';
 const OUT = process.env.OUT_DIR ?? 'screenshots';
 const errors = [];
 
@@ -98,7 +102,7 @@ await page.waitForTimeout(300);
 // 4. Login admin (admin.dev — pengelola penuh)
 await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
 await page.fill('#username', 'admin.dev');
-await page.fill('#password', 'dewanpenguji2025');
+await page.fill('#password', ADMIN_PASSWORD);
 await page.getByRole('button', { name: /Masuk ke Dashboard/i }).click();
 await page.waitForURL('**/admin');
 await page.waitForSelector('table');
@@ -162,7 +166,7 @@ await page.getByRole('button', { name: 'Keluar' }).click();
 // 6. Login siswa + simpan
 await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
 await page.fill('#username', '01-ananda');
-await page.fill('#password', 'siswa11rpl');
+await page.fill('#password', STUDENT_PASSWORD);
 await page.getByRole('button', { name: /Masuk ke Dashboard/i }).click();
 await page.waitForURL('**/dashboard');
 await page.waitForSelector('#bio');
