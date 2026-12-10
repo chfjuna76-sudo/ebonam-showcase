@@ -9,7 +9,6 @@ interface Props {
 }
 
 export default function StudentCard({ student, onOpen }: Props) {
-  const tech = student.phase_2_tech || 'Belum ditentukan';
   const complete = completionLabel(student) === 'Lengkap';
 
   return (
@@ -18,14 +17,9 @@ export default function StudentCard({ student, onOpen }: Props) {
 
       <div className="flex flex-1 flex-col justify-between gap-4 p-5">
         <div>
-          <div className="mb-2 flex items-baseline justify-between gap-2">
-            <span className="font-mono-tabular text-xs font-bold text-secondary">
-              [{padAbsen(student.absen)}]
-            </span>
-            <span className="truncate font-mono-tabular text-[11px] text-charcoal-light">
-              {tech}
-            </span>
-          </div>
+          <span className="mb-2 block font-mono-tabular text-xs font-bold text-secondary">
+            [{padAbsen(student.absen)}]
+          </span>
           <div className="mb-2 flex items-center gap-2.5">
             <InitialAvatar
               name={student.full_name}

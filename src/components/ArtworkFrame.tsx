@@ -48,7 +48,7 @@ export default function ArtworkFrame({ student, className = '', showCaption = tr
       )}
       {showCaption && (
         <span className="relative mt-2 line-clamp-1 font-mono-tabular text-[11px] text-charcoal-light">
-          {title || student.phase_2_tech || 'Game edukasi bahasa Arab'}
+          {title || 'Game edukasi bahasa Arab'}
         </span>
       )}
       {hasGame && !arabic && (
