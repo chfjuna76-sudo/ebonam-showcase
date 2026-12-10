@@ -31,18 +31,18 @@ export default function ArtworkFrame({ student, className = '', showCaption = tr
 
   return (
     <div
-      className={`relative flex flex-col items-center justify-center overflow-hidden border-b border-border-archive bg-gradient-to-br from-[#f4f7f5] via-[#f8f5ee] to-[#f1ece2] px-5 text-center ${className}`}
+      className={`relative flex flex-col items-center justify-center overflow-hidden border-b border-border-archive bg-gradient-to-br from-[#f2f6fc] via-[#f7f9fd] to-[#eef2f8] px-5 text-center ${className}`}
     >
       <div className="pointer-events-none absolute inset-0 opacity-[0.5]">
-        <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full border border-[#dcd6c8]" />
-        <div className="absolute -bottom-8 -left-4 h-28 w-28 rounded-full border border-[#dcd6c8]" />
+        <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full border border-[#d3dcea]" />
+        <div className="absolute -bottom-8 -left-4 h-28 w-28 rounded-full border border-[#d3dcea]" />
       </div>
       {arabic ? (
         <span className="font-arabic relative text-[26px] leading-snug text-primary" dir="rtl" lang="ar">
           {arabic}
         </span>
       ) : (
-        <span className="material-symbols-outlined relative text-[30px] text-[#727d77]">
+        <span className="material-symbols-outlined relative text-[30px] text-[#6b7686]">
           sports_esports
         </span>
       )}
@@ -52,7 +52,7 @@ export default function ArtworkFrame({ student, className = '', showCaption = tr
         </span>
       )}
       {hasGame && !arabic && (
-        <span className="relative mt-2 inline-flex items-center gap-1 rounded-md border border-[#c6ddcf] bg-white/70 px-2 py-0.5 label-micro text-[10px] uppercase tracking-wider text-primary">
+        <span className="relative mt-2 inline-flex items-center gap-1 rounded-md border border-[#cbddfb] bg-white/70 px-2 py-0.5 label-micro text-[10px] uppercase tracking-wider text-primary">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
           Game siap dimainkan
         </span>

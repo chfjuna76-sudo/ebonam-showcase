@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import GamePlayer from '../components/GamePlayer';
+import DashboardBanner from '../components/DashboardBanner';
 import InitialAvatar from '../components/InitialAvatar';
 import { updateStudent, uploadImage, listPhaseComments } from '../lib/api';
 import { formatDate, padAbsen } from '../lib/format';
@@ -148,41 +149,39 @@ export default function StudentDashboard() {
     <>
       <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
         <div className="mx-auto w-full max-w-7xl px-5 py-10 lg:px-14">
-          <div className="mb-8 flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">
-            <div className="max-w-3xl space-y-1">
-              <div className="flex items-center gap-2 label-micro text-[11px] uppercase tracking-widest text-secondary">
-                <span>Portal Siswa • 11 RPL</span>
-                <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
-                <span className="text-on-surface-variant">2024/2025</span>
-              </div>
-              <h1 className="font-serif-editorial text-3xl tracking-tight text-primary sm:text-4xl">
-                Dashboard Portofolio Siswa
-              </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-on-surface-variant">
-                Kelola profil dan 4 fase dokumentasi portofolio game edukasi bahasa Arab
-                Anda.
-              </p>
-            </div>
-            <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-              <Link
-                to="/"
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-container-lowest px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-primary shadow-sm transition-colors hover:bg-surface-container-low"
-              >
-                <span>Lihat Tampilan Publik</span>
-                <span className="material-symbols-outlined text-[15px]">arrow_outward</span>
-              </Link>
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={saving || !dirty}
-                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-on-primary shadow-sm transition-all hover:opacity-95 disabled:opacity-50"
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  {saving ? 'sync' : 'check_circle'}
-                </span>
-                <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
-              </button>
-            </div>
+          <div className="mb-8">
+            <DashboardBanner
+              eyebrow={
+                <>
+                  <span>Portal Siswa • 11 RPL</span>
+                  <span className="text-white/70">2024/2025</span>
+                </>
+              }
+              title="Dashboard Portofolio Siswa"
+              description="Kelola profil dan 4 fase dokumentasi portofolio game edukasi bahasa Arab Anda."
+              actions={
+                <>
+                  <Link
+                    to="/"
+                    className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/60 bg-white/10 px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-white/20"
+                  >
+                    <span>Lihat Tampilan Publik</span>
+                    <span className="material-symbols-outlined text-[15px]">arrow_outward</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={saving || !dirty}
+                    className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-brand-strong shadow-sm transition-all hover:bg-white/90 disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">
+                      {saving ? 'sync' : 'check_circle'}
+                    </span>
+                    <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+                  </button>
+                </>
+              }
+            />
           </div>
 
           {error && (
@@ -253,7 +252,7 @@ export default function StudentDashboard() {
                     id="fullName"
                     value={form.full_name}
                     onChange={(e) => update('full_name', e.target.value)}
-                    className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-brand"
                   />
                 </div>
 
@@ -271,7 +270,7 @@ export default function StudentDashboard() {
                     onChange={(e) => update('bio', e.target.value)}
                     placeholder="Tuliskan minat dan fokus karya Anda..."
                     maxLength={500}
-                    className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[12.5px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[12.5px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-brand"
                   />
                 </div>
 
@@ -310,7 +309,7 @@ export default function StudentDashboard() {
                 <div className="flex items-center gap-3 rounded-lg bg-surface-container-high p-3 text-primary">
                   <span
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                      filled === 4 ? 'bg-primary-container' : 'bg-secondary'
+                      filled === 4 ? 'bg-brand-container' : 'bg-secondary'
                     }`}
                   />
                   <div className="min-w-0">
@@ -450,7 +449,7 @@ export default function StudentDashboard() {
                         </span>
                       </div>
                     )}
-                    <div className="absolute inset-0 flex items-center justify-center bg-primary/40 opacity-0 backdrop-blur-[1px] transition-opacity group-hover:opacity-100">
+                    <div className="absolute inset-0 flex items-center justify-center bg-brand/40 opacity-0 backdrop-blur-[1px] transition-opacity group-hover:opacity-100">
                       <button
                         type="button"
                         onClick={() => screenshotInput.current?.click()}
@@ -502,9 +501,9 @@ export default function StudentDashboard() {
               </article>
 
               {toast && (
-                <div className="flex items-center justify-between rounded-lg bg-primary p-4 text-on-primary shadow-md">
+                <div className="flex items-center justify-between rounded-lg bg-brand p-4 text-on-brand shadow-md">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[20px] text-primary-fixed">
+                    <span className="material-symbols-outlined text-[20px] text-brand-fixed">
                       verified
                     </span>
                     <span className="text-[12.5px] font-medium">{toast}</span>
@@ -512,7 +511,7 @@ export default function StudentDashboard() {
                   <button
                     type="button"
                     onClick={() => setToast(null)}
-                    className="text-on-primary/80 hover:text-on-primary"
+                    className="text-on-brand/80 hover:text-on-brand"
                   >
                     <span className="material-symbols-outlined text-[18px]">close</span>
                   </button>
@@ -566,7 +565,7 @@ function PhaseEditor({
         <span
           className={`rounded-lg px-2 py-1 label-micro text-[10px] uppercase ${
             filled
-              ? 'bg-primary-fixed/50 text-primary'
+              ? 'bg-brand-fixed/50 text-primary'
               : 'bg-surface-container text-on-surface-variant'
           }`}
         >
@@ -581,7 +580,7 @@ function PhaseEditor({
         placeholder="Tuliskan dokumentasi fase ini..."
         maxLength={1000}
         aria-label="Dokumentasi fase"
-        className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2.5 text-[13px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-primary"
+        className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2.5 text-[13px] leading-relaxed text-on-surface outline-none focus:ring-1 focus:ring-brand"
       />
       <PhaseNotes comments={comments} />
     </article>

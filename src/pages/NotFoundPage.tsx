@@ -12,7 +12,7 @@ export default function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-accent-strong"
+        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-brand-strong"
       >
         <span className="material-symbols-outlined text-[15px]">arrow_back</span>
         <span>Kembali ke Katalog</span>

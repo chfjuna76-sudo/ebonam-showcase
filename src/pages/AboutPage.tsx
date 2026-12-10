@@ -86,7 +86,7 @@ export default function AboutPage() {
                 className="rounded-lg border border-border-archive bg-surface-container-lowest p-5"
               >
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-primary/20 bg-primary/5 font-mono-tabular text-[11px] font-bold text-primary">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-brand/20 bg-brand/5 font-mono-tabular text-[11px] font-bold text-primary">
                     {phase.no}
                   </span>
                   <h3 className="font-serif-editorial text-lg text-text-espresso">
@@ -158,7 +158,7 @@ export default function AboutPage() {
           </div>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-primary-container"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-brand-container"
           >
             <span>Buka Katalog</span>
             <span className="material-symbols-outlined text-[15px]">arrow_forward</span>

@@ -34,7 +34,7 @@ export default class ErrorBoundary extends Component<Props, State> {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white"
+          className="rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white"
         >
           Muat ulang
         </button>

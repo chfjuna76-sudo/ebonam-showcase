@@ -90,7 +90,7 @@ export default function AppHeader({ nav, children, mobileNav = false }: Props) {
               end={item.end}
               className={({ isActive }) =>
                 isActive
-                  ? "relative inline-flex items-center py-2 text-primary after:absolute after:bottom-[2px] after:left-0 after:h-[2px] after:w-full after:rounded-full after:bg-primary after:content-['']"
+                  ? "relative inline-flex items-center py-2 text-primary after:absolute after:bottom-[2px] after:left-0 after:h-[2px] after:w-full after:rounded-full after:bg-brand after:content-['']"
                   : 'inline-flex items-center py-2 transition-colors hover:text-primary'
               }
             >
@@ -112,7 +112,7 @@ export default function AppHeader({ nav, children, mobileNav = false }: Props) {
               className={({ isActive }) =>
                 `whitespace-nowrap rounded-lg px-3 py-2 text-[12.5px] font-medium transition-colors ${
                   isActive
-                    ? 'bg-primary text-white'
+                    ? 'bg-brand text-white'
                     : 'text-charcoal-muted hover:bg-surface-low hover:text-primary'
                 }`
               }

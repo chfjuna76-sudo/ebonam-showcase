@@ -197,7 +197,7 @@ export default function LoginPage() {
                         ? 'Masukkan username siswa...'
                         : 'Masukkan ID guru / penguji...'
                     }
-                    className="w-full rounded-lg bg-surface-bright px-3.5 py-3 text-sm text-on-surface transition-all placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full rounded-lg bg-surface-bright px-3.5 py-3 text-sm text-on-surface transition-all placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                   <span className="material-symbols-outlined pointer-events-none absolute right-3 top-3 text-[20px] text-outline">
                     badge
@@ -223,7 +223,7 @@ export default function LoginPage() {
                     required
                     autoComplete="current-password"
                     placeholder="Masukkan kata sandi autentikasi..."
-                    className="w-full rounded-lg bg-surface-bright px-3.5 py-3 pr-11 text-sm text-on-surface transition-all placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full rounded-lg bg-surface-bright px-3.5 py-3 pr-11 text-sm text-on-surface transition-all placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-brand"
                   />
                   <button
                     type="button"
@@ -262,7 +262,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-3 rounded-lg bg-primary-container px-6 py-3.5 text-base tracking-wide text-on-primary shadow transition-all hover:opacity-95 active:translate-y-0.5 disabled:opacity-70"
+                className="flex w-full items-center justify-center gap-3 rounded-lg bg-brand-container px-6 py-3.5 text-base tracking-wide text-on-brand shadow transition-all hover:opacity-95 active:translate-y-0.5 disabled:opacity-70"
               >
                 <span>{submitting ? 'Memverifikasi...' : 'Masuk ke Dashboard'}</span>
                 <span className="material-symbols-outlined text-[20px]">

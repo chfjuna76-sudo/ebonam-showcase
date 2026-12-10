@@ -114,7 +114,7 @@ export default function DetailModal({ student, onClose }: Props) {
         tabIndex={-1}
         className="animate-panel relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-float"
       >
-        <div className="h-1 w-full bg-gradient-to-r from-primary-container via-primary to-[#45645e]" />
+        <div className="h-1 w-full bg-gradient-to-r from-brand-container via-brand to-brand-strong" />
 
         {/* Header metadata */}
         <div className="flex flex-col justify-between gap-3 border-b border-[#E5E2DC] bg-[#FAF6F0] px-5 pb-4 pt-5 sm:flex-row sm:items-center sm:px-8">
@@ -161,7 +161,7 @@ export default function DetailModal({ student, onClose }: Props) {
             <span
               className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1 font-mono-tabular text-[11px] ${
                 complete
-                  ? 'border-[#c6ebdd] bg-[#f0f5f2] text-primary'
+                  ? 'border-[#cbddfb] bg-[#eef4fe] text-primary'
                   : 'border-[#e2dacf] bg-[#FAF6F0] text-secondary'
               }`}
             >
@@ -221,7 +221,7 @@ export default function DetailModal({ student, onClose }: Props) {
                   <button
                     type="button"
                     onClick={() => setPlaying(true)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white shadow-card transition-all hover:bg-accent-strong"
+                    className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white shadow-card transition-all hover:bg-brand-strong"
                   >
                     <span className="material-symbols-outlined text-[17px]">sports_esports</span>
                     <span>Mainkan Game</span>
@@ -246,7 +246,7 @@ export default function DetailModal({ student, onClose }: Props) {
                   Dokumentasi 4 Fase Pengembangan
                 </h2>
               </div>
-              <span className="self-start rounded-lg border border-[#c6ebdd] bg-[#f0f5f2] px-3 py-1 font-mono-tabular text-[11px] text-primary sm:self-auto">
+              <span className="self-start rounded-lg border border-[#cbddfb] bg-[#eef4fe] px-3 py-1 font-mono-tabular text-[11px] text-primary sm:self-auto">
                 [ {total} / 4 Fase Terisi ]
               </span>
             </div>
@@ -340,7 +340,7 @@ export default function DetailModal({ student, onClose }: Props) {
                 <button
                   type="button"
                   onClick={() => setPlaying(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase text-white transition-colors hover:bg-accent-strong"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-5 py-2.5 label-micro text-[11px] uppercase text-white transition-colors hover:bg-brand-strong"
                 >
                   <span className="material-symbols-outlined text-[14px]">sports_esports</span>
                   Uji Coba Game
@@ -410,7 +410,7 @@ function PhaseCard({
           <div
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono-tabular text-xs font-bold ${
               done
-                ? 'border-primary/20 bg-primary/5 text-primary'
+                ? 'border-brand/20 bg-brand/5 text-primary'
                 : 'border-[#E5E2DC] bg-surface-container text-charcoal-light'
             }`}
           >
@@ -425,7 +425,7 @@ function PhaseCard({
               >
                 {label}
               </span>
-              <span className="h-1 w-1 rounded-full bg-[#c1c8c5]" />
+              <span className="h-1 w-1 rounded-full bg-[#c4cbd6]" />
               <span
                 className={`rounded-lg px-1.5 py-0.5 font-mono-tabular text-[10px] ${
                   isQuote
@@ -599,7 +599,7 @@ function CommentThread({
             rows={2}
             maxLength={1000}
             placeholder="Tulis catatan/koreksi untuk fase ini sebagai Bu Nana..."
-            className="w-full resize-none rounded-lg border border-[#e2dacf] bg-white px-3 py-2 text-[12.5px] leading-relaxed text-text-espresso outline-none focus:border-primary"
+            className="w-full resize-none rounded-lg border border-[#e2dacf] bg-white px-3 py-2 text-[12.5px] leading-relaxed text-text-espresso outline-none focus:border-brand"
           />
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono-tabular text-[10px] text-text-taupe">
@@ -608,7 +608,7 @@ function CommentThread({
             <button
               type="submit"
               disabled={busy || !draft.trim()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 label-micro text-[10.5px] uppercase tracking-wider text-white transition-colors hover:bg-accent-strong disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 label-micro text-[10.5px] uppercase tracking-wider text-white transition-colors hover:bg-brand-strong disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[14px]">
                 {busy ? 'hourglass_top' : 'send'}

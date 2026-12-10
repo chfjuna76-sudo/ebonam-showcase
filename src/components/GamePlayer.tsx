@@ -119,7 +119,7 @@ export default function GamePlayer({ student, onClose, onLeave }: Props) {
           <div className="relative flex-1 bg-[#F1ECE2]">
             {!loaded && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#FAF6F0]">
-                <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#dcd6c8] border-t-primary" />
+                <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#d3dcea] border-t-brand" />
                 <span className="label-micro text-[11px] uppercase tracking-wider text-text-taupe">
                   Memuat game dari {host}...
                 </span>
@@ -163,7 +163,7 @@ export default function GamePlayer({ student, onClose, onLeave }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={handleExternal}
-                  className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white shadow-card transition-all hover:bg-accent-strong"
+                  className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-white shadow-card transition-all hover:bg-brand-strong"
                 >
                   <span className="material-symbols-outlined text-[17px]">sports_esports</span>
                   Mainkan di Tab Baru

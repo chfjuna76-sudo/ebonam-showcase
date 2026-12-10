@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Account } from '../types';
 import { useAuth } from '../context/AuthContext';
 import InitialAvatar from '../components/InitialAvatar';
+import DashboardBanner from '../components/DashboardBanner';
 import DetailModal from '../components/DetailModal';
 import GamePlayer from '../components/GamePlayer';
 import {
@@ -101,64 +102,65 @@ export default function AdminDashboard() {
     <>
       <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 lg:px-14">
-          <header className="flex flex-col justify-between gap-4 border-b border-surface-container pb-6 lg:flex-row lg:items-end">
-            <div className="max-w-2xl space-y-1">
-              <div className="flex items-center gap-1.5 label-micro text-[11px] uppercase tracking-wider text-primary">
-                <span className="inline-block h-2 w-2 rounded-full bg-primary" />
-                <span>Monitoring &amp; Evaluasi • {stats.total} Siswa</span>
-              </div>
-              <h1 className="font-serif-editorial text-3xl tracking-tight text-primary sm:text-4xl">
-                E Portofolio Game Bahasa Arab XI RPL
-              </h1>
-              <p className="text-sm text-on-surface-variant">
-                {isAdmin
-                  ? 'Kelola akun siswa, pantau kesiapan portofolio, dan beri komentar tiap fase.'
-                  : 'Pantau kesiapan portofolio dan beri komentar pada setiap fase siswa.'}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {isAdmin && (
+          <DashboardBanner
+            eyebrow={
+              <span>
+                Monitoring &amp; Evaluasi • {stats.total} Siswa
+              </span>
+            }
+            title="E Portofolio Game Bahasa Arab XI RPL"
+            description={
+              isAdmin
+                ? 'Kelola akun siswa, pantau kesiapan portofolio, dan beri komentar tiap fase.'
+                : 'Pantau kesiapan portofolio dan beri komentar pada setiap fase siswa.'
+            }
+            actions={
+              <>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setAccountTarget('new')}
+                    className="flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-brand-strong shadow-soft transition-colors hover:bg-white/90"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">person_add</span>
+                    <span>Tambah Siswa</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => setAccountTarget('new')}
-                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-on-primary shadow-soft transition-opacity hover:opacity-95"
+                  onClick={() => {
+                    const rows = filtered.map((s) => [
+                      padAbsen(s.absen),
+                      s.full_name,
+                      splitMaterial(s.phase_1_material).title,
+                      s.phase_2_tech,
+                      completionLabel(s),
+                      s.phase_4_game_url,
+                    ]);
+                    const csv = [
+                      ['Absen', 'Nama', 'Materi', 'Teknologi', 'Status', 'URL Game'],
+                      ...rows,
+                    ]
+                      .map((r) =>
+                        r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','),
+                      )
+                      .join('\n');
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'monitoring-36-siswa.csv';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="flex items-center gap-1.5 rounded-lg border border-white/60 bg-white/10 px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-white/20"
                 >
-                  <span className="material-symbols-outlined text-[15px]">person_add</span>
-                  <span>Tambah Siswa</span>
+                  <span className="material-symbols-outlined text-[15px]">download</span>
+                  <span>Ekspor CSV</span>
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  const rows = filtered.map((s) => [
-                    padAbsen(s.absen),
-                    s.full_name,
-                    splitMaterial(s.phase_1_material).title,
-                    s.phase_2_tech,
-                    completionLabel(s),
-                    s.phase_4_game_url,
-                  ]);
-                  const csv = [
-                    ['Absen', 'Nama', 'Materi', 'Teknologi', 'Status', 'URL Game'],
-                    ...rows,
-                  ]
-                    .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
-                    .join('\n');
-                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = 'monitoring-36-siswa.csv';
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-                className="flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-primary transition-colors hover:border-primary"
-              >
-                <span className="material-symbols-outlined text-[15px]">download</span>
-                <span>Ekspor CSV</span>
-              </button>
-            </div>
-          </header>
+              </>
+            }
+          />
 
           {error && (
             <div className="flex items-start gap-2 rounded-lg border border-error/20 bg-error-container px-4 py-3 text-sm text-on-error-container">
@@ -167,8 +169,8 @@ export default function AdminDashboard() {
             </div>
           )}
           {notice && (
-            <div className="flex items-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm text-on-primary">
-              <span className="material-symbols-outlined text-[18px] text-primary-fixed">
+            <div className="flex items-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm text-on-brand">
+              <span className="material-symbols-outlined text-[18px] text-brand-fixed">
                 verified
               </span>
               <span>{notice}</span>
@@ -194,7 +196,7 @@ export default function AdminDashboard() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari nama siswa, materi, atau nomor absen..."
                 aria-label="Cari nama siswa, materi, atau nomor absen"
-                className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-4 text-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none"
+                className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest py-2.5 pl-10 pr-4 text-sm text-on-surface placeholder:text-outline focus:border-brand focus:outline-none"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +214,7 @@ export default function AdminDashboard() {
                     onClick={() => setStatus(key)}
                     className={`whitespace-nowrap rounded-md px-3 py-2 label-micro text-[10.5px] uppercase tracking-wider transition-colors ${
                       status === key
-                        ? 'bg-primary text-on-primary'
+                        ? 'bg-brand text-on-brand'
                         : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
                     }`}
                   >
@@ -268,7 +270,7 @@ export default function AdminDashboard() {
                         <tr
                           key={student.id}
                           className={`group transition-colors ${
-                            complete ? 'hover:bg-surface-container-low/70' : 'bg-secondary-fixed/15 hover:bg-secondary-fixed/25'
+                            complete ? 'hover:bg-surface-container-low/70' : 'bg-secondary-fixed/10 hover:bg-secondary-fixed/20'
                           }`}
                         >
                           <td className="px-4 py-3.5 font-mono-tabular text-[11px] text-on-surface-variant">
@@ -310,13 +312,13 @@ export default function AdminDashboard() {
                             <div
                               className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-mono-tabular text-[10.5px] ${
                                 complete
-                                  ? 'bg-primary-fixed/40 text-primary'
+                                  ? 'bg-brand-fixed/40 text-primary'
                                   : 'bg-secondary-fixed text-on-secondary-fixed'
                               }`}
                             >
                               <span
                                 className={`h-1.5 w-1.5 rounded-full ${
-                                  complete ? 'bg-primary' : 'bg-secondary'
+                                  complete ? 'bg-brand' : 'bg-secondary'
                                 }`}
                               />
                               <span>{complete ? 'Lengkap' : completionLabel(student)}</span>
@@ -368,7 +370,7 @@ export default function AdminDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => setPlaying(student)}
-                                  className="hidden items-center gap-1 rounded bg-surface-container-high px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary lg:flex"
+                                  className="hidden items-center gap-1 rounded bg-surface-container-high px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-brand hover:text-on-brand lg:flex"
                                 >
                                   <span>Mainkan</span>
                                   <span className="material-symbols-outlined text-[11px]">
@@ -573,7 +575,7 @@ function EditStudentModal({
             <input
               value={form.full_name}
               onChange={(e) => set('full_name', e.target.value)}
-              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
           <Field label="Bio Singkat">
@@ -581,7 +583,7 @@ function EditStudentModal({
               rows={2}
               value={form.bio}
               onChange={(e) => set('bio', e.target.value)}
-              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
           <Field label="Fase 1 — Materi Bahasa Arab">
@@ -589,14 +591,14 @@ function EditStudentModal({
               rows={2}
               value={form.phase_1_material}
               onChange={(e) => set('phase_1_material', e.target.value)}
-              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
           <Field label="Fase 2 — Teknologi Game">
             <input
               value={form.phase_2_tech}
               onChange={(e) => set('phase_2_tech', e.target.value)}
-              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
           <Field label="Fase 3 — Catatan Bimbingan">
@@ -604,7 +606,7 @@ function EditStudentModal({
               rows={2}
               value={form.phase_3_feedback}
               onChange={(e) => set('phase_3_feedback', e.target.value)}
-              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full resize-none rounded-lg bg-surface-container-low px-3 py-2 text-[13px] outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
           <Field label="Fase 4 — Tautan Game">
@@ -612,7 +614,7 @@ function EditStudentModal({
               value={form.phase_4_game_url}
               onChange={(e) => set('phase_4_game_url', e.target.value)}
               placeholder="https://..."
-              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
           <Field label="Fase 4 — URL Screenshot">
@@ -620,7 +622,7 @@ function EditStudentModal({
               value={form.phase_4_screenshot_url}
               onChange={(e) => set('phase_4_screenshot_url', e.target.value)}
               placeholder="https://..."
-              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[12.5px] outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
         </div>
@@ -637,7 +639,7 @@ function EditStudentModal({
             type="button"
             onClick={save}
             disabled={saving}
-            className="rounded-lg bg-primary px-5 py-2 label-micro text-[11px] uppercase text-on-primary transition-opacity hover:opacity-95 disabled:opacity-60"
+            className="rounded-lg bg-brand px-5 py-2 label-micro text-[11px] uppercase text-on-brand transition-opacity hover:opacity-95 disabled:opacity-60"
           >
             {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
           </button>
@@ -762,7 +764,7 @@ function AccountModal({
                 required
                 autoComplete="off"
                 placeholder="mis. 37-fatimah"
-                className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-brand"
               />
             </Field>
             <Field label="Nomor Absen">
@@ -772,7 +774,7 @@ function AccountModal({
                 value={absen}
                 onChange={(e) => setAbsen(e.target.value)}
                 required
-                className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-brand"
               />
             </Field>
           </div>
@@ -783,7 +785,7 @@ function AccountModal({
               onChange={(e) => setFullName(e.target.value)}
               required
               maxLength={60}
-              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
 
@@ -796,7 +798,7 @@ function AccountModal({
               minLength={target ? undefined : 6}
               autoComplete="new-password"
               placeholder={target ? 'Biarkan kosong untuk mempertahankan' : 'Minimal 6 karakter'}
-              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-brand"
             />
           </Field>
 
@@ -817,7 +819,7 @@ function AccountModal({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-primary px-5 py-2 label-micro text-[11px] uppercase text-on-primary transition-opacity hover:opacity-95 disabled:opacity-60"
+            className="rounded-lg bg-brand px-5 py-2 label-micro text-[11px] uppercase text-on-brand transition-opacity hover:opacity-95 disabled:opacity-60"
           >
             {saving ? 'Menyimpan...' : target ? 'Simpan Akun' : 'Tambah Siswa'}
           </button>

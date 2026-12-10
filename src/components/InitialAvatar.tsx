@@ -31,7 +31,7 @@ export default function InitialAvatar({
         src={src}
         alt={`Foto ${name}`}
         style={style}
-        className={`object-cover ${rounded} border border-[#e5e2dc] ${className}`}
+        className={`object-cover ${rounded} border border-[#e2e6ec] ${className}`}
         loading="lazy"
       />
     );

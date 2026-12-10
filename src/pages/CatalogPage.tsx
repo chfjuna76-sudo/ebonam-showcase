@@ -138,7 +138,7 @@ export default function CatalogPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full rounded-lg border border-border-archive bg-surface-card py-2 pl-9 pr-4 text-sm text-charcoal transition-all placeholder:text-charcoal-light focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-lg border border-border-archive bg-surface-card py-2 pl-9 pr-4 text-sm text-charcoal transition-all placeholder:text-charcoal-light focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                 placeholder="Cari nama siswa, materi Arab, nomor absen, atau engine..."
                 type="search"
                 aria-label="Cari nama siswa, materi Arab, nomor absen, atau engine"
@@ -153,7 +153,7 @@ export default function CatalogPage() {
                     value={status}
                     onChange={(e) => setStatus(e.target.value as StatusFilter)}
                     aria-label="Filter status kelengkapan"
-                    className="w-full cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-7 text-sm font-medium text-charcoal focus:border-primary focus:outline-none lg:w-auto"
+                    className="w-full cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-7 text-sm font-medium text-charcoal focus:border-brand focus:outline-none lg:w-auto"
                   >
                     <option value="all">Semua Status</option>
                     <option value="complete">Lengkap (4 Fase)</option>
@@ -168,7 +168,7 @@ export default function CatalogPage() {
                     value={sort}
                     onChange={(e) => setSort(e.target.value as SortKey)}
                     aria-label="Urutkan katalog"
-                    className="w-full cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-8 text-sm font-medium text-charcoal focus:border-primary focus:outline-none lg:w-auto"
+                    className="w-full cursor-pointer appearance-none rounded-lg border border-border-archive bg-surface-card py-1.5 pl-3 pr-8 text-sm font-medium text-charcoal focus:border-brand focus:outline-none lg:w-auto"
                   >
                     <option value="absen-asc">Absen [01 → 36]</option>
                     <option value="absen-desc">Absen [36 → 01]</option>
@@ -236,7 +236,7 @@ export default function CatalogPage() {
                 setQuery('');
                 setStatus('all');
               }}
-              className="mt-4 rounded-lg bg-primary px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-accent-strong"
+              className="mt-4 rounded-lg bg-brand px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-brand-strong"
             >
               Setel Ulang Filter
             </button>
