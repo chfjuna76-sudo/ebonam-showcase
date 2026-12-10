@@ -1,9 +1,11 @@
 import AppHeader, { type HeaderNavItem } from './AppHeader';
 import AccountChip from './AccountChip';
-import { PUBLIC_NAV } from '../lib/nav';
+import { desktopNav } from '../lib/nav';
+import { useAuth } from '../context/AuthContext';
 
 export default function DashboardHeader() {
-  const nav: HeaderNavItem[] = PUBLIC_NAV;
+  const { user } = useAuth();
+  const nav: HeaderNavItem[] = desktopNav(user);
 
   return (
     <AppHeader nav={nav}>

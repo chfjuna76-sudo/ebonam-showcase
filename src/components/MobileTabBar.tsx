@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import InitialAvatar from './InitialAvatar';
-import { PUBLIC_NAV, accountNav } from '../lib/nav';
+import { mobileNav, accountNav } from '../lib/nav';
 
 /**
  * Bilah navigasi bawah khusus layar kecil. Urutan dan label item sama persis
@@ -10,7 +10,7 @@ import { PUBLIC_NAV, accountNav } from '../lib/nav';
 export default function MobileTabBar() {
   const { user } = useAuth();
   const account = accountNav(user);
-  const items = [...PUBLIC_NAV, account];
+  const items = [...mobileNav(user), account];
 
   return (
     <nav className="fixed bottom-0 z-40 w-full border-t border-border-archive bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">

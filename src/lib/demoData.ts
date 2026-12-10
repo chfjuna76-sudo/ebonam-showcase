@@ -1,4 +1,4 @@
-import type { Account } from '../types';
+import type { Account, Material } from '../types';
 
 interface Seed {
   absen: number;
@@ -106,6 +106,49 @@ export const demoAdmins: Account[] = [
 ];
 
 export const DEMO_ADMIN_PASSWORD = 'dewanpenguji2025';
+
+/** Contoh materi bawaan mode demo (bisa diubah lewat dashboard guru). */
+export const demoMaterials: Material[] = [
+  {
+    id: 'demo-material-1',
+    title: 'Modul 1 — Perkenalan (Ta\'aruf)',
+    description:
+      'Ringkasan kosakata dan ungkapan perkenalan diri dalam bahasa Arab beserta contoh percakapan singkat.',
+    category: 'Kosakata',
+    file_url: '',
+    file_name: '',
+    link_url: 'https://wordwall.net/resource/124284269?wwmethod=link',
+    created_by: 'bu-nana',
+    created_at: '2025-12-01T08:00:00.000Z',
+    updated_at: '2025-12-01T08:00:00.000Z',
+  },
+  {
+    id: 'demo-material-2',
+    title: 'Panduan Membuat Game Wordwall',
+    description:
+      'Langkah-langkah membuat kuis interaktif di Wordwall untuk tugas bahasa Arab, mulai dari memilih templat sampai membagikan tautan.',
+    category: 'Panduan',
+    file_url: '',
+    file_name: '',
+    link_url: 'https://wordwall.net/create/picktemplate',
+    created_by: 'bu-nana',
+    created_at: '2025-12-03T09:30:00.000Z',
+    updated_at: '2025-12-03T09:30:00.000Z',
+  },
+  {
+    id: 'demo-material-3',
+    title: 'Daftar Kosakata — Peralatan Sekolah',
+    description:
+      'Kumpulan kosakata bahasa Arab tentang peralatan sekolah (الأدوات المدرسية) untuk latihan fase 1 dan 2.',
+    category: 'Kosakata',
+    file_url: '',
+    file_name: '',
+    link_url: '',
+    created_by: 'bu-nana',
+    created_at: '2025-12-05T10:15:00.000Z',
+    updated_at: '2025-12-05T10:15:00.000Z',
+  },
+];
 
 export const demoPasswords: Record<string, string> = {
   ...Object.fromEntries(demoStudents.map((s) => [s.username, DEMO_STUDENT_PASSWORD])),

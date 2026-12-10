@@ -1,7 +1,8 @@
-import type { Account, PhaseComment, PhaseKey, StudentUpdatePayload } from '../types';
+import type { Account, Material, MaterialPayload, PhaseComment, PhaseKey, StudentUpdatePayload } from '../types';
 import { isDemoMode, supabase } from './supabase';
 import {
   demoAdmins,
+  demoMaterials,
   demoPasswords,
   demoStudents,
 } from './demoData';
@@ -10,6 +11,7 @@ import { blobToDataUrl, compressImage } from './imageUpload';
 const ACCOUNTS_KEY = 'ebonam.demo.accounts.v2';
 const CREDENTIALS_KEY = 'ebonam.demo.credentials.v2';
 const COMMENTS_KEY = 'ebonam.demo.comments.v1';
+const MATERIALS_KEY = 'ebonam.demo.materials.v1';
 
 export class ApiError extends Error {}
 
@@ -610,4 +612,239 @@ export async function uploadImage(file: File, kind: ImageKind): Promise<string> 
   if (error) throw new ApiError(error.message);
   const { data } = supabase!.storage.from('project-assets').getPublicUrl(path);
   return data.publicUrl;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  Materi                                    */
+/* -------------------------------------------------------------------------- */
+
+export const MATERIAL_FILE_LIMIT_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MATERIAL_FILE_LIMIT_DEMO_BYTES = 1.5 * 1024 * 1024; // batas localStorage
+export const ALLOWED_MATERIAL_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'text/plain',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+];
+
+const MATERIAL_TYPE_LABEL: Record<string, string> = {
+  'application/pdf': 'PDF',
+  'application/msword': 'DOC',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
+  'application/vnd.ms-powerpoint': 'PPT',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'PPTX',
+  'text/plain': 'TXT',
+  'image/jpeg': 'JPG',
+  'image/png': 'PNG',
+  'image/webp': 'WEBP',
+};
+
+export function materialFileLabel(file: File): string {
+  return MATERIAL_TYPE_LABEL[file.type] ?? 'Berkas';
+}
+
+/** Validasi berkas materi sebelum diunggah. Mengembalikan pesan galat atau null. */
+export function validateMaterialFile(file: File): string | null {
+  if (!ALLOWED_MATERIAL_TYPES.includes(file.type)) {
+    return 'Format harus PDF, DOC/DOCX, PPT/PPTX, TXT, JPG, PNG, atau WebP.';
+  }
+  if (!isDemoMode && file.size > MATERIAL_FILE_LIMIT_BYTES) {
+    return 'Ukuran berkas melebihi 10 MB.';
+  }
+  if (isDemoMode && file.size > MATERIAL_FILE_LIMIT_DEMO_BYTES) {
+    return 'Mode demo menyimpan berkas di browser — maksimal 1,5 MB.';
+  }
+  return null;
+}
+
+function loadDemoMaterials(): Material[] {
+  try {
+    const raw = localStorage.getItem(MATERIALS_KEY);
+    if (raw) return JSON.parse(raw) as Material[];
+  } catch {
+    /* ignore corrupted storage */
+  }
+  return demoMaterials.map((m) => ({ ...m }));
+}
+
+function saveDemoMaterials(materials: Material[]) {
+  try {
+    localStorage.setItem(MATERIALS_KEY, JSON.stringify(materials));
+  } catch {
+    throw new ApiError('Penyimpanan browser penuh. Hapus beberapa materi lalu coba lagi.');
+  }
+}
+
+function assertHttpOrEmpty(value: string, label: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (!/^https?:\/\//i.test(trimmed)) {
+    throw new ApiError(`${label} harus diawali http:// atau https://.`);
+  }
+  if (trimmed.length > 2048) throw new ApiError(`${label} maksimal 2048 karakter.`);
+  return trimmed;
+}
+
+/**
+ * URL berkas materi: http(s) di produksi, atau data URL aman saat mode demo
+ * (berkas disimpan di localStorage browser, bukan di server).
+ */
+function assertMaterialFileUrl(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) {
+    if (trimmed.length > 2048) throw new ApiError('URL berkas maksimal 2048 karakter.');
+    return trimmed;
+  }
+  if (
+    isDemoMode &&
+    /^data:(application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.(?:wordprocessingml|presentationml)\.document|application\/vnd\.ms-powerpoint|text\/plain|image\/(?:png|jpe?g|webp));base64,/i.test(
+      trimmed,
+    )
+  ) {
+    return trimmed;
+  }
+  throw new ApiError('URL berkas harus diawali http:// atau https://.');
+}
+
+/** Daftar materi untuk pengguna yang sudah login. */
+export async function listMaterials(actor: ActorCredentials): Promise<Material[]> {
+  if (isDemoMode) {
+    demoAuthenticate(actor.username, actor.password);
+    return loadDemoMaterials().sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+  const { data, error } = await supabase!.rpc('list_materials', {
+    p_actor_username: actor.username,
+    p_actor_password: actor.password,
+  });
+  if (error) throw new ApiError(error.message);
+  return ((data as Material[]) ?? []).map((m) => ({
+    ...m,
+    description: m.description ?? '',
+    category: m.category ?? 'Umum',
+    file_url: m.file_url ?? '',
+    file_name: m.file_name ?? '',
+    link_url: m.link_url ?? '',
+  }));
+}
+
+/** Guru/admin menambah atau mengubah materi. `id` null berarti buat baru. */
+export async function saveMaterial(
+  actor: ActorCredentials,
+  payload: MaterialPayload,
+  id: string | null,
+): Promise<Material> {
+  const title = payload.title.trim();
+  const description = payload.description.trim();
+  const category = payload.category.trim() || 'Umum';
+  const fileUrl = assertMaterialFileUrl(payload.file_url);
+  const linkUrl = assertHttpOrEmpty(payload.link_url, 'Tautan materi');
+  const fileName = payload.file_name.trim().slice(0, 160);
+
+  if (!title) throw new ApiError('Judul materi wajib diisi.');
+  if (title.length > 120) throw new ApiError('Judul materi maksimal 120 karakter.');
+  if (description.length > 2000) throw new ApiError('Deskripsi maksimal 2000 karakter.');
+  if (category.length > 40) throw new ApiError('Kategori maksimal 40 karakter.');
+  if (!fileUrl && !linkUrl && !description) {
+    throw new ApiError('Isi minimal salah satu: deskripsi, berkas, atau tautan.');
+  }
+
+  if (isDemoMode) {
+    const actorAccount = demoAuthenticate(actor.username, actor.password);
+    if (actorAccount.role !== 'admin' && actorAccount.role !== 'guru') {
+      throw new ApiError('Akses ditolak: hanya guru/admin yang dapat mengelola materi.');
+    }
+    const materials = loadDemoMaterials();
+    const now = new Date().toISOString();
+    if (id) {
+      const index = materials.findIndex((m) => m.id === id);
+      if (index === -1) throw new ApiError('Materi tidak ditemukan.');
+      materials[index] = {
+        ...materials[index],
+        title,
+        description,
+        category,
+        file_url: fileUrl,
+        file_name: fileName,
+        link_url: linkUrl,
+        updated_at: now,
+      };
+      saveDemoMaterials(materials);
+      return materials[index];
+    }
+    const created: Material = {
+      id: `demo-material-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title,
+      description,
+      category,
+      file_url: fileUrl,
+      file_name: fileName,
+      link_url: linkUrl,
+      created_by: actorAccount.username,
+      created_at: now,
+      updated_at: now,
+    };
+    saveDemoMaterials([created, ...materials]);
+    return created;
+  }
+
+  const { data, error } = await supabase!.rpc('admin_save_material', {
+    p_actor_username: actor.username,
+    p_actor_password: actor.password,
+    p_id: id,
+    p_title: title,
+    p_description: description,
+    p_category: category,
+    p_file_url: fileUrl,
+    p_file_name: fileName,
+    p_link_url: linkUrl,
+  });
+  if (error) throw new ApiError(error.message);
+  return data as Material;
+}
+
+/** Guru/admin menghapus materi. */
+export async function deleteMaterial(actor: ActorCredentials, id: string): Promise<void> {
+  if (isDemoMode) {
+    const actorAccount = demoAuthenticate(actor.username, actor.password);
+    if (actorAccount.role !== 'admin' && actorAccount.role !== 'guru') {
+      throw new ApiError('Akses ditolak: hanya guru/admin yang dapat menghapus materi.');
+    }
+    saveDemoMaterials(loadDemoMaterials().filter((m) => m.id !== id));
+    return;
+  }
+  const { data, error } = await supabase!.rpc('admin_delete_material', {
+    p_actor_username: actor.username,
+    p_actor_password: actor.password,
+    p_id: id,
+  });
+  if (error) throw new ApiError(error.message);
+  if (data === false) throw new ApiError('Materi tidak ditemukan.');
+}
+
+/** Unggah berkas materi (PDF/gambar/dokumen) ke Supabase Storage. */
+export async function uploadMaterialFile(file: File): Promise<{ url: string; name: string }> {
+  const invalid = validateMaterialFile(file);
+  if (invalid) throw new ApiError(invalid);
+
+  if (isDemoMode) {
+    return { url: await blobToDataUrl(file), name: file.name };
+  }
+
+  const extension =
+    (file.name.match(/\.[a-z0-9]{1,8}$/i)?.[0] ?? '').toLowerCase() ||
+    (file.type === 'application/pdf' ? '.pdf' : '');
+  const path = `files/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extension}`;
+  const { error } = await supabase!.storage.from('materials').upload(path, file, {
+    contentType: file.type,
+    upsert: false,
+  });
+  if (error) throw new ApiError(error.message);
+  const { data } = supabase!.storage.from('materials').getPublicUrl(path);
+  return { url: data.publicUrl, name: file.name };
 }

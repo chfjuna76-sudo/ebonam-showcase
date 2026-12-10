@@ -33,6 +33,28 @@ export interface PhaseComment {
   created_at: string;
 }
 
+export interface Material {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  file_url: string;
+  file_name: string;
+  link_url: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MaterialPayload {
+  title: string;
+  description: string;
+  category: string;
+  file_url: string;
+  file_name: string;
+  link_url: string;
+}
+
 export interface StudentUpdatePayload {
   full_name: string;
   bio: string;

@@ -2,14 +2,15 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AppHeader, { type HeaderNavItem } from './AppHeader';
 import AccountChip from './AccountChip';
-import { PUBLIC_NAV, accountNav } from '../lib/nav';
+import { desktopNav, accountNav } from '../lib/nav';
 
-const navItems: HeaderNavItem[] = PUBLIC_NAV;
+
 
 export default function SiteHeader() {
   const { user } = useAuth();
   const location = useLocation();
   const account = accountNav(user);
+  const navItems: HeaderNavItem[] = desktopNav(user);
 
   return (
     <AppHeader nav={navItems}>

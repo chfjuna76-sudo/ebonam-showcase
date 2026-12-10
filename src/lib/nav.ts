@@ -12,6 +12,28 @@ export const PUBLIC_NAV: NavItem[] = [
   { to: '/kredit', label: 'Kredit', icon: 'workspace_premium' },
 ];
 
+/** Menu materi — hanya tampil untuk pengguna yang sudah login. */
+export const MATERIALS_NAV: NavItem = {
+  to: '/materi',
+  label: 'Materi',
+  icon: 'folder_open',
+};
+
+/** Navigasi desktop: tambahkan Materi setelah Katalog bila sudah login. */
+export function desktopNav(user: { role: string } | null): NavItem[] {
+  if (!user) return PUBLIC_NAV;
+  return [PUBLIC_NAV[0], MATERIALS_NAV, PUBLIC_NAV[1], PUBLIC_NAV[2]];
+}
+
+/**
+ * Navigasi tab bar mobile: 4 item (termasuk Profil). Saat login, "Kredit"
+ * diganti "Materi" agar tetap empat kolom dan tidak berdesakan.
+ */
+export function mobileNav(user: { role: string } | null): NavItem[] {
+  if (!user) return PUBLIC_NAV;
+  return [PUBLIC_NAV[0], MATERIALS_NAV, PUBLIC_NAV[1]];
+}
+
 /** Slot akun, selalu di posisi terakhir di header maupun tab bar. */
 export function accountNav(user: { role: string } | null): NavItem {
   if (!user) return { to: '/login', label: 'Masuk', icon: 'account_circle' };

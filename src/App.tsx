@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage';
 import AboutPage from './pages/AboutPage';
 import CreditsPage from './pages/CreditsPage';
 const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
+const MaterialsPage = lazy(() => import('./pages/MaterialsPage'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -27,6 +28,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/kredit': 'Kredit — Portofolio Game Edukasi Bahasa Arab',
   '/login': 'Masuk — Portofolio Game Edukasi Bahasa Arab',
   '/dashboard': 'Dashboard Siswa — Portofolio Game Edukasi Bahasa Arab',
+  '/materi': 'Materi Pembelajaran — Portofolio Game Edukasi Bahasa Arab',
   '/admin': 'E-Portofolio Game Bahasa Arab XI RPL — Dashboard Guru',
 };
 
@@ -91,6 +93,14 @@ export default function App() {
             element={
               <ProtectedRoute requireStaff>
                 <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/materi"
+            element={
+              <ProtectedRoute>
+                <MaterialsPage />
               </ProtectedRoute>
             }
           />
