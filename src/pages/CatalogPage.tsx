@@ -16,7 +16,6 @@ export default function CatalogPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [tech, setTech] = useState('all');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [sort, setSort] = useState<SortKey>('absen-asc');
   const [selected, setSelected] = useState<Account | null>(null);
@@ -42,14 +41,6 @@ export default function CatalogPage() {
     };
   }, []);
 
-  const techOptions = useMemo(() => {
-    const set = new Set<string>();
-    students.forEach((s) => {
-      if (s.phase_2_tech.trim()) set.add(s.phase_2_tech.trim());
-    });
-    return Array.from(set);
-  }, [students]);
-
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     const result = students.filter((student) => {
@@ -66,11 +57,10 @@ export default function CatalogPage() {
         .join(' ')
         .toLowerCase();
       const matchQuery = !term || haystack.includes(term);
-      const matchTech = tech === 'all' || student.phase_2_tech.trim() === tech;
       const complete = isComplete(student);
       const matchStatus =
         status === 'all' || (status === 'complete' ? complete : !complete);
-      return matchQuery && matchTech && matchStatus;
+      return matchQuery && matchStatus;
     });
 
     result.sort((a, b) => {
@@ -80,7 +70,7 @@ export default function CatalogPage() {
       return sort === 'absen-asc' ? av - bv : bv - av;
     });
     return result;
-  }, [students, query, tech, status, sort]);
+  }, [students, query, status, sort]);
 
   const totalGames = students.length;
 
@@ -157,27 +147,6 @@ export default function CatalogPage() {
             </div>
 
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="relative min-w-0">
-                <div className="no-scrollbar -mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1 pb-0.5">
-                  <TechButton active={tech === 'all'} onClick={() => setTech('all')}>
-                    Semua
-                  </TechButton>
-                  {techOptions.map((option) => (
-                    <TechButton
-                      key={option}
-                      active={tech === option}
-                      onClick={() => setTech(option)}
-                    >
-                      {option}
-                    </TechButton>
-                  ))}
-                </div>
-                {/* Petunjuk halus bahwa daftar chip dapat digeser ke samping. */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface/95 to-transparent lg:hidden"
-                />
-              </div>
               <div className="flex items-center gap-2 lg:shrink-0">
                 <div className="relative flex flex-1 items-center gap-2 lg:flex-none">
                   <select
@@ -259,13 +228,12 @@ export default function CatalogPage() {
               Tidak Ada Karya yang Cocok
             </p>
             <p className="mt-1 max-w-sm text-sm text-charcoal-muted">
-              Coba kata kunci lain, atau setel ulang filter teknologi dan status.
+              Coba kata kunci lain, atau setel ulang pencarian dan status.
             </p>
             <button
               type="button"
               onClick={() => {
                 setQuery('');
-                setTech('all');
                 setStatus('all');
               }}
               className="mt-4 rounded-lg bg-primary px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-accent-strong"
@@ -321,29 +289,4 @@ function Stat({ value, label, accent }: { value: string; label: string; accent?:
 
 function Divider() {
   return <div className="hidden h-8 w-px bg-border-archive sm:block" />;
-}
-
-function TechButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
-        active
-          ? 'border-primary bg-primary text-white'
-          : 'border-border-archive bg-surface-card text-charcoal-muted hover:border-charcoal-muted'
-      }`}
-    >
-      {children}
-    </button>
-  );
 }
