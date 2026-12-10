@@ -27,7 +27,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/kredit': 'Kredit — Portofolio Game Edukasi Bahasa Arab',
   '/login': 'Masuk — Portofolio Game Edukasi Bahasa Arab',
   '/dashboard': 'Dashboard Siswa — Portofolio Game Edukasi Bahasa Arab',
-  '/admin': 'Dashboard Admin — Portofolio Game Edukasi Bahasa Arab',
+  '/admin': 'E-Portofolio Game Bahasa Arab XI RPL — Dashboard Guru',
 };
 
 function RouteMeta() {

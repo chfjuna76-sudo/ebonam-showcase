@@ -105,10 +105,10 @@ export default function AdminDashboard() {
             <div className="max-w-2xl space-y-1">
               <div className="flex items-center gap-1.5 label-micro text-[11px] uppercase tracking-wider text-primary">
                 <span className="inline-block h-2 w-2 rounded-full bg-primary" />
-                <span>11 RPL • SMKN 6 JAKARTA</span>
+                <span>Monitoring &amp; Evaluasi • {stats.total} Siswa</span>
               </div>
               <h1 className="font-serif-editorial text-3xl tracking-tight text-primary sm:text-4xl">
-                Monitoring &amp; Evaluasi {stats.total} Siswa
+                E Portofolio Game Bahasa Arab XI RPL
               </h1>
               <p className="text-sm text-on-surface-variant">
                 {isAdmin
