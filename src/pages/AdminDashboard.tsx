@@ -101,67 +101,67 @@ export default function AdminDashboard() {
   return (
     <>
       <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 lg:px-14">
-          <DashboardBanner
-            eyebrow={
-              <span>
-                Monitoring &amp; Evaluasi • {stats.total} Siswa
-              </span>
-            }
-            title="E Portofolio Game Bahasa Arab XI RPL"
-            description={
-              isAdmin
-                ? 'Kelola akun siswa, pantau kesiapan portofolio, dan beri komentar tiap fase.'
-                : 'Pantau kesiapan portofolio dan beri komentar pada setiap fase siswa.'
-            }
-            actions={
-              <>
-                {isAdmin && (
-                  <button
-                    type="button"
-                    onClick={() => setAccountTarget('new')}
-                    className="flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-brand-strong shadow-soft transition-colors hover:bg-white/90"
-                  >
-                    <span className="material-symbols-outlined text-[15px]">person_add</span>
-                    <span>Tambah Siswa</span>
-                  </button>
-                )}
+        <DashboardBanner
+          eyebrow={
+            <span>
+              Monitoring &amp; Evaluasi • {stats.total} Siswa
+            </span>
+          }
+          title="E Portofolio Game Bahasa Arab XI RPL"
+          description={
+            isAdmin
+              ? 'Kelola akun siswa, pantau kesiapan portofolio, dan beri komentar tiap fase.'
+              : 'Pantau kesiapan portofolio dan beri komentar pada setiap fase siswa.'
+          }
+          actions={
+            <>
+              {isAdmin && (
                 <button
                   type="button"
-                  onClick={() => {
-                    const rows = filtered.map((s) => [
-                      padAbsen(s.absen),
-                      s.full_name,
-                      splitMaterial(s.phase_1_material).title,
-                      s.phase_2_tech,
-                      completionLabel(s),
-                      s.phase_4_game_url,
-                    ]);
-                    const csv = [
-                      ['Absen', 'Nama', 'Materi', 'Teknologi', 'Status', 'URL Game'],
-                      ...rows,
-                    ]
-                      .map((r) =>
-                        r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','),
-                      )
-                      .join('\n');
-                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = 'monitoring-36-siswa.csv';
-                    a.click();
-                    URL.revokeObjectURL(url);
-                  }}
-                  className="flex items-center gap-1.5 rounded-lg border border-white/60 bg-white/10 px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-white/20"
+                  onClick={() => setAccountTarget('new')}
+                  className="flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-brand-strong shadow-soft transition-colors hover:bg-white/90"
                 >
-                  <span className="material-symbols-outlined text-[15px]">download</span>
-                  <span>Ekspor CSV</span>
+                  <span className="material-symbols-outlined text-[15px]">person_add</span>
+                  <span>Tambah Siswa</span>
                 </button>
-              </>
-            }
-          />
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const rows = filtered.map((s) => [
+                    padAbsen(s.absen),
+                    s.full_name,
+                    splitMaterial(s.phase_1_material).title,
+                    s.phase_2_tech,
+                    completionLabel(s),
+                    s.phase_4_game_url,
+                  ]);
+                  const csv = [
+                    ['Absen', 'Nama', 'Materi', 'Teknologi', 'Status', 'URL Game'],
+                    ...rows,
+                  ]
+                    .map((r) =>
+                      r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','),
+                    )
+                    .join('\n');
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'monitoring-36-siswa.csv';
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="flex items-center gap-1.5 rounded-lg border border-white/60 bg-white/10 px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-white/20"
+              >
+                <span className="material-symbols-outlined text-[15px]">download</span>
+                <span>Ekspor CSV</span>
+              </button>
+            </>
+          }
+        />
 
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 lg:px-14">
           {error && (
             <div className="flex items-start gap-2 rounded-lg border border-error/20 bg-error-container px-4 py-3 text-sm text-on-error-container">
               <span className="material-symbols-outlined text-[18px]">error</span>

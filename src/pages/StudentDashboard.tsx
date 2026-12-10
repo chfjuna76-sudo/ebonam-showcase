@@ -148,42 +148,40 @@ export default function StudentDashboard() {
   return (
     <>
       <main className="min-h-[calc(100vh-5rem)] w-full bg-surface">
-        <div className="mx-auto w-full max-w-7xl px-5 py-10 lg:px-14">
-          <div className="mb-8">
-            <DashboardBanner
-              eyebrow={
-                <>
-                  <span>Portal Siswa • 11 RPL</span>
-                  <span className="text-white/70">2024/2025</span>
-                </>
-              }
-              title="Dashboard Portofolio Siswa"
-              description="Kelola profil dan 4 fase dokumentasi portofolio game edukasi bahasa Arab Anda."
-              actions={
-                <>
-                  <Link
-                    to="/"
-                    className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/60 bg-white/10 px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-white/20"
-                  >
-                    <span>Lihat Tampilan Publik</span>
-                    <span className="material-symbols-outlined text-[15px]">arrow_outward</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={saving || !dirty}
-                    className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-brand-strong shadow-sm transition-all hover:bg-white/90 disabled:opacity-50"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">
-                      {saving ? 'sync' : 'check_circle'}
-                    </span>
-                    <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
-                  </button>
-                </>
-              }
-            />
-          </div>
+        <DashboardBanner
+          eyebrow={
+            <>
+              <span>Portal Siswa • 11 RPL</span>
+              <span className="text-white/70">2024/2025</span>
+            </>
+          }
+          title="Dashboard Portofolio Siswa"
+          description="Kelola profil dan 4 fase dokumentasi portofolio game edukasi bahasa Arab Anda."
+          actions={
+            <>
+              <Link
+                to="/"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/60 bg-white/10 px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-white transition-colors hover:bg-white/20"
+              >
+                <span>Lihat Tampilan Publik</span>
+                <span className="material-symbols-outlined text-[15px]">arrow_outward</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving || !dirty}
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-brand-strong shadow-sm transition-all hover:bg-white/90 disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  {saving ? 'sync' : 'check_circle'}
+                </span>
+                <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
+              </button>
+            </>
+          }
+        />
 
+        <div className="mx-auto w-full max-w-7xl px-5 py-10 lg:px-14">
           {error && (
             <div className="mb-5 flex items-start gap-2 rounded-lg border border-error/20 bg-error-container px-4 py-3 text-sm text-on-error-container">
               <span className="material-symbols-outlined text-[18px]">error</span>

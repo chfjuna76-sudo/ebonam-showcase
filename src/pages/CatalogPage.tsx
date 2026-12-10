@@ -5,8 +5,7 @@ import { listStudents } from '../lib/api';
 import { isComplete, padAbsen, splitMaterial } from '../lib/format';
 import StudentCard from '../components/StudentCard';
 import DetailModal from '../components/DetailModal';
-
-const BUILDING_IMAGE = '/assets/gedung-smkn6.webp';
+import DashboardBanner from '../components/DashboardBanner';
 
 type StatusFilter = 'all' | 'complete' | 'incomplete';
 type SortKey = 'absen-asc' | 'absen-desc' | 'name-asc';
@@ -76,54 +75,21 @@ export default function CatalogPage() {
 
   return (
     <main className="w-full">
-      {/* Hero */}
-      <section className="mx-auto max-w-[1360px] px-6 pb-14 pt-14 lg:px-12">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="flex flex-col justify-center lg:col-span-7">
-            <div className="mb-3 inline-flex flex-wrap items-center gap-2 label-micro text-xs uppercase tracking-widest text-secondary">
-              <span>Portofolio Kelas 11</span>
-              <span>•</span>
-              <span>SMKN 6 Jakarta</span>
-            </div>
-            <h1 className="mb-5 font-serif-editorial text-4xl font-normal leading-[1.15] tracking-tight text-primary sm:text-5xl lg:text-[54px]">
-              Katalog 36 Game Edukasi
-              <br className="hidden sm:inline" /> Bahasa Arab
-            </h1>
-            <p className="mb-10 max-w-xl font-serif-editorial text-base italic leading-relaxed text-charcoal-muted sm:text-lg">
-              Kumpulan 36 karya game edukasi bahasa Arab dari siswa kelas 11 RPL
-              SMKN 6 Jakarta.
-            </p>
+      {/* Hero: banner foto full-bleed, gaya sama dengan dashboard */}
+      <DashboardBanner
+        containerClass="mx-auto w-full max-w-[1360px] px-6 sm:px-8 lg:px-12"
+        eyebrow={<span>Portofolio Kelas 11 • SMKN 6 Jakarta</span>}
+        title="Katalog 36 Game Edukasi Bahasa Arab"
+        description="Kumpulan 36 karya game edukasi bahasa Arab dari siswa kelas 11 RPL SMKN 6 Jakarta."
+      />
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-border-archive pt-6 sm:gap-x-12">
-              <Stat value="36" label="Siswa Pengembang" />
-              <Divider />
-              <Stat value={String(totalGames)} label="Game Pembelajaran" accent />
-              <Divider />
-              <Stat value="4 Fase" label="Fase Dokumentasi" />
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="rounded-xl border border-border-archive bg-surface-card p-2 shadow-card">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-surface-low">
-                <img
-                  src={BUILDING_IMAGE}
-                  alt="Gedung SMKN 6 Jakarta Selatan"
-                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02]"
-                />
-              </div>
-              <div className="flex items-center gap-2.5 p-3">
-                <img
-                  src="/assets/logo-smkn6.png"
-                  alt="Logo SMKN 6 Jakarta"
-                  className="h-8 w-8 shrink-0 rounded-full object-contain ring-1 ring-border-archive"
-                />
-                <span className="block text-xs leading-snug text-charcoal-light">
-                  SMKN 6 Jakarta Selatan
-                </span>
-              </div>
-            </div>
-          </div>
+      <section className="mx-auto max-w-[1360px] px-6 pb-14 pt-8 lg:px-12">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-border-archive pt-6 sm:gap-x-12">
+          <Stat value="36" label="Siswa Pengembang" />
+          <Divider />
+          <Stat value={String(totalGames)} label="Game Pembelajaran" accent />
+          <Divider />
+          <Stat value="4 Fase" label="Fase Dokumentasi" />
         </div>
       </section>
 

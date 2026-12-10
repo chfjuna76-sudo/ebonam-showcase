@@ -5,16 +5,27 @@ interface Props {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
+  /** Selubung konten di dalam banner (default: container dashboard). */
+  containerClass?: string;
 }
 
+const DEFAULT_CONTAINER =
+  'mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-14';
+
 /**
- * Banner bagian atas dashboard: foto gedung SMKN 6 dengan scrim biru
- * perisai agar teks putih tetap terbaca, plus strip aksen kuning logo
- * di tepi bawah.
+ * Banner foto full-bleed (penuh kiri–kanan layar) untuk bagian atas
+ * dashboard dan katalog: foto gedung SMKN 6 dengan scrim biru perisai
+ * agar teks putih tetap terbaca, plus strip aksen kuning–hijau logo.
  */
-export default function DashboardBanner({ eyebrow, title, description, actions }: Props) {
+export default function DashboardBanner({
+  eyebrow,
+  title,
+  description,
+  actions,
+  containerClass = DEFAULT_CONTAINER,
+}: Props) {
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-brand-strong/40 shadow-lift">
+    <section className="relative w-full overflow-hidden">
       <img
         src="/assets/smkn6-gerbang.webp"
         alt="Gedung SMKN 6 Jakarta Selatan"
@@ -27,7 +38,9 @@ export default function DashboardBanner({ eyebrow, title, description, actions }
       {/* Strip aksen kuning–hijau logo SMKN 6 */}
       <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#ffc72c] via-[#f5c518] to-[#2e7d32]" />
 
-      <div className="relative flex flex-col justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:p-10">
+      <div
+        className={`relative flex flex-col justify-between gap-6 py-10 sm:py-12 lg:flex-row lg:items-end lg:py-14 ${containerClass}`}
+      >
         <div className="max-w-2xl space-y-2">
           {eyebrow && (
             <div className="flex flex-wrap items-center gap-2 label-micro text-[11px] uppercase tracking-widest text-white/85">
