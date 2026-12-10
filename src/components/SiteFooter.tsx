@@ -4,7 +4,7 @@ export default function SiteFooter() {
       <div className="mx-auto flex max-w-[1360px] flex-col gap-4 px-6 pb-24 pt-8 text-xs text-charcoal-muted sm:flex-row sm:items-center sm:justify-between md:pb-8 lg:px-12">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <img
-            src="/assets/logo-smkn6.png"
+            src="/assets/logo-smkn6-transparent.png"
             alt="Logo SMKN 6 Jakarta"
             className="h-8 w-8 object-contain"
           />

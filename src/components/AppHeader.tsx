@@ -68,7 +68,7 @@ export default function AppHeader({ nav, children, mobileNav = false }: Props) {
         <div className="flex min-w-0 items-center gap-5">
           <Link to="/" className="group flex items-center gap-2.5">
             <img
-              src="/assets/logo-smkn6.png"
+              src="/assets/logo-smkn6-transparent.png"
               alt="Logo SMKN 6 Jakarta"
               className="h-10 w-10 self-center object-contain transition-transform duration-300 group-hover:-rotate-6"
             />
