@@ -19,14 +19,18 @@ export const MATERIALS_NAV: NavItem = {
   icon: 'folder_open',
 };
 
-/** Navigasi desktop: tambahkan Materi setelah Katalog bila sudah login. */
+/**
+ * Navigasi desktop: tiga item, sama seperti tab bar mobile.
+ * Saat login, "Kredit" tidak ditampilkan di menu (tetap bisa dibuka lewat
+ * tautan di footer) agar susunan menu desktop dan mobile konsisten.
+ */
 export function desktopNav(user: { role: string } | null): NavItem[] {
   if (!user) return PUBLIC_NAV;
-  return [PUBLIC_NAV[0], MATERIALS_NAV, PUBLIC_NAV[1], PUBLIC_NAV[2]];
+  return [PUBLIC_NAV[0], MATERIALS_NAV, PUBLIC_NAV[1]];
 }
 
 /**
- * Navigasi tab bar mobile: 4 item (termasuk Profil). Saat login, "Kredit"
+ * Navigasi tab bar mobile: tiga item + slot akun. Saat login, "Kredit"
  * diganti "Materi" agar tetap empat kolom dan tidak berdesakan.
  */
 export function mobileNav(user: { role: string } | null): NavItem[] {

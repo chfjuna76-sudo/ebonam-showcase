@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+
 export default function SiteFooter() {
   return (
     <footer className="mt-20 border-t border-border-archive bg-surface-low">
@@ -13,6 +15,10 @@ export default function SiteFooter() {
           <span>Portofolio &amp; Katalog Game Pembelajaran Bahasa Arab</span>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Link to="/kredit" className="font-medium text-charcoal transition-colors hover:text-brand-strong">
+            Kredit
+          </Link>
+          <span className="hidden h-3 w-px bg-border-archive sm:inline-block" />
           <span>11 RPL · SMKN 6 Jakarta Selatan</span>
           <span className="hidden h-3 w-px bg-border-archive sm:inline-block" />
           <span>© 2025 SMKN 6 Jakarta</span>
