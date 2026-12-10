@@ -57,11 +57,11 @@ export function padAbsen(absen: number | null): string {
 }
 
 /** Palet warna avatar inisial yang konsisten berdasarkan nomor absen.
- *  Bernada biru–kuning–hijau mengikuti logo SMKN 6 Jakarta. */
+ *  Bernada biru–kuning–emas mengikuti logo SMKN 6 Jakarta. */
 const AVATAR_PALETTE = [
   { bg: '#e3ecfb', fg: '#1e4093' },
   { bg: '#fff2cc', fg: '#7a5c00' },
-  { bg: '#e4f2e6', fg: '#1f5e27' },
+  { bg: '#ffe9a8', fg: '#5c4600' },
   { bg: '#e9edf7', fg: '#2f4a86' },
   { bg: '#fdeede', fg: '#8a5a1f' },
   { bg: '#eef1f6', fg: '#3f4a5c' },

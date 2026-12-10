@@ -112,12 +112,11 @@ export default function DetailModal({ student, onClose }: Props) {
         aria-modal="true"
         aria-labelledby="detail-student-name"
         tabIndex={-1}
-        className="animate-panel relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-float"
+        className="animate-panel relative my-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white shadow-float"
       >
-        <div className="h-1 w-full bg-gradient-to-r from-brand-container via-brand to-brand-strong" />
 
         {/* Header metadata */}
-        <div className="flex flex-col justify-between gap-3 border-b border-[#E5E2DC] bg-[#FAF6F0] px-5 pb-4 pt-5 sm:flex-row sm:items-center sm:px-8">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#E5E2DC] bg-white px-5 pb-4 pt-5 sm:flex-row sm:items-center sm:px-8">
           <span className="label-micro text-[11px] font-bold uppercase tracking-wider text-primary">
             Absen {padAbsen(student.absen)} • 11 RPL SMKN 6 Jakarta
           </span>
@@ -162,11 +161,11 @@ export default function DetailModal({ student, onClose }: Props) {
               className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1 font-mono-tabular text-[11px] ${
                 complete
                   ? 'border-[#cbddfb] bg-[#eef4fe] text-primary'
-                  : 'border-[#e2dacf] bg-[#FAF6F0] text-secondary'
+                  : 'border-[#e2dacf] bg-white text-secondary'
               }`}
             >
               <span
-                className={`h-2 w-2 rounded-full ${complete ? 'bg-emerald-600' : 'bg-secondary'}`}
+                className={`h-2 w-2 rounded-full ${complete ? 'bg-[#e8a900]' : 'bg-secondary'}`}
               />
               {complete ? '4 Fase Terverifikasi' : `${total}/4 Fase Terisi`}
             </span>
@@ -175,7 +174,7 @@ export default function DetailModal({ student, onClose }: Props) {
           {/* Pratinjau game */}
           <div className="flex flex-col gap-3">
             <div className="overflow-hidden rounded-xl border border-[#E5E2DC] bg-white shadow-card">
-              <div className="flex h-8 items-center justify-between border-b border-[#E5E2DC] bg-[#FAF6F0] px-3.5">
+              <div className="flex h-8 items-center justify-between border-b border-[#E5E2DC] bg-white px-3.5">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#E5E2DC]" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#E5E2DC]" />
@@ -188,7 +187,7 @@ export default function DetailModal({ student, onClose }: Props) {
               <ArtworkFrame student={student} className="aspect-video w-full" />
             </div>
 
-            <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#E5E2DC] bg-[#FAF6F0] p-4 md:flex-row md:items-center">
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#E5E2DC] bg-white p-4 md:flex-row md:items-center">
               <div className="flex min-w-0 flex-col gap-1">
                 <span className="label-micro text-[10px] uppercase tracking-wider text-text-taupe">
                   Tautan Produksi Aktif
@@ -401,8 +400,8 @@ function PhaseCard({
     <div
       className={`rounded-xl border ${
         isQuote
-          ? 'border-[#e2dacf] bg-[#FAF6F0]'
-          : 'border-[#E5E2DC] bg-[#FFFDF9] shadow-soft transition-all hover:border-accent-border hover:shadow-card'
+          ? 'border-[#e2dacf] bg-white'
+          : 'border-[#E5E2DC] bg-white shadow-soft transition-all hover:border-accent-border hover:shadow-card'
       }`}
     >
       <div className="flex flex-col justify-between gap-4 p-5 md:flex-row md:items-start">
@@ -430,7 +429,7 @@ function PhaseCard({
                 className={`rounded-lg px-1.5 py-0.5 font-mono-tabular text-[10px] ${
                   isQuote
                     ? 'bg-secondary/10 text-secondary'
-                    : 'bg-emerald-50 text-emerald-800'
+                    : 'bg-[#fff0bf] text-[#6b5200]'
                 }`}
               >
                 {tag}
@@ -452,7 +451,7 @@ function PhaseCard({
               <div className="mt-1 flex flex-wrap items-center gap-2 border-t border-[#f0eae1] pt-2">
                 <span className="font-mono-tabular text-xs text-text-taupe">Materi:</span>
                 <span
-                  className="rounded-lg border border-[#E5E2DC] bg-[#FAF6F0] px-2 py-0.5 font-arabic text-base text-primary"
+                  className="rounded-lg border border-[#E5E2DC] bg-white px-2 py-0.5 font-arabic text-base text-primary"
                   dir="rtl"
                   lang="ar"
                 >

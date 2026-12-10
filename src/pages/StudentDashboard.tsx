@@ -152,7 +152,7 @@ export default function StudentDashboard() {
           eyebrow={
             <>
               <span>Portal Siswa • 11 RPL</span>
-              <span className="text-white/70">2024/2025</span>
+              <span className="text-white/85">2024/2025</span>
             </>
           }
           title="Dashboard Portofolio Siswa"
@@ -178,6 +178,38 @@ export default function StudentDashboard() {
                 <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
               </button>
             </>
+          }
+          stats={
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:gap-x-14">
+              <div>
+                <div className="font-serif-editorial text-3xl font-normal text-white">
+                  {filled}/4
+                </div>
+                <div className="mt-1 text-[12.5px] font-medium tracking-wide text-white">
+                  Fase Terisi
+                </div>
+              </div>
+              <div className="hidden h-8 w-px bg-white/30 sm:block" />
+              <div>
+                <div
+                  className={`font-serif-editorial text-3xl font-normal ${
+                    filled === 4 ? 'text-white' : 'text-[#ffcf3d]'
+                  }`}
+                >
+                  {filled === 4 ? 'Lengkap' : 'Proses'}
+                </div>
+                <div className="mt-1 text-[12.5px] font-medium tracking-wide text-white">
+                  Status Berkas
+                </div>
+              </div>
+              <div className="hidden h-8 w-px bg-white/30 sm:block" />
+              <div>
+                <div className="font-serif-editorial text-3xl font-normal text-white">XI RPL</div>
+                <div className="mt-1 text-[12.5px] font-medium tracking-wide text-white">
+                  Kelas • Nomor {padAbsen(user.absen)}
+                </div>
+              </div>
+            </div>
           }
         />
 

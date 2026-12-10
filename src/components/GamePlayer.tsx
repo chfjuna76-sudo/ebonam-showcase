@@ -57,10 +57,10 @@ export default function GamePlayer({ student, onClose, onLeave }: Props) {
         aria-modal="true"
         aria-label={`Game ${student.full_name}`}
         tabIndex={-1}
-        className="animate-panel m-auto flex h-full w-full max-w-6xl flex-col overflow-hidden bg-[#FFFDF9] sm:h-[92vh] sm:rounded-2xl sm:border sm:border-[#E5E2DC] sm:shadow-float"
+        className="animate-panel m-auto flex h-full w-full max-w-6xl flex-col overflow-hidden bg-white sm:h-[92vh] sm:rounded-2xl sm:border sm:border-[#E5E2DC] sm:shadow-float"
       >
         {/* Bilah atas ala jendela arsip */}
-        <div className="flex flex-col gap-3 border-b border-[#E5E2DC] bg-[#FAF6F0] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex flex-col gap-3 border-b border-[#E5E2DC] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <InitialAvatar
               name={student.full_name}
@@ -118,7 +118,7 @@ export default function GamePlayer({ student, onClose, onLeave }: Props) {
         {kind === 'frame' ? (
           <div className="relative flex-1 bg-[#F1ECE2]">
             {!loaded && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#FAF6F0]">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-white">
                 <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#d3dcea] border-t-brand" />
                 <span className="label-micro text-[11px] uppercase tracking-wider text-text-taupe">
                   Memuat game dari {host}...
@@ -136,7 +136,7 @@ export default function GamePlayer({ student, onClose, onLeave }: Props) {
             />
           </div>
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto bg-[#FAF6F0] p-6 sm:p-10">
+          <div className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto bg-white p-6 sm:p-10">
             <div className="w-full max-w-xl overflow-hidden rounded-xl border border-[#E5E2DC] bg-white shadow-card">
               <ArtworkFrame student={student} className="aspect-video w-full" />
             </div>

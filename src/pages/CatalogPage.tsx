@@ -81,17 +81,17 @@ export default function CatalogPage() {
         eyebrow={<span>Portofolio Kelas 11 • SMKN 6 Jakarta</span>}
         title="Katalog 36 Game Edukasi Bahasa Arab"
         description="Kumpulan 36 karya game edukasi bahasa Arab dari siswa kelas 11 RPL SMKN 6 Jakarta."
+        showMascot
+        stats={
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:gap-x-14">
+            <Stat value="36" label="Siswa Pengembang" />
+            <Divider />
+            <Stat value={String(totalGames)} label="Game Pembelajaran" accent />
+            <Divider />
+            <Stat value="4 Fase" label="Fase Dokumentasi" />
+          </div>
+        }
       />
-
-      <section className="mx-auto max-w-[1360px] px-6 pb-14 pt-8 lg:px-12">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-border-archive pt-6 sm:gap-x-12">
-          <Stat value="36" label="Siswa Pengembang" />
-          <Divider />
-          <Stat value={String(totalGames)} label="Game Pembelajaran" accent />
-          <Divider />
-          <Stat value="4 Fase" label="Fase Dokumentasi" />
-        </div>
-      </section>
 
       {/* Search & filter */}
       <section className="z-30 border-y border-border-archive bg-surface/95 py-4 backdrop-blur-md md:sticky md:top-[var(--app-header-h)] md:transition-[top] md:duration-300 md:ease-out md:motion-reduce:transition-none">
@@ -242,17 +242,17 @@ function Stat({ value, label, accent }: { value: string; label: string; accent?:
   return (
     <div>
       <div
-        className={`font-serif-editorial text-3xl font-light ${
-          accent ? 'text-secondary' : 'text-primary'
+        className={`font-serif-editorial text-3xl font-normal ${
+          accent ? 'text-[#ffcf3d]' : 'text-white'
         }`}
       >
         {value}
       </div>
-      <div className="mt-0.5 text-xs font-medium tracking-wide text-charcoal-light">{label}</div>
+      <div className="mt-1 text-[12.5px] font-medium tracking-wide text-white">{label}</div>
     </div>
   );
 }
 
 function Divider() {
-  return <div className="hidden h-8 w-px bg-border-archive sm:block" />;
+  return <div className="hidden h-8 w-px bg-white/30 sm:block" />;
 }

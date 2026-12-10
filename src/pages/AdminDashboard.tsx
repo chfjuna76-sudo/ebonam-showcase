@@ -159,6 +159,26 @@ export default function AdminDashboard() {
               </button>
             </>
           }
+          stats={
+            <section className="grid grid-cols-2 divide-y divide-white/15 md:grid-cols-4 md:divide-x md:divide-y-0">
+              <Metric label="Terdaftar Aktif" value={String(stats.total)} unit="Siswa" overlay />
+              <Metric
+                label="Fase Lengkap"
+                value={String(stats.complete)}
+                unit="Fase 1–4 Terisi"
+                accent="primary"
+                overlay
+              />
+              <Metric
+                label="Perlu Bimbingan"
+                value={String(stats.incomplete)}
+                unit="Belum Lengkap"
+                accent="secondary"
+                overlay
+              />
+              <Metric label="Game Live" value={String(stats.live)} unit="Katalog Online" overlay />
+            </section>
+          }
         />
 
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 lg:px-14">
@@ -176,14 +196,6 @@ export default function AdminDashboard() {
               <span>{notice}</span>
             </div>
           )}
-
-          {/* Metrics */}
-          <section className="grid grid-cols-2 divide-y divide-surface-container border border-surface-container bg-surface-container-lowest md:grid-cols-4 md:divide-x md:divide-y-0">
-            <Metric label="Terdaftar Aktif" value={String(stats.total)} unit="Siswa" />
-            <Metric label="Fase Lengkap" value={String(stats.complete)} unit="Fase 1–4 Terisi" accent="primary" />
-            <Metric label="Perlu Bimbingan" value={String(stats.incomplete)} unit="Belum Lengkap" accent="secondary" />
-            <Metric label="Game Live" value={String(stats.live)} unit="Katalog Online" />
-          </section>
 
           {/* Controls */}
           <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -455,26 +467,41 @@ function Metric({
   value,
   unit,
   accent,
+  overlay,
 }: {
   label: string;
   value: string;
   unit: string;
   accent?: 'primary' | 'secondary';
+  /** Tampil di atas foto banner (teks putih). */
+  overlay?: boolean;
 }) {
   return (
-    <div className="flex flex-col justify-between p-5">
-      <span className="label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant">
+    <div className={`flex flex-col justify-between ${overlay ? 'px-4 py-4 md:px-5' : 'p-5'}`}>
+      <span
+        className={`label-micro text-[10.5px] uppercase tracking-wider ${
+          overlay ? 'text-white/85' : 'text-on-surface-variant'
+        }`}
+      >
         {label}
       </span>
       <div className="mt-3 flex items-baseline gap-2">
         <span
           className={`font-serif-editorial text-3xl ${
-            accent === 'secondary' ? 'text-secondary' : 'text-primary'
+            overlay
+              ? accent === 'secondary'
+                ? 'text-[#ffc72c]'
+                : 'text-white'
+              : accent === 'secondary'
+                ? 'text-secondary'
+                : 'text-primary'
           }`}
         >
           {value}
         </span>
-        <span className="text-[11px] text-on-surface-variant">{unit}</span>
+        <span className={`text-[11px] ${overlay ? 'text-white/85' : 'text-on-surface-variant'}`}>
+          {unit}
+        </span>
       </div>
     </div>
   );
@@ -542,9 +569,9 @@ function EditStudentModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="animate-panel my-auto w-full max-w-3xl overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-xl"
+        className="animate-panel my-auto w-full max-w-3xl overflow-hidden rounded-xl border border-[#E5E2DC] bg-white shadow-xl"
       >
-        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-white px-6 py-4">
           <div>
             <span className="label-micro text-[10.5px] uppercase tracking-wider text-primary">
               Mode Pemeriksa • Edit Darurat
@@ -627,7 +654,7 @@ function EditStudentModal({
           </Field>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-white px-6 py-4">
           <button
             type="button"
             onClick={onClose}
@@ -728,9 +755,9 @@ function AccountModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-modal-title"
-        className="animate-panel my-auto w-full max-w-lg overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-xl"
+        className="animate-panel my-auto w-full max-w-lg overflow-hidden rounded-xl border border-[#E5E2DC] bg-white shadow-xl"
       >
-        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-white px-6 py-4">
           <div>
             <span className="label-micro text-[10.5px] uppercase tracking-wider text-primary">
               {target ? 'Ubah Akun Siswa' : 'Tambah Akun Siswa'}
@@ -808,7 +835,7 @@ function AccountModal({
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-white px-6 py-4">
           <button
             type="button"
             onClick={onClose}
@@ -883,9 +910,9 @@ function DeleteStudentModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-modal-title"
-        className="animate-panel w-full max-w-md overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-xl"
+        className="animate-panel w-full max-w-md overflow-hidden rounded-xl border border-[#E5E2DC] bg-white shadow-xl"
       >
-        <div className="border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+        <div className="border-b border-[#E5E2DC] bg-white px-6 py-4">
           <span className="label-micro text-[10.5px] uppercase tracking-wider text-error">
             Hapus Akun Siswa
           </span>
@@ -918,7 +945,7 @@ function DeleteStudentModal({
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-white px-6 py-4">
           <button
             type="button"
             onClick={onClose}

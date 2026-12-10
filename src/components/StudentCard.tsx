@@ -35,7 +35,7 @@ export default function StudentCard({ student, onOpen }: Props) {
             <span
               className={`rounded-md px-2 py-0.5 label-micro text-[10px] uppercase tracking-wide ${
                 complete
-                  ? 'bg-accent-soft text-accent'
+                  ? 'bg-[#ffc72c] text-primary'
                   : 'bg-gold-soft text-gold'
               }`}
             >
