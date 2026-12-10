@@ -22,6 +22,8 @@ interface AuthContextValue {
   credentials: ActorCredentials | null;
   loading: boolean;
   isAdmin: boolean;
+  isGuru: boolean;
+  isStaff: boolean;
   signIn: (username: string, password: string, remember: boolean) => Promise<Account>;
   signOut: () => void;
   refresh: () => Promise<void>;
@@ -117,6 +119,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       credentials: session?.credentials ?? null,
       loading,
       isAdmin: session?.account.role === 'admin',
+      isGuru: session?.account.role === 'guru',
+      isStaff:
+        session?.account.role === 'admin' || session?.account.role === 'guru',
       signIn,
       signOut,
       refresh,

@@ -8,6 +8,14 @@
     /* Selalu sisakan ruang scrollbar supaya header tidak bergeser
        saat pindah halaman panjang ↔ pendek. */
     scrollbar-gutter: stable;
+    /* Tinggi header yang sedang terlihat. Dipakai elemen sticky (mis. bar
+       pencarian katalog) agar tidak tertimpa header saat header muncul lagi. */
+    --app-header-h: 81px;
+  }
+
+  /* Saat header auto-hide (scroll ke bawah), ruang di atas ikut menyusut. */
+  html.header-hidden {
+    --app-header-h: 0px;
   }
 
   body {

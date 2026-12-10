@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS public.accounts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   username TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('student', 'admin')) DEFAULT 'student',
+  role TEXT NOT NULL CHECK (role IN ('student', 'admin', 'guru')) DEFAULT 'student',
   absen INTEGER UNIQUE,
   full_name TEXT NOT NULL,
   bio TEXT NOT NULL DEFAULT '',
@@ -151,9 +151,9 @@ BEGIN
     SELECT 1 FROM public.accounts
     WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
       AND password_hash = crypt(p_admin_password, password_hash)
-      AND role = 'admin'
+      AND role IN ('admin', 'guru')
   ) THEN
-    RAISE EXCEPTION 'Akses ditolak: akun bukan admin.';
+    RAISE EXCEPTION 'Akses ditolak: akun bukan admin/guru.';
   END IF;
 
   RETURN QUERY SELECT * FROM public.student_showcase;
@@ -192,11 +192,201 @@ BEGIN
 END;
 $$;
 
+-- 8b. RPC 4b: Admin menambah siswa baru ---------------------------------------
+CREATE OR REPLACE FUNCTION public.admin_create_student(
+  p_admin_username TEXT,
+  p_admin_password TEXT,
+  p_username TEXT,
+  p_password TEXT,
+  p_absen INTEGER,
+  p_full_name TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_username TEXT := LOWER(TRIM(p_username));
+  v_name TEXT := TRIM(p_full_name);
+  v_created public.accounts%ROWTYPE;
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.accounts
+    WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
+      AND password_hash = crypt(p_admin_password, password_hash)
+      AND role = 'admin'
+  ) THEN
+    RAISE EXCEPTION 'Akses ditolak: akun bukan admin.';
+  END IF;
+
+  IF v_username !~ '^[a-z0-9][a-z0-9._-]{1,29}$' THEN
+    RAISE EXCEPTION 'Username 2–30 karakter, hanya huruf kecil, angka, titik, garis bawah, atau tanda hubung.';
+  END IF;
+
+  IF p_password IS NULL OR char_length(p_password) < 6 THEN
+    RAISE EXCEPTION 'Kata sandi minimal 6 karakter.';
+  END IF;
+
+  IF v_name = '' THEN
+    RAISE EXCEPTION 'Nama lengkap wajib diisi.';
+  END IF;
+
+  IF p_absen IS NULL OR p_absen < 1 THEN
+    RAISE EXCEPTION 'Nomor absen wajib diisi (minimal 1).';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.accounts WHERE LOWER(username) = v_username) THEN
+    RAISE EXCEPTION 'Username "%" sudah dipakai.', v_username;
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.accounts WHERE absen = p_absen) THEN
+    RAISE EXCEPTION 'Nomor absen % sudah dipakai.', p_absen;
+  END IF;
+
+  INSERT INTO public.accounts (username, password_hash, role, absen, full_name)
+  VALUES (v_username, crypt(p_password, gen_salt('bf')), 'student', p_absen, v_name)
+  RETURNING * INTO v_created;
+
+  RETURN to_jsonb(v_created) - 'password_hash';
+END;
+$$;
+
+-- 8c. RPC 4c: Admin mengubah identitas & kata sandi siswa ---------------------
+-- p_new_password boleh NULL/kosong → kata sandi lama dipertahankan.
+CREATE OR REPLACE FUNCTION public.admin_update_student_account(
+  p_admin_username TEXT,
+  p_admin_password TEXT,
+  p_target_username TEXT,
+  p_new_username TEXT,
+  p_new_absen INTEGER,
+  p_new_full_name TEXT,
+  p_new_password TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_target public.accounts%ROWTYPE;
+  v_username TEXT := LOWER(TRIM(p_new_username));
+  v_name TEXT := TRIM(p_new_full_name);
+  v_updated public.accounts%ROWTYPE;
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.accounts
+    WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
+      AND password_hash = crypt(p_admin_password, password_hash)
+      AND role = 'admin'
+  ) THEN
+    RAISE EXCEPTION 'Akses ditolak: akun bukan admin.';
+  END IF;
+
+  SELECT * INTO v_target
+  FROM public.accounts
+  WHERE LOWER(username) = LOWER(TRIM(p_target_username))
+    AND role = 'student';
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Data siswa target tidak ditemukan.';
+  END IF;
+
+  IF v_username !~ '^[a-z0-9][a-z0-9._-]{1,29}$' THEN
+    RAISE EXCEPTION 'Username 2–30 karakter, hanya huruf kecil, angka, titik, garis bawah, atau tanda hubung.';
+  END IF;
+
+  IF v_name = '' THEN
+    RAISE EXCEPTION 'Nama lengkap wajib diisi.';
+  END IF;
+
+  IF p_new_absen IS NULL OR p_new_absen < 1 THEN
+    RAISE EXCEPTION 'Nomor absen wajib diisi (minimal 1).';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.accounts
+    WHERE LOWER(username) = v_username AND id <> v_target.id
+  ) THEN
+    RAISE EXCEPTION 'Username "%" sudah dipakai.', v_username;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM public.accounts
+    WHERE absen = p_new_absen AND id <> v_target.id
+  ) THEN
+    RAISE EXCEPTION 'Nomor absen % sudah dipakai.', p_new_absen;
+  END IF;
+
+  IF p_new_password IS NOT NULL AND char_length(TRIM(p_new_password)) > 0
+     AND char_length(p_new_password) < 6 THEN
+    RAISE EXCEPTION 'Kata sandi baru minimal 6 karakter.';
+  END IF;
+
+  UPDATE public.accounts
+  SET username = v_username,
+      absen = p_new_absen,
+      full_name = v_name,
+      password_hash = CASE
+        WHEN p_new_password IS NULL OR char_length(TRIM(p_new_password)) = 0
+          THEN password_hash
+        ELSE crypt(p_new_password, gen_salt('bf'))
+      END,
+      updated_at = NOW()
+  WHERE id = v_target.id
+  RETURNING * INTO v_updated;
+
+  -- Komentar per fase ikut pindah karena FK memakai ON UPDATE CASCADE.
+  RETURN to_jsonb(v_updated) - 'password_hash';
+END;
+$$;
+
+-- 8d. RPC 4d: Admin menghapus siswa -------------------------------------------
+CREATE OR REPLACE FUNCTION public.admin_delete_student(
+  p_admin_username TEXT,
+  p_admin_password TEXT,
+  p_target_username TEXT
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_target public.accounts%ROWTYPE;
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.accounts
+    WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
+      AND password_hash = crypt(p_admin_password, password_hash)
+      AND role = 'admin'
+  ) THEN
+    RAISE EXCEPTION 'Akses ditolak: akun bukan admin.';
+  END IF;
+
+  SELECT * INTO v_target
+  FROM public.accounts
+  WHERE LOWER(username) = LOWER(TRIM(p_target_username))
+    AND role = 'student';
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Data siswa target tidak ditemukan.';
+  END IF;
+
+  -- Komentar per fase ikut terhapus lewat ON DELETE CASCADE.
+  DELETE FROM public.accounts WHERE id = v_target.id;
+  RETURN TRUE;
+END;
+$$;
+
 -- 9. Izin eksekusi RPC untuk anon ----------------------------------------------
 GRANT EXECUTE ON FUNCTION public.login_account(TEXT, TEXT) TO anon;
 GRANT EXECUTE ON FUNCTION public.upsert_student_data(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT) TO anon;
 GRANT EXECUTE ON FUNCTION public.admin_get_all_students(TEXT, TEXT) TO anon;
 GRANT EXECUTE ON FUNCTION public.admin_reset_student_password(TEXT, TEXT, TEXT, TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.admin_create_student(TEXT, TEXT, TEXT, TEXT, INTEGER, TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.admin_update_student_account(TEXT, TEXT, TEXT, TEXT, INTEGER, TEXT, TEXT) TO anon;
+GRANT EXECUTE ON FUNCTION public.admin_delete_student(TEXT, TEXT, TEXT) TO anon;
 
 -- 10. Komentar pembimbing pada setiap fase --------------------------------------
 CREATE TABLE IF NOT EXISTS public.phase_comments (
@@ -254,10 +444,10 @@ BEGIN
   FROM public.accounts
   WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
     AND password_hash = crypt(p_admin_password, password_hash)
-    AND role = 'admin';
+    AND role IN ('admin', 'guru');
 
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'Akses ditolak: hanya admin/Bu Nana yang dapat berkomentar.';
+    RAISE EXCEPTION 'Akses ditolak: hanya admin/guru yang dapat berkomentar.';
   END IF;
 
   SELECT * INTO v_student
@@ -301,9 +491,9 @@ BEGIN
     SELECT 1 FROM public.accounts
     WHERE LOWER(username) = LOWER(TRIM(p_admin_username))
       AND password_hash = crypt(p_admin_password, password_hash)
-      AND role = 'admin'
+      AND role IN ('admin', 'guru')
   ) THEN
-    RAISE EXCEPTION 'Akses ditolak: akun bukan admin.';
+    RAISE EXCEPTION 'Akses ditolak: akun bukan admin/guru.';
   END IF;
 
   DELETE FROM public.phase_comments WHERE id = p_comment_id;
@@ -406,6 +596,6 @@ ON CONFLICT (username) DO NOTHING;
 INSERT INTO public.accounts
   (username, full_name, role, password_hash, bio)
 VALUES
-  ('bu-nana', 'Bu Nana, S.Pd.', 'admin', crypt('dewanpenguji2025', gen_salt('bf')), 'Guru Bahasa Arab SMKN 6 Jakarta.'),
+  ('bu-nana', 'Bu Nana, S.Pd.', 'guru', crypt('dewanpenguji2025', gen_salt('bf')), 'Guru Bahasa Arab SMKN 6 Jakarta.'),
   ('admin.dev', 'Pengelola Katalog Portofolio', 'admin', crypt('dewanpenguji2025', gen_salt('bf')), 'Pengelola teknis katalog & basis data portofolio.')
 ON CONFLICT (username) DO NOTHING;

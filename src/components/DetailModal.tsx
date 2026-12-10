@@ -28,7 +28,7 @@ export default function DetailModal({ student, onClose }: Props) {
   const material = splitMaterial(student.phase_1_material);
   const total = filledPhases(student);
   const complete = isComplete(student);
-  const { isAdmin, credentials } = useAuth();
+  const { isStaff, credentials } = useAuth();
   const [comments, setComments] = useState<PhaseComment[]>([]);
   const [commentError, setCommentError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -259,7 +259,7 @@ export default function DetailModal({ student, onClose }: Props) {
               status={student.phase_1_material.trim() ? 'Terisi' : 'Kosong'}
               done={Boolean(student.phase_1_material.trim())}
               comments={byPhase[1]}
-              canComment={isAdmin}
+              canComment={isStaff}
               onAddComment={(body) => handleAddComment(1, body)}
               onDeleteComment={handleDeleteComment}
             />
@@ -273,7 +273,7 @@ export default function DetailModal({ student, onClose }: Props) {
               status={student.phase_2_tech.trim() ? 'Terisi' : 'Kosong'}
               done={Boolean(student.phase_2_tech.trim())}
               comments={byPhase[2]}
-              canComment={isAdmin}
+              canComment={isStaff}
               onAddComment={(body) => handleAddComment(2, body)}
               onDeleteComment={handleDeleteComment}
             />
@@ -288,7 +288,7 @@ export default function DetailModal({ student, onClose }: Props) {
               done={Boolean(student.phase_3_feedback.trim())}
               quote
               comments={byPhase[3]}
-              canComment={isAdmin}
+              canComment={isStaff}
               onAddComment={(body) => handleAddComment(3, body)}
               onDeleteComment={handleDeleteComment}
             />
@@ -309,7 +309,7 @@ export default function DetailModal({ student, onClose }: Props) {
                 student.phase_4_game_url.trim() ? () => setPlaying(true) : undefined
               }
               comments={byPhase[4]}
-              canComment={isAdmin}
+              canComment={isStaff}
               onAddComment={(body) => handleAddComment(4, body)}
               onDeleteComment={handleDeleteComment}
             />
@@ -318,7 +318,7 @@ export default function DetailModal({ student, onClose }: Props) {
                 {commentError}
               </div>
             )}
-            {!isAdmin && comments.length > 0 && (
+            {!isStaff && comments.length > 0 && (
               <p className="font-mono-tabular text-[11px] text-text-taupe">
                 Masuk sebagai Bu Nana / admin untuk membalas komentar tiap fase.
               </p>

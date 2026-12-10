@@ -95,23 +95,56 @@ await page.waitForTimeout(200);
 await page.fill('input[type="search"]', '');
 await page.waitForTimeout(300);
 
-// 4. Login admin
+// 4. Login admin (admin.dev — pengelola penuh)
 await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: /ADMIN: bu-nana/i }).click();
+await page.fill('#username', 'admin.dev');
+await page.fill('#password', 'dewanpenguji2025');
 await page.getByRole('button', { name: /Masuk ke Dashboard/i }).click();
 await page.waitForURL('**/admin');
 await page.waitForSelector('table');
+await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 36);
 check((await page.locator('tbody tr').count()) === 36, 'admin melihat 36 baris siswa');
+check(
+  (await page.getByRole('button', { name: /Tambah Siswa/i }).count()) === 1,
+  'admin melihat tombol Tambah Siswa',
+);
 await page.screenshot({ path: `${OUT}/03-admin.png`, fullPage: false });
 
-// 5. Admin reset password modal
-await page.locator('tbody tr').first().getByRole('button', { name: 'Reset' }).click();
+// 5. Admin membuka modal akun (ubah username & kata sandi)
+await page.locator('tbody tr').first().getByRole('button', { name: 'Akun' }).click();
+const accountDialog = page.locator('[role="dialog"]');
+await accountDialog.waitFor();
 check(
-  (await page.locator('[role="dialog"]').innerText()).toLowerCase().includes('reset kredensial'),
-  'modal reset kata sandi tampil',
+  (await accountDialog.innerText()).toLowerCase().includes('ubah akun siswa') &&
+    (await accountDialog.locator('input').count()) >= 4,
+  'modal akun (username, absen, nama, kata sandi) tampil',
 );
 await page.getByRole('button', { name: 'Batal' }).click();
 await page.waitForTimeout(150);
+
+// 5a. Admin menambah lalu menghapus siswa percobaan
+await page.getByRole('button', { name: /Tambah Siswa/i }).click();
+await accountDialog.waitFor();
+await accountDialog.locator('input').nth(0).fill('99-tes');
+await accountDialog.locator('input').nth(2).fill('Siswa Uji Coba');
+await accountDialog.locator('input').nth(3).fill('rahasia123');
+await accountDialog.getByRole('button', { name: /Tambah Siswa/i }).click();
+await page.waitForSelector('text=Siswa 99-tes berhasil ditambahkan.');
+await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 37);
+check((await page.locator('tbody tr').count()) === 37, 'siswa baru berhasil ditambahkan');
+
+await page.fill('input[placeholder^="Cari nama siswa"]', 'Siswa Uji Coba');
+await page.waitForTimeout(300);
+check((await page.locator('tbody tr').count()) === 1, 'pencarian menemukan siswa percobaan');
+await page.locator('tbody tr').first().getByRole('button', { name: 'Hapus' }).click();
+const deleteDialog = page.locator('[role="dialog"]');
+await deleteDialog.waitFor();
+await deleteDialog.locator('input').last().fill('99-tes');
+await deleteDialog.getByRole('button', { name: /Hapus Permanen/i }).click();
+await page.waitForTimeout(600);
+await page.fill('input[placeholder^="Cari nama siswa"]', '');
+await page.waitForFunction(() => document.querySelectorAll('tbody tr').length === 36);
+check((await page.locator('tbody tr').count()) === 36, 'siswa percobaan berhasil dihapus');
 
 // 5b. Admin berkomentar pada Fase 1
 await page.locator('tbody tr').first().getByRole('button', { name: 'Detail' }).click();
@@ -128,7 +161,8 @@ await page.getByRole('button', { name: 'Keluar' }).click();
 
 // 6. Login siswa + simpan
 await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: /SISWA: 01-ananda/i }).click();
+await page.fill('#username', '01-ananda');
+await page.fill('#password', 'siswa11rpl');
 await page.getByRole('button', { name: /Masuk ke Dashboard/i }).click();
 await page.waitForURL('**/dashboard');
 await page.waitForSelector('#bio');

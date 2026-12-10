@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import InitialAvatar from './InitialAvatar';
-import { accountNav } from '../lib/nav';
+import { ROLE_LABEL, accountNav } from '../lib/nav';
 
 /**
  * Chip profil di kanan header: avatar + nama + peran, klik mengarah ke halaman
@@ -9,10 +9,10 @@ import { accountNav } from '../lib/nav';
  * supaya navigasi akun sama di semua halaman.
  */
 export default function AccountChip() {
-  const { user, isAdmin, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   if (!user) return null;
   const account = accountNav(user);
-  const role = isAdmin ? 'Admin / Pembimbing' : 'Siswa 11 RPL';
+  const role = ROLE_LABEL[user.role] ?? 'Pengguna';
 
   return (
     <div className="flex shrink-0 items-center gap-2">

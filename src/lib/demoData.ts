@@ -76,7 +76,7 @@ export const demoAdmins: Account[] = [
   {
     id: 'demo-admin-1',
     username: 'bu-nana',
-    role: 'admin',
+    role: 'guru',
     absen: null,
     full_name: 'Bu Nana, S.Pd.',
     bio: 'Guru Bahasa Arab SMKN 6 Jakarta.',

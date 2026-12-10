@@ -25,6 +25,14 @@ interface Props {
 export default function AppHeader({ nav, children, mobileNav = false }: Props) {
   const [hidden, setHidden] = useState(false);
 
+  // Beri tahu elemen sticky lain (bar pencarian katalog) seberapa besar ruang
+  // header yang sedang terlihat, supaya tidak saling menimpa.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('header-hidden', hidden);
+    return () => root.classList.remove('header-hidden');
+  }, [hidden]);
+
   useEffect(() => {
     let lastY = window.scrollY;
     let frame = 0;

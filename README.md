@@ -24,15 +24,16 @@ npm run dev
 Buka `http://localhost:5173`.
 
 > Tanpa konfigurasi Supabase, aplikasi otomatis berjalan dalam **Mode Demo**:
-> 36 siswa + 2 admin disimpan di `localStorage`, lengkap dengan upload gambar
+> 36 siswa + guru + admin disimpan di `localStorage`, lengkap dengan upload gambar
 > (dikompresi ke WebP sebagai data URL). Cocok untuk presentasi UI.
 
 ### Akun demo
 
-| Peran | Username | Kata sandi |
-| --- | --- | --- |
-| Siswa | `01-ananda` | `siswa11rpl` |
-| Admin | `bu-nana` | `dewanpenguji2025` |
+| Peran | Username | Kata sandi | Hak |
+| --- | --- | --- | --- |
+| Siswa | `01-ananda` | `siswa11rpl` | Isi portofolio sendiri |
+| Guru | `bu-nana` | `dewanpenguji2025` | Pantau 36 siswa + komentar tiap fase |
+| Admin | `admin.dev` | `dewanpenguji2025` | Semua hak guru + kelola akun siswa |
 
 Semua username siswa mengikuti pola `NN-namadepan` sesuai nomor absen, mis.
 `14-jundi` (Muhamad Jundi Al Hafidz) atau `36-zariel`.
@@ -49,9 +50,14 @@ Semua username siswa mengikuti pola `NN-namadepan` sesuai nomor absen, mis.
 
 1. Buat project di [supabase.com](https://supabase.com).
 2. Buka **SQL Editor**, jalankan seluruh isi [`supabase/schema.sql`](./supabase/schema.sql).
-   File ini membuat tabel `accounts`, view `student_showcase`, 6 RPC (4 inti +
-   2 komentar per fase), bucket `project-assets`, policy storage, serta seed 36
-   siswa + 2 admin.
+   File ini membuat tabel `accounts`, view `student_showcase`, 9 RPC (login,
+   simpan portofolio, daftar siswa, 2 komentar per fase, dan 3 pengelolaan
+   akun), bucket `project-assets`, policy storage, serta seed 36 siswa + guru +
+   admin.
+
+   > Sudah punya project lama? Jalankan juga
+   > [`supabase/migration-guru-role.sql`](./supabase/migration-guru-role.sql)
+   > agar peran `guru` aktif dan Bu Nana dipisahkan dari admin.
 3. Salin `.env.example` menjadi `.env.local`:
 
    ```bash
@@ -82,7 +88,7 @@ src/
   lib/          api.ts (Supabase/demo), imageUpload.ts (kompresi WebP), format.ts
   pages/        CatalogPage, LoginPage, StudentDashboard, AdminDashboard, AboutPage
 supabase/
-  schema.sql    Skema lengkap + seed 36 siswa & 2 admin
+  schema.sql    Skema lengkap + seed 36 siswa, guru & admin
   roster.csv    Daftar absen, username, nama, teknologi, tautan game
 public/assets/  Logo Portofolio, logo SMKN 6, foto gedung — lihat README di folder ini
 ```
@@ -128,21 +134,26 @@ kosong), form Fase 1–4, tautan game (otomatis `https://`), unggah screenshot
 dengan kompresi WebP di browser (maks 2 MB), serta **melihat catatan Bu Nana**
 di bawah tiap fase.
 
-**Admin** — monitoring 36 siswa + indikator kelengkapan, pencarian & filter,
-ekspor CSV, edit darurat data siswa, reset kata sandi, dan **komentar per fase**.
+**Guru** — monitoring 36 siswa + indikator kelengkapan, pencarian & filter,
+ekspor CSV, melihat detail portofolio, dan **komentar per fase**.
+
+**Admin** — semua hak guru, ditambah **kelola akun siswa**: tambah siswa baru,
+ubah username / nomor absen / nama, ganti atau reset kata sandi, dan hapus akun
+beserta komentarnya. Tombol kelola hanya muncul untuk peran admin.
 
 ## Komentar Pembimbing per Fase
 
-Bu Nana/admin dapat memberi catatan pada **masing-masing dari 4 fase** setiap
-siswa.
+Guru (Bu Nana) maupun admin dapat memberi catatan pada **masing-masing dari 4
+fase** setiap siswa.
 
 - **Menulis** — buka detail siswa dari katalog publik atau tabel monitoring,
   lalu isi kolom komentar di bawah fase yang dituju. Komentar tersimpan sebagai
-  nama admin yang sedang masuk (mis. *Bu Nana, S.Pd.*), maksimal 1000 karakter.
+  nama guru/admin yang sedang masuk (mis. *Bu Nana, S.Pd.*), maksimal 1000
+  karakter.
 - **Membaca** — siswa melihat komentar tersebut langsung di bawah form fase
   yang sama pada dashboard-nya; pengunjung publik juga dapat membacanya di
   modal detail.
-- **Menghapus** — admin dapat menghapus komentarnya lewat ikon tempat sampah.
+- **Menghapus** — guru/admin dapat menghapus komentarnya lewat ikon tempat sampah.
 - **Rekap** — tabel monitoring menampilkan jumlah komentar per siswa.
 
 Secara teknis: tabel `phase_comments` (RLS aktif, akses langsung dicabut),

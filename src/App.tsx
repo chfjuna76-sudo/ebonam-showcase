@@ -89,7 +89,7 @@ export default function App() {
           <Route
             path="/admin"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute requireStaff>
                 <AdminDashboard />
               </ProtectedRoute>
             }

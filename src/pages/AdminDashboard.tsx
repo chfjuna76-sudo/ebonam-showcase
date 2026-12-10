@@ -5,10 +5,12 @@ import InitialAvatar from '../components/InitialAvatar';
 import DetailModal from '../components/DetailModal';
 import GamePlayer from '../components/GamePlayer';
 import {
+  createStudent,
+  deleteStudent,
   listCommentCounts,
   listStudents,
-  resetStudentPassword,
   updateStudent,
+  updateStudentAccount,
 } from '../lib/api';
 import {
   completionLabel,
@@ -23,7 +25,7 @@ import type { StudentUpdatePayload } from '../types';
 type StatusFilter = 'all' | 'complete' | 'incomplete';
 
 export default function AdminDashboard() {
-  const { credentials } = useAuth();
+  const { credentials, isAdmin } = useAuth();
   const [students, setStudents] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,8 @@ export default function AdminDashboard() {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [detail, setDetail] = useState<Account | null>(null);
   const [editing, setEditing] = useState<Account | null>(null);
-  const [resetting, setResetting] = useState<Account | null>(null);
+  const [accountTarget, setAccountTarget] = useState<Account | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<Account | null>(null);
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
   const [playing, setPlaying] = useState<Account | null>(null);
 
@@ -105,13 +108,25 @@ export default function AdminDashboard() {
                 <span>11 RPL • SMKN 6 JAKARTA</span>
               </div>
               <h1 className="font-serif-editorial text-3xl tracking-tight text-primary sm:text-4xl">
-                Monitoring &amp; Evaluasi 36 Siswa
+                Monitoring &amp; Evaluasi {stats.total} Siswa
               </h1>
               <p className="text-sm text-on-surface-variant">
-                Pemantauan kesiapan portofolio dan game edukasi bahasa Arab kelas 11 RPL.
+                {isAdmin
+                  ? 'Kelola akun siswa, pantau kesiapan portofolio, dan beri komentar tiap fase.'
+                  : 'Pantau kesiapan portofolio dan beri komentar pada setiap fase siswa.'}
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setAccountTarget('new')}
+                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 label-micro text-[11px] uppercase tracking-wider text-on-primary shadow-soft transition-opacity hover:opacity-95"
+                >
+                  <span className="material-symbols-outlined text-[15px]">person_add</span>
+                  <span>Tambah Siswa</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -183,7 +198,7 @@ export default function AdminDashboard() {
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="no-scrollbar flex max-w-full items-center overflow-x-auto rounded-lg border border-surface-container bg-surface-container-lowest p-0.5">
+              <div className="flex max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-surface-container bg-surface-container-lowest p-0.5">
                 {(
                   [
                     ['all', `Semua (${stats.total})`],
@@ -195,7 +210,7 @@ export default function AdminDashboard() {
                     key={key}
                     type="button"
                     onClick={() => setStatus(key)}
-                    className={`whitespace-nowrap px-3 py-2 label-micro text-[10.5px] uppercase tracking-wider transition-colors ${
+                    className={`whitespace-nowrap rounded-md px-3 py-2 label-micro text-[10.5px] uppercase tracking-wider transition-colors ${
                       status === key
                         ? 'bg-primary text-on-primary'
                         : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
@@ -211,7 +226,7 @@ export default function AdminDashboard() {
           {/* Table */}
           <section className="overflow-hidden border border-surface-container bg-surface-container-lowest">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] border-collapse text-left">
+              <table className="w-full min-w-[560px] border-collapse text-left lg:min-w-[860px]">
                 <thead>
                   <tr className="border-b border-surface-container bg-surface-container-low">
                     {['No.', 'Nama Siswa', 'Materi Bahasa Arab (Fase 1)', 'Teknologi', 'Status Portofolio', 'Tindakan'].map(
@@ -220,7 +235,11 @@ export default function AdminDashboard() {
                           key={head}
                           className={`px-4 py-3 label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant ${
                             head === 'No.' ? 'w-16' : ''
-                          } ${head === 'Tindakan' ? 'text-right' : ''}`}
+                          } ${head === 'Tindakan' ? 'text-right' : ''} ${
+                            head === 'Materi Bahasa Arab (Fase 1)' || head === 'Teknologi'
+                              ? 'hidden lg:table-cell'
+                              : ''
+                          }`}
                         >
                           {head}
                         </th>
@@ -274,7 +293,7 @@ export default function AdminDashboard() {
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td className="hidden px-4 py-3.5 lg:table-cell">
                             <div className="line-clamp-1 text-[13px] text-on-surface">
                               {material.title || '—'}
                             </div>
@@ -282,7 +301,7 @@ export default function AdminDashboard() {
                               {filledPhases(student)}/4 fase terisi
                             </div>
                           </td>
-                          <td className="px-4 py-3.5">
+                          <td className="hidden px-4 py-3.5 lg:table-cell">
                             <span className="inline-flex items-center bg-surface-container px-2 py-0.5 label-micro text-[10px] uppercase text-primary">
                               {student.phase_2_tech || '—'}
                             </span>
@@ -320,25 +339,36 @@ export default function AdminDashboard() {
                               >
                                 Detail
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditing(student)}
-                                className="rounded px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setResetting(student)}
-                                className="rounded px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-secondary transition-colors hover:bg-surface-container"
-                              >
-                                Reset
-                              </button>
+                              {isAdmin && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditing(student)}
+                                    className="rounded px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setAccountTarget(student)}
+                                    className="rounded px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-surface-container"
+                                  >
+                                    Akun
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeleting(student)}
+                                    className="rounded px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-error transition-colors hover:bg-error-container"
+                                  >
+                                    Hapus
+                                  </button>
+                                </>
+                              )}
                               {student.phase_4_game_url && (
                                 <button
                                   type="button"
                                   onClick={() => setPlaying(student)}
-                                  className="flex items-center gap-1 rounded bg-surface-container-high px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary"
+                                  className="hidden items-center gap-1 rounded bg-surface-container-high px-2 py-2 label-micro text-[10.5px] uppercase tracking-wider text-primary transition-colors hover:bg-primary hover:text-on-primary lg:flex"
                                 >
                                   <span>Mainkan</span>
                                   <span className="material-symbols-outlined text-[11px]">
@@ -388,16 +418,32 @@ export default function AdminDashboard() {
         />
       )}
 
-      {resetting && credentials && (
-        <ResetPasswordModal
-          student={resetting}
-          onClose={() => setResetting(null)}
-          onDone={() => {
-            setResetting(null);
-            flash(`Kata sandi ${resetting.full_name} berhasil direset.`);
+      {accountTarget && credentials && (
+        <AccountModal
+          target={accountTarget === 'new' ? null : accountTarget}
+          nextAbsen={nextAbsen(students)}
+          onClose={() => setAccountTarget(null)}
+          onDone={(message) => {
+            setAccountTarget(null);
+            void load();
+            flash(message);
           }}
         />
       )}
+
+      {deleting && credentials && (
+        <DeleteStudentModal
+          student={deleting}
+          onClose={() => setDeleting(null)}
+          onDone={() => {
+            const name = deleting.full_name;
+            setDeleting(null);
+            void load();
+            flash(`Akun ${name} beserta komentarnya berhasil dihapus.`);
+          }}
+        />
+      )}
+
     </>
   );
 }
@@ -601,16 +647,32 @@ function EditStudentModal({
   );
 }
 
-function ResetPasswordModal({
-  student,
+function nextAbsen(students: Account[]): number {
+  const used = new Set(students.map((s) => s.absen).filter((n): n is number => n != null));
+  let n = 1;
+  while (used.has(n)) n += 1;
+  return n;
+}
+
+/**
+ * Modal tambah/ubah akun siswa: username, nomor absen, nama, dan kata sandi.
+ * Hanya admin pengelola yang dapat membuka modal ini.
+ */
+function AccountModal({
+  target,
+  nextAbsen: suggestedAbsen,
   onClose,
   onDone,
 }: {
-  student: Account;
+  target: Account | null;
+  nextAbsen: number;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (message: string) => void;
 }) {
   const { credentials } = useAuth();
+  const [username, setUsername] = useState(target?.username ?? '');
+  const [absen, setAbsen] = useState(String(target?.absen ?? suggestedAbsen));
+  const [fullName, setFullName] = useState(target?.full_name ?? '');
   const [password, setPassword] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -631,10 +693,176 @@ function ResetPasswordModal({
     setSaving(true);
     setError(null);
     try {
-      await resetStudentPassword(credentials, student.username, password);
+      const payload = {
+        username: username.trim().toLowerCase(),
+        absen: Number(absen),
+        full_name: fullName,
+        password,
+      };
+      if (target) {
+        await updateStudentAccount(credentials, target.username, payload);
+        onDone(`Akun ${payload.username} berhasil diperbarui.`);
+      } else {
+        await createStudent(credentials, payload);
+        onDone(`Siswa ${payload.username} berhasil ditambahkan.`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menyimpan akun.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div
+      className="animate-overlay fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#191c1b]/45 p-3 backdrop-blur-[3px] sm:items-center sm:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="presentation"
+    >
+      <form
+        onSubmit={submit}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="account-modal-title"
+        className="animate-panel my-auto w-full max-w-lg overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-xl"
+      >
+        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+          <div>
+            <span className="label-micro text-[10.5px] uppercase tracking-wider text-primary">
+              {target ? 'Ubah Akun Siswa' : 'Tambah Akun Siswa'}
+            </span>
+            <h2 id="account-modal-title" className="font-serif-editorial text-xl text-text-espresso">
+              {target ? target.full_name : 'Siswa Baru'}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E2DC] bg-white text-text-taupe transition-colors hover:text-text-espresso"
+          >
+            <span className="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <div className="space-y-4 p-6">
+          {error && (
+            <div className="rounded-lg border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
+              {error}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Username">
+              <input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                autoComplete="off"
+                placeholder="mis. 37-fatimah"
+                className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              />
+            </Field>
+            <Field label="Nomor Absen">
+              <input
+                type="number"
+                min={1}
+                value={absen}
+                onChange={(e) => setAbsen(e.target.value)}
+                required
+                className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-primary"
+              />
+            </Field>
+          </div>
+
+          <Field label="Nama Lengkap">
+            <input
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+              maxLength={60}
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+
+          <Field label={target ? 'Kata Sandi Baru (kosongkan bila tidak diubah)' : 'Kata Sandi Awal'}>
+            <input
+              type="text"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required={!target}
+              minLength={target ? undefined : 6}
+              autoComplete="new-password"
+              placeholder={target ? 'Biarkan kosong untuk mempertahankan' : 'Minimal 6 karakter'}
+              className="w-full rounded-lg bg-surface-container-low px-3 py-2 font-mono-tabular text-[13px] outline-none focus:ring-1 focus:ring-primary"
+            />
+          </Field>
+
+          <p className="text-[11px] leading-relaxed text-on-surface-variant">
+            Username: 2–30 karakter, huruf kecil, angka, titik, garis bawah, atau tanda
+            hubung. Mengubah username ikut memindahkan komentar fase siswa.
+          </p>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-[#E5E2DC] bg-white px-4 py-2 label-micro text-[11px] uppercase text-text-espresso transition-colors hover:border-text-taupe"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-primary px-5 py-2 label-micro text-[11px] uppercase text-on-primary transition-opacity hover:opacity-95 disabled:opacity-60"
+          >
+            {saving ? 'Menyimpan...' : target ? 'Simpan Akun' : 'Tambah Siswa'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function DeleteStudentModal({
+  student,
+  onClose,
+  onDone,
+}: {
+  student: Account;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { credentials } = useAuth();
+  const [confirm, setConfirm] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  useEffect(() => lockBodyScroll(), []);
+
+  const matches = confirm.trim().toLowerCase() === student.username.toLowerCase();
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!credentials || !matches) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await deleteStudent(credentials, student.username);
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mereset kata sandi.');
+      setError(err instanceof Error ? err.message : 'Gagal menghapus siswa.');
     } finally {
       setSaving(false);
     }
@@ -652,47 +880,42 @@ function ResetPasswordModal({
         onSubmit={submit}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="reset-password-title"
+        aria-labelledby="delete-modal-title"
         className="animate-panel w-full max-w-md overflow-hidden rounded-xl border border-[#E5E2DC] bg-[#FFFDF9] shadow-xl"
       >
         <div className="border-b border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
-          <span className="label-micro text-[10.5px] uppercase tracking-wider text-secondary">
-            Reset Kredensial Siswa
+          <span className="label-micro text-[10.5px] uppercase tracking-wider text-error">
+            Hapus Akun Siswa
           </span>
-          <h2 id="reset-password-title" className="font-serif-editorial text-xl text-text-espresso">
+          <h2 id="delete-modal-title" className="font-serif-editorial text-xl text-text-espresso">
             {student.full_name}
           </h2>
           <p className="mt-1 font-mono-tabular text-[11px] text-text-taupe">
-            Username: {student.username}
+            @{student.username} · absen {padAbsen(student.absen)}
           </p>
         </div>
+
         <div className="space-y-3 p-6">
           {error && (
             <div className="rounded-lg border border-error/20 bg-error-container px-3 py-2 text-[12.5px] text-on-error-container">
               {error}
             </div>
           )}
-          <label
-            htmlFor="newPassword"
-            className="block label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant"
-          >
-            Kata Sandi Baru (min. 6 karakter)
-          </label>
-          <input
-            id="newPassword"
-            type="text"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-            placeholder="Masukkan kata sandi baru..."
-            className="w-full rounded-lg bg-surface-container-low px-3 py-2.5 font-mono-tabular text-sm outline-none focus:ring-1 focus:ring-primary"
-          />
-          <p className="text-[11px] leading-relaxed text-on-surface-variant">
-            Kata sandi disimpan sebagai hash <code>pgcrypto</code> di database. Sampaikan
-            kata sandi baru kepada siswa secara langsung.
+          <p className="text-[12.5px] leading-relaxed text-on-surface-variant">
+            Tindakan ini permanen: profil, seluruh dokumentasi fase, dan komentar
+            pembimbing untuk siswa ini akan terhapus. Ketik{' '}
+            <code className="font-mono-tabular text-error">{student.username}</code> untuk
+            melanjutkan.
           </p>
+          <input
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            aria-label="Ketik username untuk konfirmasi"
+            placeholder={student.username}
+            className="w-full rounded-lg bg-surface-container-low px-3 py-2.5 font-mono-tabular text-sm outline-none focus:ring-1 focus:ring-error"
+          />
         </div>
+
         <div className="flex items-center justify-end gap-2 border-t border-[#E5E2DC] bg-[#FAF6F0] px-6 py-4">
           <button
             type="button"
@@ -703,10 +926,10 @@ function ResetPasswordModal({
           </button>
           <button
             type="submit"
-            disabled={saving}
-            className="rounded-lg bg-secondary px-5 py-2 label-micro text-[11px] uppercase text-white transition-opacity hover:opacity-95 disabled:opacity-60"
+            disabled={saving || !matches}
+            className="rounded-lg bg-error px-5 py-2 label-micro text-[11px] uppercase text-white transition-opacity hover:opacity-95 disabled:opacity-40"
           >
-            {saving ? 'Menyimpan...' : 'Reset Kata Sandi'}
+            {saving ? 'Menghapus...' : 'Hapus Permanen'}
           </button>
         </div>
       </form>

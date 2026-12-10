@@ -163,10 +163,10 @@ export default function StudentDashboard() {
                 Anda.
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-lowest px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-primary shadow-sm transition-colors hover:bg-surface-container-low"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-surface-container-lowest px-4 py-2.5 label-micro text-[11px] uppercase tracking-wider text-primary shadow-sm transition-colors hover:bg-surface-container-low"
               >
                 <span>Lihat Tampilan Publik</span>
                 <span className="material-symbols-outlined text-[15px]">arrow_outward</span>
@@ -175,7 +175,7 @@ export default function StudentDashboard() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving || !dirty}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-on-primary shadow-sm transition-all hover:opacity-95 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-5 py-2.5 label-micro text-[11px] uppercase tracking-wider text-on-primary shadow-sm transition-all hover:opacity-95 disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-[16px]">
                   {saving ? 'sync' : 'check_circle'}

@@ -138,7 +138,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Search & filter */}
-      <section className="sticky top-0 z-30 border-y border-border-archive bg-surface/95 py-4 backdrop-blur-md">
+      <section className="z-30 border-y border-border-archive bg-surface/95 py-4 backdrop-blur-md md:sticky md:top-[var(--app-header-h)] md:transition-[top] md:duration-300 md:ease-out md:motion-reduce:transition-none">
         <div className="mx-auto max-w-[1360px] px-6 lg:px-12">
           <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
             <div className="relative max-w-lg flex-1">
@@ -157,19 +157,26 @@ export default function CatalogPage() {
             </div>
 
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="no-scrollbar -mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1 pb-0.5">
-                <TechButton active={tech === 'all'} onClick={() => setTech('all')}>
-                  Semua
-                </TechButton>
-                {techOptions.map((option) => (
-                  <TechButton
-                    key={option}
-                    active={tech === option}
-                    onClick={() => setTech(option)}
-                  >
-                    {option}
+              <div className="relative min-w-0">
+                <div className="no-scrollbar -mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1 pb-0.5">
+                  <TechButton active={tech === 'all'} onClick={() => setTech('all')}>
+                    Semua
                   </TechButton>
-                ))}
+                  {techOptions.map((option) => (
+                    <TechButton
+                      key={option}
+                      active={tech === option}
+                      onClick={() => setTech(option)}
+                    >
+                      {option}
+                    </TechButton>
+                  ))}
+                </div>
+                {/* Petunjuk halus bahwa daftar chip dapat digeser ke samping. */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface/95 to-transparent lg:hidden"
+                />
               </div>
               <div className="flex items-center gap-2 lg:shrink-0">
                 <div className="relative flex flex-1 items-center gap-2 lg:flex-none">

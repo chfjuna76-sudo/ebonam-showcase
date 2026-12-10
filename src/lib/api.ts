@@ -248,6 +248,186 @@ export async function resetStudentPassword(
 }
 
 /* -------------------------------------------------------------------------- */
+/*                     Kelola akun siswa (admin penuh)                        */
+/* -------------------------------------------------------------------------- */
+
+const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{1,29}$/;
+
+export interface StudentAccountPayload {
+  username: string;
+  absen: number;
+  full_name: string;
+  password: string;
+}
+
+function validateAccount(payload: { username: string; absen: number; full_name: string }) {
+  const username = payload.username.trim().toLowerCase();
+  if (!USERNAME_RE.test(username)) {
+    throw new ApiError(
+      'Username 2–30 karakter, hanya huruf kecil, angka, titik, garis bawah, atau tanda hubung.',
+    );
+  }
+  if (!payload.full_name.trim()) throw new ApiError('Nama lengkap wajib diisi.');
+  if (!Number.isInteger(payload.absen) || payload.absen < 1) {
+    throw new ApiError('Nomor absen wajib diisi (minimal 1).');
+  }
+  return username;
+}
+
+function assertAdmin(actor: ActorCredentials): Account {
+  const account = demoAuthenticate(actor.username, actor.password);
+  if (account.role !== 'admin') throw new ApiError('Akses ditolak: akun bukan admin.');
+  return account;
+}
+
+export async function createStudent(
+  actor: ActorCredentials,
+  payload: StudentAccountPayload,
+): Promise<Account> {
+  const username = validateAccount(payload);
+  if (payload.password.length < 6) throw new ApiError('Kata sandi minimal 6 karakter.');
+
+  if (isDemoMode) {
+    assertAdmin(actor);
+    const accounts = loadDemoAccounts();
+    if (accounts.some((a) => a.username.toLowerCase() === username)) {
+      throw new ApiError(`Username "${username}" sudah dipakai.`);
+    }
+    if (accounts.some((a) => a.absen === payload.absen)) {
+      throw new ApiError(`Nomor absen ${payload.absen} sudah dipakai.`);
+    }
+    const created: Account = {
+      id: `demo-${username}-${Date.now()}`,
+      username,
+      role: 'student',
+      absen: payload.absen,
+      full_name: payload.full_name.trim(),
+      bio: '',
+      avatar_url: null,
+      phase_1_material: '',
+      phase_2_tech: '',
+      phase_3_feedback: '',
+      phase_4_game_url: '',
+      phase_4_screenshot_url: '',
+      updated_at: new Date().toISOString(),
+    };
+    accounts.push(created);
+    saveDemoAccounts(accounts);
+    const creds = loadDemoCredentials();
+    creds[username] = payload.password;
+    saveDemoCredentials(creds);
+    return created;
+  }
+
+  const { data, error } = await supabase!.rpc('admin_create_student', {
+    p_admin_username: actor.username,
+    p_admin_password: actor.password,
+    p_username: username,
+    p_password: payload.password,
+    p_absen: payload.absen,
+    p_full_name: payload.full_name.trim(),
+  });
+  if (error) throw new ApiError(error.message);
+  return normalizeAccount(data as Account);
+}
+
+export async function updateStudentAccount(
+  actor: ActorCredentials,
+  targetUsername: string,
+  payload: StudentAccountPayload,
+): Promise<Account> {
+  const username = validateAccount(payload);
+  const password = payload.password.trim();
+  if (password && password.length < 6) {
+    throw new ApiError('Kata sandi baru minimal 6 karakter.');
+  }
+
+  if (isDemoMode) {
+    assertAdmin(actor);
+    const accounts = loadDemoAccounts();
+    const index = accounts.findIndex(
+      (a) => a.username.toLowerCase() === targetUsername.trim().toLowerCase(),
+    );
+    if (index === -1 || accounts[index].role !== 'student') {
+      throw new ApiError('Data siswa target tidak ditemukan.');
+    }
+    if (
+      accounts.some(
+        (a, i) => i !== index && a.username.toLowerCase() === username,
+      )
+    ) {
+      throw new ApiError(`Username "${username}" sudah dipakai.`);
+    }
+    if (accounts.some((a, i) => i !== index && a.absen === payload.absen)) {
+      throw new ApiError(`Nomor absen ${payload.absen} sudah dipakai.`);
+    }
+    const oldUsername = accounts[index].username;
+    const updated: Account = {
+      ...accounts[index],
+      username,
+      absen: payload.absen,
+      full_name: payload.full_name.trim(),
+      updated_at: new Date().toISOString(),
+    };
+    accounts[index] = updated;
+    saveDemoAccounts(accounts);
+
+    const creds = loadDemoCredentials();
+    const oldPassword = creds[oldUsername];
+    if (oldUsername !== username) delete creds[oldUsername];
+    creds[username] = password || oldPassword || 'siswa11rpl';
+    saveDemoCredentials(creds);
+    return updated;
+  }
+
+  const { data, error } = await supabase!.rpc('admin_update_student_account', {
+    p_admin_username: actor.username,
+    p_admin_password: actor.password,
+    p_target_username: targetUsername,
+    p_new_username: username,
+    p_new_absen: payload.absen,
+    p_new_full_name: payload.full_name.trim(),
+    p_new_password: password || null,
+  });
+  if (error) throw new ApiError(error.message);
+  return normalizeAccount(data as Account);
+}
+
+export async function deleteStudent(
+  actor: ActorCredentials,
+  targetUsername: string,
+): Promise<void> {
+  if (isDemoMode) {
+    assertAdmin(actor);
+    const accounts = loadDemoAccounts();
+    const index = accounts.findIndex(
+      (a) => a.username.toLowerCase() === targetUsername.trim().toLowerCase(),
+    );
+    if (index === -1 || accounts[index].role !== 'student') {
+      throw new ApiError('Data siswa target tidak ditemukan.');
+    }
+    const [removed] = accounts.splice(index, 1);
+    saveDemoAccounts(accounts);
+    const creds = loadDemoCredentials();
+    delete creds[removed.username];
+    saveDemoCredentials(creds);
+    const comments = loadDemoComments().filter(
+      (c) => c.student_username.toLowerCase() !== removed.username.toLowerCase(),
+    );
+    saveDemoComments(comments);
+    return;
+  }
+
+  const { data, error } = await supabase!.rpc('admin_delete_student', {
+    p_admin_username: actor.username,
+    p_admin_password: actor.password,
+    p_target_username: targetUsername,
+  });
+  if (error) throw new ApiError(error.message);
+  if (data === false) throw new ApiError('Data siswa target tidak ditemukan.');
+}
+
+/* -------------------------------------------------------------------------- */
 /*                           Komentar per fase (admin)                        */
 /* -------------------------------------------------------------------------- */
 
@@ -321,8 +501,8 @@ export async function addPhaseComment(
 
   if (isDemoMode) {
     const actorAccount = demoAuthenticate(actor.username, actor.password);
-    if (actorAccount.role !== 'admin') {
-      throw new ApiError('Akses ditolak: hanya admin/Bu Nana yang dapat berkomentar.');
+    if (actorAccount.role !== 'admin' && actorAccount.role !== 'guru') {
+      throw new ApiError('Akses ditolak: hanya admin/guru yang dapat berkomentar.');
     }
     const accounts = loadDemoAccounts();
     const target = accounts.find(
@@ -361,8 +541,8 @@ export async function deletePhaseComment(
 ): Promise<void> {
   if (isDemoMode) {
     const actorAccount = demoAuthenticate(actor.username, actor.password);
-    if (actorAccount.role !== 'admin') {
-      throw new ApiError('Akses ditolak: hanya admin yang dapat menghapus komentar.');
+    if (actorAccount.role !== 'admin' && actorAccount.role !== 'guru') {
+      throw new ApiError('Akses ditolak: hanya admin/guru yang dapat menghapus komentar.');
     }
     saveDemoComments(loadDemoComments().filter((c) => c.id !== commentId));
     return;

@@ -16,8 +16,18 @@ export const PUBLIC_NAV: NavItem[] = [
 export function accountNav(user: { role: string } | null): NavItem {
   if (!user) return { to: '/login', label: 'Masuk', icon: 'account_circle' };
   return {
-    to: user.role === 'admin' ? '/admin' : '/dashboard',
+    to: user.role === 'student' ? '/dashboard' : '/admin',
     label: 'Profil',
     icon: 'account_circle',
   };
+}
+
+export const ROLE_LABEL: Record<string, string> = {
+  student: 'Siswa 11 RPL',
+  guru: 'Guru / Pembimbing',
+  admin: 'Admin Pengelola',
+};
+
+export function homeForRole(role: string): string {
+  return role === 'student' ? '/dashboard' : '/admin';
 }

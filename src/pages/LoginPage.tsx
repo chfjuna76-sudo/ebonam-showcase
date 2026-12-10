@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { isDemoMode } from '../lib/supabase';
+import { homeForRole } from '../lib/nav';
 
 interface LocationState {
   from?: string;
@@ -24,7 +25,7 @@ export default function LoginPage() {
   // Bila sesi sudah aktif, jangan tampilkan formulir login lagi.
   useEffect(() => {
     if (!user) return;
-    navigate(user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
+    navigate(homeForRole(user.role), { replace: true });
   }, [user, navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -33,8 +34,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const account = await signIn(username, password, remember);
-      const destination =
-        from ?? (account.role === 'admin' ? '/admin' : '/dashboard');
+      const destination = from ?? homeForRole(account.role);
       navigate(destination, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal masuk.');
@@ -119,9 +119,9 @@ export default function LoginPage() {
                 >
                   <div>
                     <div className="font-mono-tabular text-[11px] font-medium text-secondary">
-                      ADMIN: bu-nana
+                      GURU: bu-nana
                     </div>
-                    <div className="text-[11px] text-outline">Guru Pembimbing / Penguji</div>
+                    <div className="text-[11px] text-outline">Guru Pembimbing (komentar &amp; pantau)</div>
                   </div>
                   <span className="material-symbols-outlined text-[18px] text-outline group-hover:text-secondary">
                     chevron_right
@@ -168,7 +168,7 @@ export default function LoginPage() {
                 }`}
               >
                 <span className="material-symbols-outlined text-[14px]">verified_user</span>
-                Dewan Penguji
+                Guru / Penguji
               </button>
             </div>
 
@@ -195,7 +195,7 @@ export default function LoginPage() {
                     placeholder={
                       role === 'siswa'
                         ? 'Masukkan username siswa...'
-                        : 'Masukkan ID dewan penguji...'
+                        : 'Masukkan ID guru / penguji...'
                     }
                     className="w-full rounded-lg bg-surface-bright px-3.5 py-3 text-sm text-on-surface transition-all placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary"
                   />
