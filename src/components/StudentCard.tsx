@@ -31,13 +31,17 @@ export default function StudentCard({ student, onOpen }: Props) {
               {student.full_name}
             </h3>
           </div>
-          {complete && (
-            <div className="mb-1 flex flex-wrap gap-1.5">
-              <span className="rounded-md bg-accent-soft px-2 py-0.5 label-micro text-[10px] uppercase tracking-wide text-accent">
-                Lengkap
-              </span>
-            </div>
-          )}
+          <div className="mb-1 flex flex-wrap gap-1.5">
+            <span
+              className={`rounded-md px-2 py-0.5 label-micro text-[10px] uppercase tracking-wide ${
+                complete
+                  ? 'bg-accent-soft text-accent'
+                  : 'bg-gold-soft text-gold'
+              }`}
+            >
+              {completionLabel(student)}
+            </span>
+          </div>
         </div>
 
         <div>
