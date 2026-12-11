@@ -57,7 +57,7 @@ export default function DashboardBanner({
             <img
               src="/assets/logo-portofolio-96.png"
               alt="Maskot Portofolio"
-              className="mb-1 h-20 w-20 self-center object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] sm:h-24 sm:w-24"
+              className="mb-1 h-28 w-28 self-center object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] sm:h-32 sm:w-32 lg:h-40 lg:w-40"
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
