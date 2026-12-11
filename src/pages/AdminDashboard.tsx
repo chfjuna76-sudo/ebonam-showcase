@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Account } from '../types';
 import { useAuth } from '../context/AuthContext';
 import InitialAvatar from '../components/InitialAvatar';
@@ -39,6 +39,8 @@ export default function AdminDashboard() {
   const [deleting, setDeleting] = useState<Account | null>(null);
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
   const [playing, setPlaying] = useState<Account | null>(null);
+  const tableWrapRef = useRef<HTMLDivElement | null>(null);
+  const [tableScroll, setTableScroll] = useState({ overflow: false, atEnd: true });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -60,6 +62,27 @@ export default function AdminDashboard() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Petunjuk geser untuk tabel di layar sempit: hanya muncul bila kolom
+  // terakhir (Tindakan) masih berada di luar jendela pandang.
+  useEffect(() => {
+    const el = tableWrapRef.current;
+    if (!el) return;
+    const measure = () => {
+      const overflow = el.scrollWidth > el.clientWidth + 2;
+      const atEnd = !overflow || el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+      setTableScroll((prev) =>
+        prev.overflow === overflow && prev.atEnd === atEnd ? prev : { overflow, atEnd },
+      );
+    };
+    measure();
+    el.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => {
+      el.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+    };
+  }, [students, loading, status, error]);
 
   const stats = useMemo(() => {
     const complete = students.filter(isComplete).length;
@@ -238,8 +261,8 @@ export default function AdminDashboard() {
           </section>
 
           {/* Table */}
-          <section className="overflow-hidden border border-surface-container bg-surface-container-lowest">
-            <div className="overflow-x-auto">
+          <section className="relative overflow-hidden border border-surface-container bg-surface-container-lowest">
+            <div ref={tableWrapRef} className="overflow-x-auto">
               <table className="w-full min-w-[560px] border-collapse text-left lg:min-w-[860px]">
                 <thead>
                   <tr className="border-b border-surface-container bg-surface-container-low">
@@ -393,10 +416,22 @@ export default function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+            {tableScroll.overflow && !tableScroll.atEnd && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-surface-container-lowest to-transparent"
+              />
+            )}
             <div className="flex flex-col items-center justify-between gap-2 border-t border-surface-container bg-surface-container-low/50 px-4 py-3 sm:flex-row">
               <span className="font-mono-tabular text-[11px] text-on-surface-variant">
                 Menampilkan {filtered.length} dari {students.length} siswa terdaftar
               </span>
+              {tableScroll.overflow && !tableScroll.atEnd && (
+                <span className="label-micro flex items-center gap-1 text-[10px] uppercase tracking-wider text-secondary">
+                  <span className="material-symbols-outlined text-[13px]">swipe_left</span>
+                  Geser tabel ke samping
+                </span>
+              )}
             </div>
           </section>
         </div>
