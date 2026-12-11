@@ -43,6 +43,18 @@ function fileTypeLabel(name: string): string {
   return ext ? ext.toUpperCase().slice(0, 4) : 'FILE';
 }
 
+/** Jenis pratinjau yang bisa ditampilkan di dalam halaman. */
+type PreviewKind = 'pdf' | 'image' | 'text' | 'download' | 'link';
+
+function previewKind(url: string, name = ''): PreviewKind {
+  const target = (name || url).split('?')[0].toLowerCase();
+  if (target.endsWith('.pdf')) return 'pdf';
+  if (/\.(jpg|jpeg|png|webp|gif|svg)$/.test(target)) return 'image';
+  if (target.endsWith('.txt')) return 'text';
+  if (/\.(doc|docx|ppt|pptx|xls|xlsx)$/.test(target)) return 'download';
+  return 'link';
+}
+
 /* ------------------------------- Kartu materi ------------------------------ */
 
 function MaterialCard({
@@ -50,11 +62,13 @@ function MaterialCard({
   canManage,
   onEdit,
   onDelete,
+  onPreview,
 }: {
   material: Material;
   canManage: boolean;
   onEdit: (material: Material) => void;
   onDelete: (material: Material) => void;
+  onPreview: (material: Material, mode: 'file' | 'link') => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const hasFile = Boolean(material.file_url);
@@ -119,11 +133,10 @@ function MaterialCard({
 
       <div className="mt-3 space-y-2">
         {hasFile && (
-          <a
-            href={material.file_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-lg border border-[#E5E2DC] bg-surface-container-low px-3 py-2 text-[12.5px] text-primary transition-colors hover:border-brand-border hover:bg-brand-soft"
+          <button
+            type="button"
+            onClick={() => onPreview(material, 'file')}
+            className="flex w-full items-center gap-2.5 rounded-lg border border-[#E5E2DC] bg-surface-container-low px-3 py-2 text-left text-[12.5px] text-primary transition-colors hover:border-brand-border hover:bg-brand-soft"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white font-mono-tabular text-[10px] font-bold uppercase text-brand-strong">
               {fileTypeLabel(material.file_name || material.file_url)}
@@ -137,29 +150,30 @@ function MaterialCard({
               </span>
             </span>
             <span className="material-symbols-outlined text-[18px] text-charcoal-light">
-              download
+              visibility
             </span>
-          </a>
+          </button>
         )}
 
         {hasLink && (
-          <a
-            href={material.link_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-2 text-[12.5px] text-primary transition-colors hover:border-brand-border hover:bg-brand-soft"
+          <button
+            type="button"
+            onClick={() => onPreview(material, 'link')}
+            className="flex w-full items-center gap-2.5 rounded-lg border border-[#E5E2DC] bg-white px-3 py-2 text-left text-[12.5px] text-primary transition-colors hover:border-brand-border hover:bg-brand-soft"
           >
             <span className="material-symbols-outlined text-[18px] text-brand-strong">
               language
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{hostname(material.link_url)}</span>
-              <span className="block text-[11px] text-charcoal-light">Tautan eksternal</span>
+              <span className="block text-[11px] text-charcoal-light">
+                Tautan materi · klik untuk membuka
+              </span>
             </span>
             <span className="material-symbols-outlined text-[18px] text-charcoal-light">
-              open_in_new
+              visibility
             </span>
-          </a>
+          </button>
         )}
       </div>
 
@@ -469,6 +483,164 @@ function MaterialEditor({
   );
 }
 
+/* --------------------------- Pratinjau di halaman -------------------------- */
+
+function MaterialPreview({
+  material,
+  mode,
+  onClose,
+}: {
+  material: Material;
+  mode: 'file' | 'link';
+  onClose: () => void;
+}) {
+  const dialogRef = useFocusTrap<HTMLDivElement>();
+  const [failed, setFailed] = useState(false);
+  const url = mode === 'file' ? material.file_url : material.link_url;
+  const label = mode === 'file' ? material.file_name || 'Berkas materi' : hostname(url);
+  const kind = mode === 'file' ? previewKind(url, material.file_name) : 'link';
+
+  useEffect(() => lockBodyScroll(), []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      className="animate-overlay fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#191c1b]/70 p-3 backdrop-blur-[3px] sm:items-center sm:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="presentation"
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="material-preview-title"
+        tabIndex={-1}
+        className="animate-panel my-auto flex w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-[#E5E2DC] bg-white shadow-xl outline-none"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-[#E5E2DC] bg-white px-5 py-4 sm:px-6">
+          <div className="min-w-0">
+            <span className="label-micro text-[10.5px] uppercase tracking-wider text-accent-strong">
+              {kind === 'link' ? 'Tautan Materi' : 'Pratinjau Berkas'}
+            </span>
+            <h2
+              id="material-preview-title"
+              className="truncate font-serif-editorial text-lg text-primary sm:text-xl"
+            >
+              {material.title}
+            </h2>
+            <p className="truncate text-[12px] text-charcoal-light">{label}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E2DC] bg-white text-charcoal-muted transition-colors hover:text-primary"
+            aria-label="Tutup pratinjau"
+          >
+            <span className="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <div className="flex min-h-[240px] flex-1 flex-col bg-surface-container-low p-3 sm:p-4">
+          {failed ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-[#E5E2DC] bg-white px-6 py-12 text-center">
+              <span className="material-symbols-outlined text-[38px] text-charcoal-light">
+                {kind === 'link' ? 'language' : 'draft'}
+              </span>
+              <p className="max-w-md text-[13px] leading-relaxed text-charcoal-muted">
+                {kind === 'link'
+                  ? 'Situs ini tidak mengizinkan pratinjau di dalam halaman. Buka tautannya lewat tombol di bawah.'
+                  : 'Berkas ini tidak dapat ditampilkan di dalam halaman. Buka atau unduh lewat tombol di bawah.'}
+              </p>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-[12.5px] font-semibold text-white hover:bg-brand-strong"
+              >
+                <span className="material-symbols-outlined text-[16px]">open_in_new</span>
+                Buka di tab baru
+              </a>
+            </div>
+          ) : kind === 'image' ? (
+            <div className="flex flex-1 items-center justify-center overflow-auto rounded-lg bg-white p-2">
+              <img
+                src={url}
+                alt={label}
+                onError={() => setFailed(true)}
+                className="max-h-[62vh] w-auto max-w-full rounded-md object-contain"
+              />
+            </div>
+          ) : kind === 'download' ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-[#E5E2DC] bg-white px-6 py-12 text-center">
+              <span className="material-symbols-outlined text-[38px] text-charcoal-light">
+                picture_as_pdf
+              </span>
+              <p className="max-w-md text-[13px] leading-relaxed text-charcoal-muted">
+                Format <strong className="text-primary">{fileTypeLabel(material.file_name)}</strong>{' '}
+                tidak bisa ditampilkan langsung di browser. Buka atau unduh berkasnya lewat tombol
+                di bawah.
+              </p>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-[12.5px] font-semibold text-white hover:bg-brand-strong"
+              >
+                <span className="material-symbols-outlined text-[16px]">download</span>
+                Buka / unduh berkas
+              </a>
+            </div>
+          ) : (
+            <>
+              {kind === 'link' && (
+                <p className="mb-2 rounded-lg bg-accent-soft px-3 py-2 text-[11.5px] leading-relaxed text-accent-strong">
+                  Jika pratinjau di bawah kosong, situs aslinya memblokir embed — gunakan tombol
+                  “Buka situs asli” di bawah.
+                </p>
+              )}
+              <iframe
+                src={url}
+                title={label}
+                className={`w-full flex-1 rounded-lg border border-[#E5E2DC] bg-white ${
+                  kind === 'link' ? 'min-h-[56vh]' : 'min-h-[62vh]'
+                }`}
+              />
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-col-reverse gap-2 border-t border-[#E5E2DC] bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-white px-4 py-2.5 text-[12.5px] font-semibold text-charcoal-muted transition-colors hover:text-primary"
+          >
+            <span className="material-symbols-outlined text-[16px]">open_in_new</span>
+            {kind === 'link' ? 'Buka situs asli' : 'Buka / unduh'}
+          </a>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-soft transition-colors hover:bg-brand-strong"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* --------------------------- Dialog hapus materi --------------------------- */
 
 function DeleteDialog({
@@ -570,6 +742,9 @@ export default function MaterialsPage() {
   const [deleteTarget, setDeleteTarget] = useState<Material | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ material: Material; mode: 'file' | 'link' } | null>(
+    null,
+  );
 
   const load = useCallback(async () => {
     if (!credentials) return;
@@ -765,6 +940,7 @@ export default function MaterialsPage() {
                   material={material}
                   canManage={isStaff}
                   onEdit={openEdit}
+                  onPreview={(m, mode) => setPreview({ material: m, mode })}
                   onDelete={(m) => {
                     setDeleteError(null);
                     setDeleteTarget(m);
@@ -785,6 +961,14 @@ export default function MaterialsPage() {
             setEditorOpen(false);
             await load();
           }}
+        />
+      )}
+
+      {preview && (
+        <MaterialPreview
+          material={preview.material}
+          mode={preview.mode}
+          onClose={() => setPreview(null)}
         />
       )}
 
