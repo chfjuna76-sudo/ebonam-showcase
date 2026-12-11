@@ -33,7 +33,7 @@ export default function DashboardBanner({
   containerClass = DEFAULT_CONTAINER,
 }: Props) {
   return (
-    <section className="relative flex min-h-[400px] w-full flex-col overflow-hidden sm:min-h-[460px] lg:min-h-[520px]">
+    <section className="relative flex min-h-[400px] w-full flex-col overflow-hidden sm:min-h-[440px] lg:min-h-[492px]">
       <img
         src="/assets/smkn6-gerbang.webp"
         alt="Gedung SMKN 6 Jakarta Selatan"
@@ -49,7 +49,7 @@ export default function DashboardBanner({
       <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#e8a900] via-[#ffc72c] to-[#ffd95c]" />
 
       <div
-        className={`relative flex flex-1 flex-col justify-center py-10 sm:py-12 lg:py-14 ${containerClass}`}
+        className={`relative flex flex-1 flex-col justify-center py-8 sm:py-10 lg:py-12 ${containerClass}`}
       >
         <div className="flex flex-col items-stretch gap-5">
           {/* Maskot ebonam — di atas blok teks; mobile di tengah, desktop di kanan */}
