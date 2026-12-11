@@ -73,7 +73,7 @@ export default function DashboardBanner({
                   {title}
                 </h1>
                 {description && (
-                  <p className="max-w-2xl text-[15px] leading-relaxed text-white sm:text-base">
+                  <p className="max-w-2xl text-balance text-[15px] leading-relaxed text-white sm:text-base lg:max-w-3xl">
                     {description}
                   </p>
                 )}

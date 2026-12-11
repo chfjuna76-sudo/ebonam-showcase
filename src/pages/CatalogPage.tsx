@@ -80,7 +80,7 @@ export default function CatalogPage() {
         containerClass="mx-auto w-full max-w-[1360px] px-6 sm:px-8 lg:px-12"
         eyebrow={<span>Portofolio Kelas 11 • SMKN 6 Jakarta</span>}
         title="E Portofolio Game Bahasa Arab XI RPL SMKN 6 Jakarta"
-        description="Kumpulan 36 karya game edukasi bahasa Arab dari siswa kelas 11 RPL SMKN 6 Jakarta."
+        description="Artefak base learning karya game edukasi bahasa Arab dari siswa kelas 11 RPL SMKN 6 Jakarta."
         showMascot
         stats={
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4 sm:gap-x-14">
