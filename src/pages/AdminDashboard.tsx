@@ -243,15 +243,14 @@ export default function AdminDashboard() {
               <table className="w-full min-w-[560px] border-collapse text-left lg:min-w-[860px]">
                 <thead>
                   <tr className="border-b border-surface-container bg-surface-container-low">
-                    {['No.', 'Nama Siswa', 'Materi Bahasa Arab (Fase 1)', 'Teknologi', 'Status Portofolio', 'Tindakan'].map(
+                    {['No.', 'Nama Siswa', 'Materi Bahasa Arab (Fase 1)', 'Status Portofolio', 'Tindakan'].map(
                       (head) => (
                         <th
                           key={head}
                           className={`px-4 py-3 label-micro text-[10.5px] uppercase tracking-wider text-on-surface-variant ${
                             head === 'No.' ? 'w-16' : ''
                           } ${head === 'Tindakan' ? 'text-right' : ''} ${
-                            head === 'Materi Bahasa Arab (Fase 1)' || head === 'Teknologi'
-                              ? 'hidden lg:table-cell'
+                            head === 'Materi Bahasa Arab (Fase 1)' ? 'hidden lg:table-cell'
                               : ''
                           }`}
                         >
@@ -264,13 +263,13 @@ export default function AdminDashboard() {
                 <tbody className="divide-y divide-surface-container">
                   {loading ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-10 text-center text-sm text-on-surface-variant">
+                      <td colSpan={5} className="px-4 py-10 text-center text-sm text-on-surface-variant">
                         Memuat data siswa...
                       </td>
                     </tr>
                   ) : filtered.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-4 py-10 text-center text-sm text-on-surface-variant">
+                      <td colSpan={5} className="px-4 py-10 text-center text-sm text-on-surface-variant">
                         Tidak ada siswa yang cocok dengan filter.
                       </td>
                     </tr>
@@ -314,11 +313,6 @@ export default function AdminDashboard() {
                             <div className="font-mono-tabular text-[10px] text-on-surface-variant">
                               {filledPhases(student)}/4 fase terisi
                             </div>
-                          </td>
-                          <td className="hidden px-4 py-3.5 lg:table-cell">
-                            <span className="inline-flex items-center bg-surface-container px-2 py-0.5 label-micro text-[10px] uppercase text-primary">
-                              {student.phase_2_tech || '—'}
-                            </span>
                           </td>
                           <td className="px-4 py-3.5">
                             <div
