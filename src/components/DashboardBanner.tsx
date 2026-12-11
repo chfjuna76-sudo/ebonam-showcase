@@ -52,17 +52,17 @@ export default function DashboardBanner({
         className={`relative flex flex-1 flex-col justify-center py-10 sm:py-12 lg:py-14 ${containerClass}`}
       >
         <div className="flex flex-col items-stretch gap-5">
+          {/* Maskot ebonam — di atas blok teks, di tengah banner (katalog saja) */}
+          {showMascot && (
+            <img
+              src="/assets/logo-portofolio-96.png"
+              alt="Maskot Portofolio"
+              className="mb-1 h-20 w-20 self-center object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] sm:h-24 sm:w-24"
+            />
+          )}
           <div className="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
               <div className="min-w-0 max-w-2xl space-y-2">
-                {/* Maskot ebonam — di atas blok teks (katalog saja) */}
-                {showMascot && (
-                  <img
-                    src="/assets/logo-portofolio-96.png"
-                    alt="Maskot Portofolio"
-                    className="mb-3 h-16 w-16 object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] sm:h-20 sm:w-20"
-                  />
-                )}
                 {eyebrow && (
                   <div className="flex flex-wrap items-center gap-2 label-micro text-[11px] uppercase tracking-widest text-white">
                     <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#ffc72c]" />
