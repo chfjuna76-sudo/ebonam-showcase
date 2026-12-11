@@ -62,14 +62,14 @@ export default function DashboardBanner({
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
-              <div className="min-w-0 max-w-2xl space-y-2">
+              <div className="min-w-0 max-w-2xl space-y-2 lg:max-w-3xl">
                 {eyebrow && (
                   <div className="flex flex-wrap items-center gap-2 label-micro text-[11px] uppercase tracking-widest text-white">
                     <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#ffc72c]" />
                     {eyebrow}
                   </div>
                 )}
-                <h1 className="font-serif-editorial text-3xl leading-tight tracking-tight text-white sm:text-4xl">
+                <h1 className="text-balance font-serif-editorial text-3xl leading-tight tracking-tight text-white sm:text-4xl">
                   {title}
                 </h1>
                 {description && (

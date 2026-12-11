@@ -130,7 +130,7 @@ export default function AdminDashboard() {
               Monitoring &amp; Evaluasi • {stats.total} Siswa
             </span>
           }
-          title="E Portofolio Game Bahasa Arab XI RPL"
+          title="E Portofolio Game Bahasa Arab XI RPL SMKN 6 Jakarta"
           description={
             isAdmin
               ? 'Kelola akun siswa, pantau kesiapan portofolio, dan beri komentar tiap fase.'
