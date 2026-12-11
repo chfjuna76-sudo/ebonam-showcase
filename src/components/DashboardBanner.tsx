@@ -57,7 +57,7 @@ export default function DashboardBanner({
             <img
               src="/assets/logo-portofolio-96.png"
               alt="Maskot Portofolio"
-              className="mb-1 h-28 w-28 self-center object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] sm:absolute sm:right-8 sm:top-40 sm:z-10 sm:mb-0 sm:h-32 sm:w-32 lg:right-14 lg:top-48 lg:h-40 lg:w-40"
+              className="mb-1 h-32 w-32 self-center object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] sm:absolute sm:right-8 sm:top-40 sm:z-10 sm:mb-0 sm:h-40 sm:w-40 lg:right-14 lg:top-44 lg:h-48 lg:w-48"
             />
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-6 sm:gap-7">
@@ -83,7 +83,9 @@ export default function DashboardBanner({
               )}
             </div>
 
-            {stats && <div className="border-t border-white/25 pt-5">{stats}</div>}
+            {stats && (
+              <div className={`border-t border-white/25 pt-5 ${showMascot ? 'sm:border-t-0' : ''}`}>{stats}</div>
+            )}
           </div>
         </div>
       </div>
