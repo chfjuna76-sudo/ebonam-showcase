@@ -1,6 +1,7 @@
 import type { Account, Material, MaterialPayload, PhaseComment, PhaseKey, StudentUpdatePayload } from '../types';
 import { isDemoMode, supabase } from './supabase';
 import {
+  DEMO_STUDENT_PASSWORD,
   demoAdmins,
   demoMaterials,
   demoPasswords,
@@ -407,7 +408,7 @@ export async function updateStudentAccount(
     const creds = loadDemoCredentials();
     const oldPassword = creds[oldUsername];
     if (oldUsername !== username) delete creds[oldUsername];
-    creds[username] = password || oldPassword || 'siswa11rpl';
+    creds[username] = password || oldPassword || DEMO_STUDENT_PASSWORD;
     saveDemoCredentials(creds);
     return updated;
   }
@@ -594,10 +595,34 @@ export async function deletePhaseComment(
 export type ImageKind = 'avatar' | 'screenshot';
 
 /**
+ * Minta tiket unggah ke Supabase (RPC storage_upload_ticket).
+ * Tanpa tiket valid, kebijakan storage menolak INSERT apa pun — sehingga
+ * klien anon tidak bisa menyalahgunakan bucket untuk spam.
+ */
+async function requestUploadTicket(
+  bucket: 'materials' | 'project-assets',
+  prefix: 'files' | 'avatar' | 'screenshot',
+  actor: ActorCredentials,
+): Promise<string> {
+  const { data, error } = await supabase!.rpc('storage_upload_ticket', {
+    p_username: actor.username,
+    p_password: actor.password,
+    p_bucket: bucket,
+    p_prefix: prefix,
+  });
+  if (error) throw new ApiError(error.message);
+  return String((data as { token?: string } | null)?.token ?? '');
+}
+
+/**
  * Kompresi lalu unggah ke Supabase Storage (bucket `project-assets`).
  * Pada mode demo, hasil kompresi dikembalikan sebagai data URL.
  */
-export async function uploadImage(file: File, kind: ImageKind): Promise<string> {
+export async function uploadImage(
+  file: File,
+  kind: ImageKind,
+  actor: ActorCredentials,
+): Promise<string> {
   const maxWidth = kind === 'avatar' ? 400 : 1280;
   const blob = await compressImage(file, maxWidth, 0.8);
 
@@ -605,7 +630,8 @@ export async function uploadImage(file: File, kind: ImageKind): Promise<string> 
     return blobToDataUrl(blob);
   }
 
-  const path = `${kind}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+  const token = await requestUploadTicket('project-assets', kind, actor);
+  const path = `${kind}/${token}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
   const { error } = await supabase!.storage
     .from('project-assets')
     .upload(path, blob, { contentType: 'image/webp', upsert: false });
@@ -828,7 +854,10 @@ export async function deleteMaterial(actor: ActorCredentials, id: string): Promi
 }
 
 /** Unggah berkas materi (PDF/gambar/dokumen) ke Supabase Storage. */
-export async function uploadMaterialFile(file: File): Promise<{ url: string; name: string }> {
+export async function uploadMaterialFile(
+  file: File,
+  actor: ActorCredentials,
+): Promise<{ url: string; name: string }> {
   const invalid = validateMaterialFile(file);
   if (invalid) throw new ApiError(invalid);
 
@@ -839,7 +868,8 @@ export async function uploadMaterialFile(file: File): Promise<{ url: string; nam
   const extension =
     (file.name.match(/\.[a-z0-9]{1,8}$/i)?.[0] ?? '').toLowerCase() ||
     (file.type === 'application/pdf' ? '.pdf' : '');
-  const path = `files/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extension}`;
+  const token = await requestUploadTicket('materials', 'files', actor);
+  const path = `files/${token}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extension}`;
   const { error } = await supabase!.storage.from('materials').upload(path, file, {
     contentType: file.type,
     upsert: false,

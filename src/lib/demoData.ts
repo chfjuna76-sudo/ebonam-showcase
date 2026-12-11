@@ -54,7 +54,7 @@ const SEEDS: Seed[] = [
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-export const DEMO_STUDENT_PASSWORD = 'siswa11rpl';
+export const DEMO_STUDENT_PASSWORD = 'demo-siswa-11rpl';
 
 export const demoStudents: Account[] = SEEDS.map((seed) => ({
   id: `demo-student-${pad2(seed.absen)}`,
@@ -105,7 +105,7 @@ export const demoAdmins: Account[] = [
   },
 ];
 
-export const DEMO_ADMIN_PASSWORD = 'dewanpenguji2025';
+export const DEMO_ADMIN_PASSWORD = 'demo-guru-11rpl';
 
 /** Contoh materi bawaan mode demo (bisa diubah lewat dashboard guru). */
 export const demoMaterials: Material[] = [

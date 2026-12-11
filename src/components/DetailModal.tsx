@@ -149,8 +149,14 @@ export default function DetailModal({ student, onClose }: Props) {
                 >
                   {student.full_name}
                 </h1>
-                <p className="mb-1 mt-1 label-micro text-[11px] uppercase tracking-wide text-primary">
-                  {material.title || 'Materi belum didokumentasikan'}
+                <p className="mb-1 mt-1 line-clamp-2 label-micro text-[11px] uppercase tracking-wide text-primary">
+                  {/* Judul materi bisa berupa kalimat panjang bila siswa tidak
+                      memakai pemisah judul — cukup tampilkan cuplikannya. */}
+                  {material.title
+                    ? material.title.length > 72
+                      ? `${material.title.slice(0, 72).trimEnd()}…`
+                      : material.title
+                    : 'Materi belum didokumentasikan'}
                 </p>
                 <p className="max-w-xl text-[13px] leading-relaxed text-text-taupe">
                   {student.bio || 'Belum ada deskripsi profil.'}
@@ -438,13 +444,21 @@ function PhaseCard({
             <h3 className="font-serif-editorial text-lg font-medium text-text-espresso">
               {title}
             </h3>
-            {isQuote ? (
+            {/* Isi yang identik dengan judul tidak ditampilkan ulang (fase 1
+                sering diisi kalimat yang sama pada judul dan deskripsi). */}
+            {!isQuote && body.trim() && body.trim().toLowerCase() !== title.trim().toLowerCase() && (
+              <p className="break-words text-[13px] leading-relaxed text-text-taupe">
+                {body}
+              </p>
+            )}
+            {isQuote && (
               <blockquote className="my-1 border-l-2 border-secondary/60 pl-3.5 font-serif-editorial text-[15px] italic leading-relaxed text-text-espresso">
                 “{body}”
               </blockquote>
-            ) : (
+            )}
+            {!body.trim() && !isQuote && (
               <p className="break-words text-[13px] leading-relaxed text-text-taupe">
-                {body || 'Belum diisi oleh siswa.'}
+                Belum diisi oleh siswa.
               </p>
             )}
             {arabic && (

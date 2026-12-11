@@ -109,6 +109,10 @@ export default function StudentDashboard() {
     kind: 'avatar' | 'screenshot',
   ) {
     if (!file) return;
+    if (!credentials) {
+      setError('Sesi berakhir. Silakan masuk kembali.');
+      return;
+    }
     const validation = validateImage(file);
     if (validation) {
       setError(validation);
@@ -117,7 +121,7 @@ export default function StudentDashboard() {
     setError(null);
     setUploading(kind);
     try {
-      const url = await uploadImage(file, kind);
+      const url = await uploadImage(file, kind, credentials);
       if (kind === 'avatar') update('avatar_url', url);
       else update('phase_4_screenshot_url', url);
     } catch (err) {

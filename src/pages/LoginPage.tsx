@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { isDemoMode } from '../lib/supabase';
+import { DEMO_ADMIN_PASSWORD, DEMO_STUDENT_PASSWORD } from '../lib/demoData';
 import { homeForRole } from '../lib/nav';
 
 interface LocationState {
@@ -99,7 +100,9 @@ export default function LoginPage() {
               <div className="flex flex-col gap-2">
                 <button
                   type="button"
-                  onClick={() => fillCredential('01-ananda', 'siswa11rpl', 'siswa')}
+                  onClick={() =>
+                    fillCredential('01-ananda', DEMO_STUDENT_PASSWORD, 'siswa')
+                  }
                   className="group flex w-full items-center justify-between rounded-lg bg-surface-container-low p-2.5 text-left transition-colors hover:bg-surface-container"
                 >
                   <div>
@@ -114,7 +117,9 @@ export default function LoginPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => fillCredential('bu-nana', 'dewanpenguji2025', 'penguji')}
+                  onClick={() =>
+                    fillCredential('bu-nana', DEMO_ADMIN_PASSWORD, 'penguji')
+                  }
                   className="group flex w-full items-center justify-between rounded-lg bg-surface-container-low p-2.5 text-left transition-colors hover:bg-surface-container"
                 >
                   <div>

@@ -692,6 +692,88 @@ $$;
 GRANT EXECUTE ON FUNCTION public.admin_add_phase_comment(TEXT, TEXT, TEXT, SMALLINT, TEXT) TO anon;
 GRANT EXECUTE ON FUNCTION public.admin_delete_phase_comment(TEXT, TEXT, UUID) TO anon;
 
+-- 10b. Tiket unggah Storage (mencegah unggah spam tanpa login) ---------------
+--      Klien memanggil storage_upload_ticket() lalu mengunggah ke
+--      <prefix>/<token>/<nama>; kebijakan INSERT hanya menerima path bertiket.
+CREATE TABLE IF NOT EXISTS public.upload_tickets (
+  token UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  bucket_id TEXT NOT NULL,
+  created_by TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '10 minutes')
+);
+ALTER TABLE public.upload_tickets ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.upload_tickets FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.upload_ticket_allowed(p_bucket TEXT, p_name TEXT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+BEGIN
+  RETURN EXISTS (
+    SELECT 1
+    FROM public.upload_tickets t
+    WHERE t.bucket_id = p_bucket
+      AND t.token::text = split_part(p_name, '/', 2)
+      AND t.expires_at > now()
+  );
+END;
+$$;
+REVOKE ALL ON FUNCTION public.upload_ticket_allowed(TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.upload_ticket_allowed(TEXT, TEXT) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.storage_upload_ticket(
+  p_username TEXT,
+  p_password TEXT,
+  p_bucket TEXT,
+  p_prefix TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+  v_key TEXT := LOWER(TRIM(COALESCE(p_username, '')));
+  v_user public.accounts%ROWTYPE;
+  v_token UUID;
+BEGIN
+  IF p_bucket NOT IN ('materials', 'project-assets') THEN
+    RAISE EXCEPTION 'Bucket tidak diizinkan.';
+  END IF;
+  IF p_prefix NOT IN ('files', 'avatar', 'screenshot') THEN
+    RAISE EXCEPTION 'Prefix tidak diizinkan.';
+  END IF;
+
+  PERFORM public.login_guard(v_key);
+
+  SELECT * INTO v_user
+  FROM public.accounts
+  WHERE LOWER(username) = v_key
+    AND password_hash = crypt(COALESCE(p_password, ''), password_hash);
+
+  IF NOT FOUND THEN
+    PERFORM public.login_fail(v_key);
+    RAISE EXCEPTION 'Username atau kata sandi salah.';
+  END IF;
+
+  PERFORM public.login_ok(v_key);
+
+  DELETE FROM public.upload_tickets WHERE expires_at < now() - interval '1 hour';
+
+  INSERT INTO public.upload_tickets (bucket_id, created_by)
+  VALUES (p_bucket, v_user.username)
+  RETURNING token INTO v_token;
+
+  RETURN jsonb_build_object('token', v_token, 'bucket', p_bucket, 'prefix', p_prefix);
+END;
+$$;
+REVOKE ALL ON FUNCTION public.storage_upload_ticket(TEXT, TEXT, TEXT, TEXT)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.storage_upload_ticket(TEXT, TEXT, TEXT, TEXT)
+  TO anon, authenticated;
+
 -- 11. Storage bucket untuk aset gambar ------------------------------------------
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
@@ -713,18 +795,23 @@ CREATE POLICY "Public read project assets"
   TO anon
   USING (bucket_id = 'project-assets');
 
--- Klien anon boleh mengunggah (dibatasi bucket policy 2 MB & tipe gambar)
+-- Hanya path dengan tiket unggah yang valid (lihat 10b) yang boleh ditulis
 DROP POLICY IF EXISTS "Anon upload project assets" ON storage.objects;
 CREATE POLICY "Anon upload project assets"
   ON storage.objects FOR INSERT
   TO anon
-  WITH CHECK (bucket_id = 'project-assets');
+  WITH CHECK (
+    bucket_id = 'project-assets'
+    AND public.upload_ticket_allowed(bucket_id, name)
+  );
 
 -- =============================================================================
 -- 12. SEED DATA — 36 siswa + 2 admin
---     Kata sandi default siswa: siswa11rpl
---     Kata sandi default admin: dewanpenguji2025
---     (Segera ganti kata sandi admin setelah login pertama.)
+--     PENTING: repo ini publik. Ganti placeholder di bawah dengan kata sandi
+--     asli SAAT MENJALANKAN skema ini, lalu jangan commit nilai aslinya.
+--     (Instalasi produksi yang ada sudah di-seed — tidak perlu dijalankan ulang.)
+--     Kata sandi siswa: GANTI_KATA_SANDI_SISWA
+--     Kata sandi admin: GANTI_KATA_SANDI_ADMIN
 -- =============================================================================
 
 INSERT INTO public.accounts
@@ -734,7 +821,7 @@ SELECT
   v.username,
   v.full_name,
   'student',
-  crypt('siswa11rpl', gen_salt('bf', 10)),
+  crypt('GANTI_KATA_SANDI_SISWA', gen_salt('bf', 10)),
   v.bio,
   v.p1,
   v.p2,
@@ -784,8 +871,8 @@ ON CONFLICT (username) DO NOTHING;
 INSERT INTO public.accounts
   (username, full_name, role, password_hash, bio)
 VALUES
-  ('bu-nana', 'Bu Nana, S.Pd.', 'guru', crypt('dewanpenguji2025', gen_salt('bf', 10)), 'Guru Bahasa Arab SMKN 6 Jakarta.'),
-  ('admin.dev', 'Pengelola Katalog Portofolio', 'admin', crypt('dewanpenguji2025', gen_salt('bf', 10)), 'Pengelola teknis katalog & basis data portofolio.')
+  ('bu-nana', 'Bu Nana, S.Pd.', 'guru', crypt('GANTI_KATA_SANDI_ADMIN', gen_salt('bf', 10)), 'Guru Bahasa Arab SMKN 6 Jakarta.'),
+  ('admin.dev', 'Pengelola Katalog Portofolio', 'admin', crypt('GANTI_KATA_SANDI_ADMIN', gen_salt('bf', 10)), 'Pengelola teknis katalog & basis data portofolio.')
 ON CONFLICT (username) DO NOTHING;
 
 
@@ -1023,4 +1110,7 @@ DROP POLICY IF EXISTS "Anon upload material files" ON storage.objects;
 CREATE POLICY "Anon upload material files"
   ON storage.objects FOR INSERT
   TO anon
-  WITH CHECK (bucket_id = 'materials');
+  WITH CHECK (
+    bucket_id = 'materials'
+    AND public.upload_ticket_allowed(bucket_id, name)
+  );

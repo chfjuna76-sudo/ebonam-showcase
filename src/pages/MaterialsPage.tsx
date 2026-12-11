@@ -274,7 +274,7 @@ function MaterialEditor({
       let fileName = removeFile ? '' : form.file_name;
 
       if (file) {
-        const uploaded = await uploadMaterialFile(file);
+        const uploaded = await uploadMaterialFile(file, credentials);
         fileUrl = uploaded.url;
         fileName = uploaded.name;
       }
